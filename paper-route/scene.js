@@ -823,6 +823,37 @@ function openAtlas(){
 }
 document.getElementById('btnFoldPaper').addEventListener('click',()=>window.__papercraft?.toggle?.());
 promptEl.addEventListener('click',collectNearest);
+/* 手机触控：虚拟摇杆 + 盖印按钮 */
+const paperStick=document.getElementById('paperStick');
+const paperKnob=document.getElementById('paperKnob');
+const paperInteract=document.getElementById('paperInteract');
+let paperStickPointer=null;
+function updatePaperStick(e){
+  const r=paperStick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=(e.clientX-cx)/(r.width*.42),dy=(e.clientY-cy)/(r.height*.42);
+  const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}
+  paperKnob.style.transform=`translate(calc(-50% + ${(dx*34).toFixed(1)}px), calc(-50% + ${(dy*34).toFixed(1)}px))`;
+  window.__papercraft?.steer?.(Math.abs(dx)>.15?dx:0,Math.abs(dy)>.15?dy:0);
+}
+function clearPaperStick(){
+  paperStickPointer=null;paperStick.classList.remove('active');
+  paperKnob.style.transform='translate(-50%,-50%)';
+  window.__papercraft?.steer?.(null,null);
+}
+paperStick.addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();paperStickPointer=e.pointerId;paperStick.classList.add('active');
+  try{paperStick.setPointerCapture(e.pointerId);}catch(_){}
+  updatePaperStick(e);
+});
+paperStick.addEventListener('pointermove',e=>{
+  if(e.pointerId!==paperStickPointer)return;
+  e.preventDefault();e.stopPropagation();updatePaperStick(e);
+});
+for(const evt of ['pointerup','pointercancel','lostpointercapture'])paperStick.addEventListener(evt,e=>{
+  if(paperStickPointer!==null&&e.pointerId!==paperStickPointer)return;
+  e.preventDefault();e.stopPropagation();clearPaperStick();
+});
+paperInteract.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();collectNearest();});
 document.getElementById('btnOpenAtlas').addEventListener('click',openAtlas);
 document.getElementById('btnStayPaper').addEventListener('click',()=>{
   try{sessionStorage.setItem('snowgate.paper.stay','1');}catch(e){}
