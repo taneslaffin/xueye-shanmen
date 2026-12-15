@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>纸上山河 · 雪夜山门第二条终局路线</title>
+<style>
+  :root{
+    --ink:#302820;--paper:#f2e8d2;--paper-deep:#d8cfb8;--teal:#466270;--seal:#b84833;
+    --gold:#d8aa5c;--serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,serif;
+    --sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#cfc8b7;color:var(--ink);font-family:var(--sans)}
+  canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .paper-ui{position:fixed;inset:0;z-index:8;pointer-events:none}
+  .paper-top{position:absolute;left:20px;right:20px;top:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .paper-brand{display:flex;align-items:center;gap:12px;padding:9px 13px 9px 10px;border-radius:6px;
+    background:rgba(242,232,210,.86);border:1px solid rgba(65,48,35,.28);
+    box-shadow:0 8px 22px rgba(68,48,30,.16);backdrop-filter:blur(8px);pointer-events:auto}
+  .paper-brand .stamp{width:38px;height:38px;display:grid;place-items:center;border:2px solid var(--seal);
+    color:var(--seal);font:700 19px/1 var(--serif);transform:rotate(-2deg)}
+  .paper-brand b{display:block;font:700 17px/1.25 var(--serif);letter-spacing:.16em}
+  .paper-brand span{display:block;margin-top:2px;color:#776b58;font-size:9px;letter-spacing:.18em}
+  .paper-actions{display:flex;align-items:center;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+  .paper-btn{border:1px solid rgba(61,48,36,.32);background:rgba(242,232,210,.88);color:var(--ink);
+    border-radius:999px;padding:8px 13px;font:11px/1 var(--sans);letter-spacing:.08em;cursor:pointer;
+    text-decoration:none;box-shadow:0 5px 16px rgba(65,45,28,.12);transition:.18s}
+  .paper-btn:hover{background:#fff8e9;border-color:rgba(163,60,44,.55);transform:translateY(-1px)}
+  .paper-btn.seal{border-color:rgba(163,60,44,.52);color:#8f3026}
+  #sealBar{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;
+    padding:7px 10px;border-radius:999px;background:rgba(242,232,210,.88);border:1px solid rgba(65,48,35,.25);
+    box-shadow:0 7px 20px rgba(65,45,28,.14);backdrop-filter:blur(8px);pointer-events:auto}
+  #sealBar .label{font:600 10px/1 var(--serif);letter-spacing:.16em;color:#756956;padding:0 4px 0 6px}
+  .seal-slot{width:29px;height:29px;border-radius:4px;display:grid;place-items:center;border:1.5px dashed rgba(94,73,52,.35);
+    color:rgba(86,67,49,.34);font:700 14px/1 var(--serif);background:rgba(255,250,236,.35);transition:.25s}
+  .seal-slot.on{border:2px solid var(--seal);border-style:solid;color:var(--seal);background:rgba(184,72,51,.09);
+    box-shadow:inset 0 0 0 2px rgba(242,232,210,.76),0 2px 8px rgba(129,48,36,.12);transform:rotate(-2deg)}
+  #paperPrompt{position:absolute;left:50%;bottom:88px;transform:translateX(-50%) translateY(8px);opacity:0;
+    transition:.2s ease;pointer-events:none;padding:10px 16px;border:1px solid rgba(65,48,35,.28);border-radius:999px;
+    background:rgba(247,238,217,.94);box-shadow:0 9px 26px rgba(57,39,24,.2);font-size:12px;letter-spacing:.1em;color:#46382b}
+  #paperPrompt.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+  #paperPrompt b{font:700 14px/1 var(--serif);color:var(--seal);margin-right:6px}
+  #hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:7;pointer-events:none;
+    padding:7px 13px;border-radius:999px;background:rgba(54,42,31,.58);color:#fff4dc;
+    font:10px/1.4 var(--sans);letter-spacing:.08em;white-space:nowrap;backdrop-filter:blur(6px)}
+  #paperToast{position:fixed;left:50%;top:82px;transform:translate(-50%,-8px);z-index:12;opacity:0;pointer-events:none;
+    padding:10px 16px;border-radius:4px;background:rgba(52,39,28,.88);color:#fff0d3;border:1px solid rgba(255,214,149,.36);
+    font:600 13px/1.3 var(--serif);letter-spacing:.14em;transition:.25s ease;text-align:center;max-width:80vw}
+  #paperToast.on{opacity:1;transform:translate(-50%,0)}
+  #paperComplete{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:22px;
+    background:rgba(37,28,20,.62);backdrop-filter:blur(8px)}
+  #paperComplete.on{display:grid}
+  .complete-card{width:min(620px,92vw);padding:38px 42px;text-align:center;border-radius:6px;
+    border:1px solid rgba(103,75,45,.36);background:
+      linear-gradient(rgba(247,238,218,.95),rgba(235,220,191,.97)),
+      repeating-linear-gradient(0deg,rgba(71,55,39,.04) 0 1px,transparent 1px 5px);
+    box-shadow:0 34px 90px rgba(24,16,10,.36)}
+  .complete-card .big-seal{width:68px;height:68px;margin:0 auto 16px;display:grid;place-items:center;border:3px double var(--seal);
+    color:var(--seal);font:700 29px/1 var(--serif);transform:rotate(-3deg)}
+  .complete-card small{display:block;color:#9a493b;font-size:10px;letter-spacing:.32em}
+  .complete-card h2{margin:12px 0 8px;font:700 clamp(28px,4vw,42px)/1.2 var(--serif);letter-spacing:.15em}
+  .complete-card p{color:#6f6251;font-size:12.5px;line-height:1.9;letter-spacing:.06em}
+  .complete-seals{display:flex;justify-content:center;gap:12px;margin:22px 0 26px}
+  .complete-seals span{width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--seal);color:var(--seal);
+    font:700 19px/1 var(--serif);background:rgba(184,72,51,.07)}
+  .complete-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .complete-actions .paper-btn{padding:11px 18px;font-size:12px}
+  .complete-actions .paper-btn.seal{background:var(--seal);color:#fff3dd;border-color:var(--seal)}
+  #paperLoading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#d8cfb8;
+    transition:opacity .55s ease,visibility .55s ease}
+  #paperLoading.done{opacity:0;visibility:hidden;pointer-events:none}
+  .loader{text-align:center;color:#514537}
+  .loader i{display:block;width:42px;height:42px;margin:0 auto 15px;border:2px solid rgba(80,65,48,.18);
+    border-top-color:var(--seal);border-radius:50%;animation:spin 1s linear infinite}
+  .loader b{display:block;font:700 19px/1.4 var(--serif);letter-spacing:.22em}
+  .loader span{display:block;margin-top:4px;font-size:10px;letter-spacing:.2em;color:#8a7d6a}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:760px){
+    .paper-brand span,.paper-brand .stamp{display:none}.paper-brand{padding:7px 10px}.paper-brand b{font-size:13px}
+    #sealBar{top:58px}.paper-actions{gap:5px}.paper-btn{padding:7px 10px;font-size:10px}
+    #hint{font-size:9px;white-space:normal;text-align:center;width:90vw}
+    .complete-card{padding:28px 22px}.complete-seals{gap:7px}.complete-seals span{width:36px;height:36px}
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "papercraft/": "./" } }
+</script>
+</head>
+<body>
+<div id="paperLoading"><div class="loader"><i></i><b>折 纸 山 河</b><span>正在展开第二张江山图卷</span></div></div>
+
+<div class="paper-ui">
+  <header class="paper-top">
+    <div class="paper-brand">
+      <span class="stamp">印</span>
+      <div><b>纸上山河</b><span>第二条终局路线 · 四印解锁江山时序</span></div>
+    </div>
+    <div class="paper-actions">
+      <button class="paper-btn" id="btnFoldPaper">折叠 / 展开</button>
+      <a class="paper-btn" href="../index.html#characters">返回角色库</a>
+    </div>
+  </header>
+  <div id="sealBar">
+    <span class="label">山河四印</span>
+    <span class="seal-slot" data-seal="山">山</span>
+    <span class="seal-slot" data-seal="城">城</span>
+    <span class="seal-slot" data-seal="水">水</span>
+    <span class="seal-slot" data-seal="卷">卷</span>
+  </div>
+  <button id="paperPrompt"><b>E</b><span>盖下山河印</span></button>
+  <div id="paperToast"></div>
+</div>
+<div id="hint">WASD / 方向键行走 · 拖拽环视 · 点击空白处折叠或展开纸卷 · 靠近印章后按 E 盖印</div>
+
+<section id="paperComplete" aria-label="四印集齐">
+  <article class="complete-card">
+    <div class="big-seal">图</div>
+    <small>FOUR SEALS COMPLETE · 纸上山河已成</small>
+    <h2>江山图卷已展</h2>
+    <p>山、城、水、卷四印已经合入舆图。你走出了六境之外的第二条路，现在可以进入完整《江山时序》。</p>
+    <div class="complete-seals"><span>山</span><span>城</span><span>水</span><span>卷</span></div>
+    <div class="complete-actions">
+      <button class="paper-btn seal" id="btnOpenAtlas">展卷江山 →</button>
+      <button class="paper-btn" id="btnStayPaper">继续留在纸上</button>
+    </div>
+  </article>
+</section>
+
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雪夜山门 · 3D 资产预览</title>
+<style>
+  :root{
+    --ink:#e8f2ff;
+    --dim:#8fa6c4;
+    --line:rgba(140,180,230,.22);
+    --glow:#7fd4ff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:#04070d;color:var(--ink);
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;overflow:hidden}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .hud{position:absolute;z-index:5;pointer-events:none}
+  .top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
+    padding:26px 30px;background:linear-gradient(180deg,rgba(4,7,13,.85),transparent)}
+  .title{font-size:22px;letter-spacing:.24em;font-weight:600}
+  .title small{display:block;margin-top:7px;font-size:11px;letter-spacing:.18em;color:var(--dim);font-family:system-ui,sans-serif}
+  .tag{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.1em;color:var(--dim);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(10,18,30,.5)}
+  .bottom{left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;
+    padding:26px;background:linear-gradient(0deg,rgba(4,7,13,.88),transparent);pointer-events:auto}
+  .btn{pointer-events:auto;cursor:pointer;font-family:system-ui,sans-serif;font-size:12.5px;letter-spacing:.08em;
+    color:var(--ink);background:rgba(14,24,38,.72);border:1px solid var(--line);
+    border-radius:6px;padding:9px 16px;transition:.18s}
+  .btn:hover{border-color:rgba(127,212,255,.55);color:#fff}
+  .btn.on{border-color:var(--glow);color:var(--glow);box-shadow:0 0 14px rgba(127,212,255,.18)}
+  .corner{left:30px;bottom:96px;font-family:system-ui,sans-serif;font-size:11px;line-height:1.9;color:var(--dim)}
+  .corner b{color:var(--ink);font-weight:500}
+  #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:16px;background:#04070d;z-index:8;font-family:system-ui,sans-serif;
+    font-size:12px;letter-spacing:.2em;color:var(--dim);transition:opacity .6s}
+  #loading.done{opacity:0;pointer-events:none}
+  .ring{width:34px;height:34px;border:1px solid rgba(127,212,255,.2);border-top-color:var(--glow);
+    border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #err{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;
+    max-width:520px;padding:22px 26px;border:1px solid rgba(255,120,120,.35);border-radius:8px;
+    background:rgba(30,8,10,.9);font-family:system-ui,sans-serif;font-size:13px;line-height:1.8;z-index:9}
+  #err code{color:#ffd27f}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="hud top">
+  <div class="title">雪夜山门<small>BLENDER → UE 管线 · 资产即时预览</small></div>
+  <div class="tag" id="meta">SM_SnowGate</div>
+</div>
+
+<div class="hud corner">
+  <b>Blender</b> 5.0.1 导出 FBX / GLB<br>
+  <b>UE</b> 5.4.4 已导入 /Game/Models<br>
+  <b>three.js</b> r166 本地渲染
+</div>
+
+<div class="hud bottom">
+  <button class="btn on" id="btnRotate">自动环绕</button>
+  <button class="btn" id="btnWire">线框查看</button>
+  <button class="btn" id="btnReset">重置视角</button>
+  <a class="btn" href="index.html" style="text-decoration:none">返回门户</a>
+</div>
+
+<div id="loading"><div class="ring"></div>正在载入资产</div>
+<div id="err"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const app = document.getElementById('app');
+const loading = document.getElementById('loading');
+const errBox = document.getElementById('err');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05080f);
+scene.fog = new THREE.Fog(0x0a1220, 45, 130);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 400);
+camera.position.set(15, 10, 18);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 3.2, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 6;
+controls.maxDistance = 70;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.7;
+
+// 灯光
+scene.add(new THREE.HemisphereLight(0x2a3f66, 0x0b1220, 0.9));
+
+const moon = new THREE.DirectionalLight(0xbcd6ff, 2.4);
+moon.position.set(-16, 24, 10);
+moon.castShadow = true;
+moon.shadow.mapSize.set(2048, 2048);
+moon.shadow.camera.near = 1;
+moon.shadow.camera.far = 90;
+moon.shadow.camera.left = -22;
+moon.shadow.camera.right = 22;
+moon.shadow.camera.top = 22;
+moon.shadow.camera.bottom = -22;
+scene.add(moon);
+
+const rim = new THREE.PointLight(0x5fa8ff, 40, 80, 2);
+rim.position.set(10, 8, -14);
+scene.add(rim);
+
+// 雪地
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(90, 96),
+  new THREE.MeshStandardMaterial({ color: 0xdfe9f7, roughness: 0.92, metalness: 0.0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(60, 30, 0x2c4a6e, 0x162838);
+grid.position.y = 0.01;
+grid.material.opacity = 0.35;
+grid.material.transparent = true;
+scene.add(grid);
+
+// 飘雪
+const flakes = 1400;
+const pos = new Float32Array(flakes * 3);
+const speed = new Float32Array(flakes);
+for (let i = 0; i < flakes; i++) {
+  pos[i * 3] = (Math.random() - 0.5) * 70;
+  pos[i * 3 + 1] = Math.random() * 30;
+  pos[i * 3 + 2] = (Math.random() - 0.5) * 70;
+  speed[i] = 0.8 + Math.random() * 1.8;
+}
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({
+  color: 0xffffff, size: 0.09, transparent: true, opacity: 0.75,
+  depthWrite: false, blending: THREE.AdditiveBlending
+}));
+scene.add(snow);
+
+// 载入 GLB
+let modelRoot = null;
+const wireMats = [];
+
+new GLTFLoader().load('./models/SM_SnowGate.glb', (gltf) => {
+  modelRoot = gltf.scene;
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+
+  modelRoot.position.x -= center.x;
+  modelRoot.position.z -= center.z;
+  modelRoot.position.y -= box.min.y;
+
+  modelRoot.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => {
+        m.roughness = Math.min(1, (m.roughness ?? 0.8));
+        m.metalness = Math.min(1, (m.metalness ?? 0));
+        wireMats.push(m);
+      });
+    }
+  });
+  scene.add(modelRoot);
+
+  const h = size.y;
+  controls.target.set(0, h * 0.45, 0);
+  camera.position.set(size.x * 1.35, h * 1.1, size.z * 1.9);
+  controls.update();
+
+  document.getElementById('meta').textContent =
+    `${size.x.toFixed(1)} × ${size.y.toFixed(1)} × ${size.z.toFixed(1)} m`;
+  loading.classList.add('done');
+}, undefined, (e) => {
+  loading.classList.add('done');
+  errBox.style.display = 'block';
+  errBox.innerHTML = '资产载入失败。' +
+    '<br>请通过本地服务器打开本页，例如在该目录执行：' +
+    '<br><code>python -m http.server 8765</code>' +
+    '<br>然后访问 <code>http://localhost:8765/preview3d.html</code>' +
+    '<br><br>错误：' + (e && e.message ? e.message : e);
+});
+
+// 交互
+const btnRotate = document.getElementById('btnRotate');
+const btnWire = document.getElementById('btnWire');
+const btnReset = document.getElementById('btnReset');
+
+btnRotate.addEventListener('click', () => {
+  controls.autoRotate = !controls.autoRotate;
+  btnRotate.classList.toggle('on', controls.autoRotate);
+});
+
+let wire = false;
+btnWire.addEventListener('click', () => {
+  wire = !wire;
+  wireMats.forEach((m) => { m.wireframe = wire; });
+  btnWire.classList.toggle('on', wire);
+});
+
+btnReset.addEventListener('click', () => {
+  if (!modelRoot) return;
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const h = size.y;
+  controls.target.set(0, h * 0.45, 0);
+  camera.position.set(size.x * 1.35, h * 1.1, size.z * 1.9);
+  controls.update();
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// 渲染循环
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  const arr = snowGeo.attributes.position.array;
+  for (let i = 0; i < flakes; i++) {
+    arr[i * 3 + 1] -= speed[i] * dt * 2.2;
+    arr[i * 3] += Math.sin(performance.now() * 0.0004 + i) * dt * 0.25;
+    if (arr[i * 3 + 1] < 0) {
+      arr[i * 3 + 1] = 30;
+      arr[i * 3] = (Math.random() - 0.5) * 70;
+      arr[i * 3 + 2] = (Math.random() - 0.5) * 70;
+    }
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

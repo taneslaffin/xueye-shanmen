@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雪夜山门 · 六境试炼</title>
+<style>
+  :root{
+    --ink:#eaf2ff; --dim:#91a8c2; --gold:#ffcf8a; --jade:#92e3cb; --blood:#d14f3f;
+    --glass:rgba(8,15,26,.72); --line:rgba(150,188,226,.24);
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,serif;
+    --sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:#040810;color:var(--ink);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  #app{position:fixed;inset:0}
+  canvas{display:block;width:100%;height:100%}
+  button{font:inherit;color:inherit}
+  .hidden{display:none!important}
+
+  .topbar{
+    position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:flex-start;
+    justify-content:space-between;padding:22px 28px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(3,7,13,.9),transparent)
+  }
+  .topbar>*{pointer-events:auto}
+  .back{
+    display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
+    color:#cadff4;text-decoration:none;font-size:12px;letter-spacing:.12em;
+    border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px)
+  }
+  .back:hover{color:#fff;border-color:rgba(180,220,255,.6)}
+  .level-head{text-align:center;text-shadow:0 4px 20px #000}
+  .level-head small{font-size:10px;letter-spacing:.32em;color:var(--gold)}
+  .level-head h1{font:600 25px/1.4 var(--serif);letter-spacing:.22em;margin:5px 0 2px}
+  .level-head p{margin:0;color:#9bb0c7;font-size:11px;letter-spacing:.14em}
+  .who{
+    min-width:190px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;
+    background:var(--glass);backdrop-filter:blur(12px)
+  }
+  .who b{display:block;font:600 16px/1.4 var(--serif);letter-spacing:.14em}
+  .who span{display:block;color:var(--dim);font-size:10px;letter-spacing:.08em;margin-top:3px}
+
+  #hud{position:fixed;inset:0;z-index:15;pointer-events:none}
+  .vitals{position:absolute;left:28px;top:88px;width:min(330px,34vw);padding:11px 14px 10px;
+    border-left:1px solid rgba(255,207,138,.56);background:linear-gradient(90deg,rgba(6,13,22,.8),rgba(6,13,22,.2),transparent);
+    backdrop-filter:blur(7px)}
+  .vital-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;
+    font-size:9px;letter-spacing:.2em;color:#93a9bd;text-transform:uppercase}
+  .vital-row b{font:600 11px/1 ui-monospace,monospace;letter-spacing:.08em;color:#e7f2ff}
+  .vital-row em{font-style:normal;color:#79d7c4}
+  .bar{height:7px;border:1px solid rgba(200,216,234,.22);background:rgba(4,8,14,.7);
+    transform:skewX(-14deg);overflow:hidden;margin-bottom:6px}
+  .bar i{display:block;height:100%;width:100%;transform-origin:left;transition:transform .16s ease-out}
+  #hpBar{background:linear-gradient(90deg,#6b1718,#d34a39 65%,#f19b78)}
+  #enBar{height:5px;background:linear-gradient(90deg,#1d6d72,#83e1cf)}
+  #shieldBar{height:4px;background:linear-gradient(90deg,#6f87c9,#d9e9ff)}
+  .objective{
+    position:absolute;left:50%;top:94px;transform:translateX(-50%);text-align:center;
+    min-width:300px;padding:8px 20px;background:linear-gradient(90deg,transparent,rgba(8,16,28,.72),transparent)
+  }
+  .objective b{font:600 15px/1.4 var(--serif);letter-spacing:.16em;color:#e8f2ff}
+  .objective span{display:block;margin-top:3px;font-size:10px;letter-spacing:.16em;color:var(--gold)}
+  #waveInfo{position:absolute;right:28px;top:100px;text-align:right;color:#a9bfd6;
+    font-size:11px;letter-spacing:.12em;text-shadow:0 2px 10px #000}
+  #waveInfo b{display:block;font:600 21px/1.2 var(--serif);color:#eaf4ff;letter-spacing:.12em}
+  #cameraMode{position:absolute;right:28px;top:154px;padding:5px 9px;border:1px solid rgba(148,193,220,.22);
+    background:rgba(4,11,18,.58);color:#8fb2c8;font-size:9px;letter-spacing:.14em;backdrop-filter:blur(8px)}
+  #cameraMode b{color:#d8f4ef;font-weight:500}
+  #aim{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);
+    border:1px solid rgba(197,236,230,.48);border-radius:50%;box-shadow:0 0 12px rgba(102,226,211,.2)}
+  #aim::before,#aim::after{content:"";position:absolute;background:rgba(197,236,230,.54);left:50%;top:50%;transform:translate(-50%,-50%)}
+  #aim::before{width:18px;height:1px}#aim::after{width:1px;height:18px}
+
+  #skills{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:18;
+    display:flex;gap:9px;align-items:end;pointer-events:auto}
+  .skill{
+    position:relative;width:68px;height:78px;border:1px solid var(--line);border-radius:10px;
+    background:rgba(7,14,24,.82);backdrop-filter:blur(12px);overflow:hidden;cursor:pointer;
+    transition:transform .16s ease,border-color .16s ease
+  }
+  .skill:hover{transform:translateY(-3px);border-color:rgba(160,220,255,.65)}
+  .skill img{width:100%;height:100%;object-fit:cover;opacity:.8}
+  .skill .key{position:absolute;left:5px;top:4px;font:700 11px/1 ui-monospace,monospace;
+    color:#fff;background:rgba(3,7,12,.74);padding:3px 5px;border-radius:4px}
+  .skill .nm{position:absolute;left:0;right:0;bottom:0;padding:13px 3px 4px;text-align:center;
+    font-size:9.5px;letter-spacing:.04em;background:linear-gradient(0deg,rgba(3,7,12,.94),transparent)}
+  .skill .cd{position:absolute;inset:0;background:rgba(3,7,12,.8);color:#d6e6f7;
+    display:grid;place-items:center;font:600 18px/1 var(--serif);opacity:0}
+  .skill.cool .cd{opacity:1}
+  .skill .cost{position:absolute;right:4px;bottom:26px;padding:2px 4px;border-radius:3px;
+    background:rgba(3,10,15,.8);color:#82dfd0;font:600 9px/1 ui-monospace,monospace;
+    border:1px solid rgba(130,223,208,.25)}
+  .skill.low .cost{color:#ff8b77;border-color:rgba(255,110,90,.42)}
+  .skill.basic{width:76px;border-color:rgba(255,207,138,.38)}
+  #controls{position:fixed;left:28px;bottom:24px;z-index:18;color:rgba(157,181,204,.72);
+    font-size:10.5px;line-height:1.85;letter-spacing:.08em;pointer-events:none;text-shadow:0 2px 8px #000}
+  kbd{display:inline-block;min-width:18px;padding:1px 5px;border-radius:4px;border:1px solid rgba(160,195,230,.3);
+    background:rgba(8,16,28,.62);text-align:center;font:10px/16px ui-monospace,monospace;color:#e6f2ff}
+
+  #toast{position:fixed;left:50%;top:30%;z-index:35;transform:translate(-50%,-50%) scale(.96);
+    text-align:center;opacity:0;transition:.28s ease;pointer-events:none}
+  #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #toast b{display:block;font:600 clamp(30px,5vw,56px)/1.2 var(--serif);letter-spacing:.2em;
+    color:#f2ead9;text-shadow:0 4px 30px #000,0 0 32px rgba(255,196,116,.18)}
+  #toast span{display:block;margin-top:8px;font-size:10px;letter-spacing:.34em;color:var(--gold)}
+  #pickupPrompt{position:fixed;left:50%;bottom:118px;z-index:19;transform:translateX(-50%) translateY(8px);
+    padding:7px 13px;border:1px solid rgba(126,230,209,.4);border-radius:999px;
+    background:rgba(4,13,20,.78);color:#bcebdc;font-size:10px;letter-spacing:.13em;
+    opacity:0;transition:.18s ease;pointer-events:none;backdrop-filter:blur(10px)}
+  #pickupPrompt.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #foeLayer{position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+  .foe-tag{position:absolute;transform:translate(-50%,-100%);width:72px;text-align:center;
+    transition:opacity .18s;text-shadow:0 1px 5px #000}
+  .foe-tag span{display:block;font-size:9px;color:#d8e6f4;white-space:nowrap;margin-bottom:3px}
+  .foe-tag i{display:block;height:3px;background:rgba(0,0,0,.65);border:1px solid rgba(218,230,244,.28)}
+  .foe-tag i b{display:block;height:100%;background:linear-gradient(90deg,#7e1c20,#dc5b48);transform-origin:left}
+
+  .intro{
+    position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:flex-end;
+    padding:8vh 8vw;background:linear-gradient(90deg,rgba(4,9,16,.08),rgba(4,9,16,.72) 55%,rgba(3,6,11,.94));
+    transition:opacity .75s ease,visibility .75s ease
+  }
+  body.intro-mode #hud,body.intro-mode #skills,body.intro-mode #controls,body.intro-mode #foeLayer{opacity:0}
+  body.intro-mode #aim{opacity:0}
+  .intro.leave{opacity:0;visibility:hidden}
+  .intro-card{width:min(475px,45vw);padding:32px 34px;border-top:1px solid rgba(220,190,130,.5);
+    border-bottom:1px solid rgba(220,190,130,.22);background:rgba(6,12,20,.56);
+    backdrop-filter:blur(12px);box-shadow:0 30px 100px rgba(0,0,0,.48)}
+  .intro-card .kicker{color:var(--gold);font-size:10px;letter-spacing:.34em}
+  .intro-card h2{margin:14px 0 6px;font:600 clamp(38px,5vw,66px)/1.1 var(--serif);letter-spacing:.15em}
+  .intro-card .role{font-size:12px;letter-spacing:.16em;color:#a9bed4}
+  .intro-card .story{margin:22px 0 20px;font-size:13px;line-height:2;color:#b8c9db;letter-spacing:.06em}
+  .entry-skills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:25px}
+  .entry-skills span{padding:5px 9px;border:1px solid var(--line);border-radius:999px;
+    color:#c9d9e8;font-size:10px;background:rgba(12,22,36,.52)}
+  .final-reward-note{display:flex;align-items:center;gap:10px;margin:-8px 0 20px;padding:10px 12px;
+    border:1px solid rgba(222,180,104,.3);border-radius:5px;
+    background:linear-gradient(100deg,rgba(42,27,13,.62),rgba(8,17,28,.2))}
+  .final-reward-note b{flex:0 0 auto;color:#ffd28e;font:600 11px/1 var(--serif);letter-spacing:.14em}
+  .final-reward-note span{color:#9fb1c2;font-size:10px;line-height:1.65;letter-spacing:.06em}
+  .enter-btn{border:1px solid rgba(255,207,138,.58);background:linear-gradient(135deg,rgba(116,48,28,.86),rgba(31,17,14,.8));
+    padding:13px 25px;border-radius:4px;cursor:pointer;color:#f8e9cd;letter-spacing:.22em;
+    font:600 15px/1 var(--serif);box-shadow:0 10px 28px rgba(0,0,0,.28)}
+  .enter-btn:hover{border-color:#ffe0aa;color:#fff}
+  .intro-note{margin-top:13px;color:#687e92;font-size:9.5px;letter-spacing:.12em}
+  .intro-side{position:absolute;left:5vw;bottom:8vh;color:rgba(190,210,230,.46);
+    font-size:10px;letter-spacing:.22em;writing-mode:vertical-rl}
+
+  .result{
+    position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+    background:rgba(2,5,9,.78);backdrop-filter:blur(14px)
+  }
+  .result-card{width:min(620px,90vw);padding:46px 50px;text-align:center;
+    border-top:1px solid rgba(233,199,131,.5);border-bottom:1px solid rgba(233,199,131,.22);
+    background:linear-gradient(140deg,rgba(16,27,40,.96),rgba(5,10,17,.96));box-shadow:0 30px 100px #000}
+  .result-card .kicker{color:var(--gold);font-size:10px;letter-spacing:.36em}
+  .result-card h2{font:600 clamp(36px,6vw,58px)/1.2 var(--serif);letter-spacing:.15em;margin:18px 0 10px}
+  .result-card p{color:#9db1c6;font-size:13px;line-height:1.9;margin:0 0 26px}
+  .result-actions{display:flex;justify-content:center;gap:12px}
+  .result-actions button,.result-actions a{text-decoration:none;border:1px solid var(--line);
+    background:rgba(12,23,36,.7);color:#d6e5f4;padding:10px 18px;border-radius:6px;cursor:pointer;font-size:12px}
+  .result-actions button:hover,.result-actions a:hover{border-color:#8acdf4;color:#fff}
+  .result-actions a.atlas-reward{border-color:rgba(255,207,138,.58);color:#ffe2b1;
+    background:linear-gradient(135deg,rgba(93,52,25,.76),rgba(14,25,35,.8))}
+
+  #caveGuide{position:fixed;left:50%;top:148px;z-index:16;transform:translateX(-50%);
+    padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--glass);
+    color:#a9bfd3;font-size:10px;letter-spacing:.12em;backdrop-filter:blur(10px)}
+  #damageNums{position:fixed;inset:0;z-index:17;pointer-events:none;overflow:hidden}
+  .dmg{position:absolute;font:600 20px/1 var(--serif);color:#ffd48e;text-shadow:0 2px 7px #000;
+    animation:dmgFloat .65s ease-out forwards}
+  .dmg.hurt{color:#ff7767}
+  @keyframes dmgFloat{to{transform:translate(-50%,-70px);opacity:0}}
+  .pouch{position:absolute;left:0;top:54px;display:flex;align-items:center;gap:9px;
+    font-size:10px;letter-spacing:.12em;color:#93aac2;text-shadow:0 2px 8px #000}
+  .pouch b{color:var(--gold);font:600 14px/1 var(--serif)}
+  .bag{position:fixed;inset:0;z-index:46;display:grid;place-items:center;
+    background:rgba(3,7,12,.7);backdrop-filter:blur(10px)}
+  .bag-card{width:min(430px,90vw);padding:26px 28px;border:1px solid var(--line);
+    border-top-color:rgba(233,199,131,.5);background:linear-gradient(150deg,rgba(16,27,40,.97),rgba(5,10,17,.97));
+    box-shadow:0 30px 90px #000}
+  .bag-card header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .bag-card header b{font:600 20px/1 var(--serif);letter-spacing:.22em;color:#f2ead9}
+  .bag-card header button{border:0;background:none;color:#8fa8c0;font-size:20px;cursor:pointer}
+  .bag-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;
+    border-bottom:1px dashed rgba(150,188,226,.16);font-size:12px;color:#a9bfd4}
+  .bag-row b{color:#e8f2ff;font-weight:500}
+  .bag-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .bag-skills span{font-size:10px;color:#c9d9e8;border:1px solid var(--line);border-radius:999px;padding:4px 8px}
+  .bag-tip{margin-top:15px;font-size:10px;color:#6f869c;letter-spacing:.1em}
+  #loading{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#040810;
+    transition:opacity .6s ease,visibility .6s}#loading.ready{opacity:0;visibility:hidden;pointer-events:none}
+  .loader{text-align:center;color:#91a8c2;font-size:11px;letter-spacing:.28em}
+  .loader i{display:block;width:38px;height:38px;margin:0 auto 16px;border:1px solid rgba(147,210,245,.2);
+    border-top-color:#9bd9ff;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media(max-width:780px){
+    .topbar{padding:14px}.level-head h1{font-size:18px}.who{display:none}
+    .vitals{left:14px;top:72px;width:190px;padding:8px 10px}.objective{top:75px;min-width:220px}
+    #waveInfo{right:14px;top:78px}#skills{bottom:12px;gap:5px}.skill{width:55px;height:64px}
+    .skill.basic{width:61px}.skill .nm{font-size:8px}#controls{display:none}
+    .intro{justify-content:center;padding:20px;background:rgba(3,7,12,.66)}.intro-card{width:100%}
+    #caveGuide{top:152px}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="loading"><div class="loader"><i></i>开启六境试炼</div></div>
+
+<header class="topbar">
+  <a class="back" href="world.html" id="backBtn">← 返回云海</a>
+  <div class="level-head">
+    <small id="mapKicker">CHAPTER · 01</small>
+    <h1 id="mapName">山门广场</h1>
+    <p id="mapSub">雪夜封门 · 试炼开启</p>
+  </div>
+  <div class="who">
+    <b id="charName">玄青男主</b>
+    <span id="charRole">近战 · 平衡 · 突进</span>
+    <span id="weaponName">青灰云纹长剑</span>
+  </div>
+</header>
+
+<div id="hud">
+  <div class="vitals">
+    <div class="vital-row"><span>气血 · LIFE</span><b><span id="hpValue">120</span> / 120</b></div>
+    <div class="bar"><i id="hpBar"></i></div>
+    <div class="vital-row"><span>气机 · CHI</span><b><em id="enValue">70</em> / 100</b></div>
+    <div class="bar"><i id="enBar"></i></div>
+    <div class="vital-row"><span>护体 · GUARD</span><b id="shieldValue">0 / 38</b></div>
+    <div class="bar"><i id="shieldBar"></i></div>
+    <div class="pouch">丹药 <b id="itemCount">5</b> · <span id="pouchHint">Q 服用</span></div>
+  </div>
+  <div class="objective"><b id="objective">清除雪门守卫</b><span id="objectiveSub">WAVE 1</span></div>
+  <div id="waveInfo"><b id="foeCount">0</b>残敌</div>
+  <div id="cameraMode">视角 · <b>越肩</b></div>
+  <div id="aim"></div>
+  <div id="caveGuide" class="hidden">洞府跑酷 · 按 K 跳跃越过断台，按 L 翻滚，抵达最深处洞门</div>
+</div>
+
+<div id="skills"></div>
+<div id="controls">
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动　<kbd>K</kbd> 跳跃　<kbd>Shift</kbd> 冲刺　<kbd>L</kbd> 翻滚闪避　<kbd>右键</kbd> 格挡招架<br>
+  <kbd>J</kbd> 普攻　<kbd>1</kbd> 起手　<kbd>2</kbd> 输出　<kbd>3</kbd> 控场 / 护体　<kbd>4</kbd> 终结　<kbd>Q</kbd> 丹药　<kbd>E</kbd> 拾取 / 交互<br>
+  <kbd>拖动</kbd> 环视场景　<kbd>滚轮</kbd> 调整远近　<kbd>V</kbd> 切换视角　<kbd>双击</kbd> 回正<br>
+  <kbd>Tab</kbd> 行囊　<kbd>Esc</kbd> 返回云海
+</div>
+<div id="foeLayer"></div>
+<div id="damageNums"></div>
+<div id="toast"><b></b><span></span></div>
+<div id="pickupPrompt">按 E 拾取气机囊</div>
+
+<section id="intro" class="intro">
+  <div class="intro-side">SNOW GATE · SIX REALMS</div>
+  <div class="intro-card">
+    <div class="kicker" id="introKicker">山门广场 · 雪夜试炼</div>
+    <h2 id="introName">玄青男主</h2>
+    <div class="role" id="introRole">近战 · 平衡 · 突进</div>
+    <p class="story" id="introStory"></p>
+    <div class="entry-skills" id="introSkills"></div>
+    <div class="final-reward-note" id="finalRewardNote">
+      <b>终局奖励</b><span>六境全通或纸上山河集齐四印，解锁《中国历史地图 · 江山时序》</span>
+    </div>
+    <button class="enter-btn" id="enterBtn">踏 入 此 境</button>
+    <div class="intro-note">拖动视角观察角色 · 入场后按 J 出招</div>
+  </div>
+</section>
+
+<section id="result" class="result hidden">
+  <div class="result-card">
+    <div class="kicker" id="resultKicker">试炼完成</div>
+    <h2 id="resultTitle">雪门已破</h2>
+    <p id="resultText"></p>
+    <div class="result-actions">
+      <button id="retryBtn">再战一次</button>
+      <a href="world.html" id="resultNext" class="hidden">下一境 →</a>
+      <a href="atlas.html" id="resultAtlas" class="atlas-reward hidden">领取江山时序图 →</a>
+      <a href="world.html" id="resultWorld">返回六境</a>
+    </div>
+  </div>
+</section>
+
+<section id="bag" class="bag hidden">
+  <div class="bag-card">
+    <header><b>行 囊</b><button id="bagClose">×</button></header>
+    <div class="bag-row"><span>出战角色</span><b id="bagChar"></b></div>
+    <div class="bag-row"><span>随身兵器</span><b id="bagWeapon"></b></div>
+    <div class="bag-row"><span>回气丹药</span><b id="bagItems"></b></div>
+    <div class="bag-row"><span>已破境界</span><b id="bagCleared"></b></div>
+    <div class="bag-skills" id="bagSkills"></div>
+    <div class="bag-tip">按 Tab 收起行囊 · 招式与冷却见下方技能栏</div>
+  </div>
+</section>
+
+<script type="importmap">
+{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildCharacterModel } from './character-models.js';
+
+const params = new URLSearchParams(location.search);
+const mapKey = params.get('map') || 'gate';
+const storedChar = (()=>{try{return localStorage.getItem('snowgate.char')}catch(e){return null}})();
+const charId = params.get('char') || storedChar || 'male';
+const autoStart = params.has('auto');
+try{localStorage.setItem('snowgate.char', charId);}catch(e){}
+
+const CHARS = {
+  fuxue:{key:'fuxue',name:'拂雪',role:'近战 · 刺客 · 爆发',weapon:'霜纹双剑',type:'twin',
+    robe:0x1e2b3a,trim:0xa8d8e9,cloth:0x2d4054,
+    story:'外门最快的一柄双刃。她不守山门，只在雪落之前穿过山门。回澜、剑气与剑舞让她能在敌群中连续换位。',
+    skills:[
+      {name:'回澜斩',kind:'dash',damage:26,cd:5,icon:'assets/fx/fuxue_huilan.png'},
+      {name:'霜锋剑气',kind:'projectile',damage:30,cd:4,icon:'assets/fx/swordqi.png'},
+      {name:'旋身剑舞',kind:'spin',damage:34,cd:7,icon:'assets/fx/tafeng.png'},
+      {name:'霜华满空',kind:'nova',damage:68,cd:14,icon:'assets/fx/qianshan.png'}
+    ]},
+  zhenyue:{key:'zhenyue',name:'镇岳',role:'近战 · 坦克 · 霸体',weapon:'覆霜兽首长刀',type:'blade',
+    robe:0x2b2621,trim:0xc9a96c,cloth:0x40382e,
+    story:'守山武修，刀势如山。他习惯先承受，再把整座山门的重量还给敌人。',
+    skills:[
+      {name:'开山破',kind:'dash',damage:34,cd:6,icon:'assets/fx/heavy_slash.png'},
+      {name:'霸体崩山',kind:'nova',damage:42,cd:8,icon:'assets/fx/zhenyue_bengshan.png'},
+      {name:'裂地震',kind:'line',damage:48,cd:8,icon:'assets/fx/shuangji.png'},
+      {name:'岳镇千山',kind:'spin',damage:82,cd:16,icon:'assets/fx/xueyao.png'}
+    ]},
+  yaoling:{key:'yaoling',name:'摇铃',role:'辅助 · 召唤 · 控场',weapon:'青铜魂铃 · 符纹伞',type:'bell',
+    robe:0x2c3440,trim:0xd3b892,cloth:0x3e4652,
+    story:'铃音先至，纸符后行。她能让躁动的妖兽停步，也能替同伴撑开一方静土。',
+    skills:[
+      {name:'符铃引魂',kind:'pull',damage:15,cd:6,icon:'assets/fx/yaoling_yinhun.png'},
+      {name:'纸符飞花',kind:'homing',damage:26,cd:5,icon:'assets/fx/suixue.png'},
+      {name:'伞影护体',kind:'shield',damage:0,cd:9,icon:'assets/weapons/umbrella_cut.png'},
+      {name:'万铃归寂',kind:'nova',damage:44,cd:15,icon:'assets/fx/master_hulu.png'}
+    ]},
+  male:{key:'male',name:'玄青男主',role:'近战 · 平衡 · 突进',weapon:'青灰云纹长剑',type:'sword',
+    robe:0x18202e,trim:0xc9a96c,cloth:0x26344a,
+    story:'自雪门之外归来的人。剑势不急，步伐却始终向前，适合从正面破开一条路。',
+    skills:[
+      {name:'贯日斩',kind:'dash',damage:30,cd:5,icon:'assets/fx/hero_sword.png'},
+      {name:'云纹剑气',kind:'projectile',damage:28,cd:4,icon:'assets/fx/swordqi.png'},
+      {name:'踏雪无痕',kind:'backstep',damage:0,cd:6,icon:'assets/fx/tafeng.png'},
+      {name:'一剑寒霄',kind:'beam',damage:76,cd:14,icon:'assets/fx/qianshan.png'}
+    ]},
+  archer:{key:'archer',name:'雪原弓手',role:'远程 · 输出 · 游走',weapon:'霜脊长弓',type:'bow',
+    robe:0x26313f,trim:0x9fc0d6,cloth:0x39495c,
+    story:'雪妖一族的少年猎手。她不在近处拼命，而是用冰矢和霜棘把整片战场变成自己的猎场。',
+    skills:[
+      {name:'连珠冰矢',kind:'volley',damage:20,cd:5,icon:'assets/fx/lianzhu.png'},
+      {name:'霜棘囚牢',kind:'root',damage:12,cd:7,icon:'assets/fx/archer_shuangji.png'},
+      {name:'踏风掠影',kind:'backstep',damage:0,cd:6,icon:'assets/fx/tafeng.png'},
+      {name:'千山雪落',kind:'rain',damage:46,cd:15,icon:'assets/fx/archer_xuexiao.png'}
+    ]},
+  master:{key:'master',name:'白发师父',role:'辅助 · 掌法 · 防守',weapon:'老竹杖 · 酒葫芦',type:'staff',
+    robe:0x3a352c,trim:0xc9a96c,cloth:0x514838,
+    story:'山门守藏。杖不离身，酒不离手，出手时却比任何年轻弟子都更稳。',
+    skills:[
+      {name:'霜裂掌',kind:'dash',damage:24,cd:5,icon:'assets/fx/shuangliezhang.png'},
+      {name:'回风腿影',kind:'nova',damage:30,cd:6,icon:'assets/fx/quanfeng.png'},
+      {name:'护身罡气',kind:'shield',damage:0,cd:9,icon:'assets/fx/master_hulu.png'},
+      {name:'大雪封山',kind:'storm',damage:54,cd:15,icon:'assets/fx/master_xuexuan.png'}
+    ]}
+};
+
+const MAPS = {
+  gate:{chapter:'CHAPTER · 01',name:'山门广场',sub:'雪夜封门 · 武斗试炼',mode:'combat',story:'沿九重石阶穿过山门，雪院、长街与远处牌楼之间藏着六处敌踪和宝匣。一路前行，击败最后的巡山执事。',objective:'穿过山门雪院'},
+  town:{chapter:'CHAPTER · 02',name:'崖壁小镇',sub:'檐火未熄 · 守街试炼',mode:'combat',story:'从小镇入口一路走向灯市尽头，吊脚楼、木桥、瀑布与长街把六处遭遇分开。开启路侧宝匣，找到镇街匪首。',objective:'穿过崖壁长街'},
+  arena:{chapter:'CHAPTER · 03',name:'宗门比斗场',sub:'演武问心 · 连胜试炼',mode:'combat',story:'演武长道两侧坐满看台与旗阵。不必连续苦战，每段路只会有守擂弟子拦路，保持状态走到首座面前。',objective:'走过演武长道'},
+  sword:{chapter:'CHAPTER · 04',name:'云上剑台',sub:'万剑鸣空 · 心念试炼',mode:'combat',story:'悬浮石台穿过云海与剑碑林，游剑被疏散在长路各处。沿途拾取气机囊，逐步走到古剑有灵面前。',objective:'沿浮空剑道深入'},
+  cave:{chapter:'CHAPTER · 05',name:'洞府',sub:'踏虚越隙 · 跑酷试炼',mode:'parkour',story:'洞府断桥如今延伸得更深，符柱、冰晶与钟乳石之后仍藏着残台。按 K 跳过断隙，沿途开启宝匣，抵达最深处的封印门。',objective:'越过断台抵达洞门'},
+  demon:{chapter:'CHAPTER · 06',name:'魔殿',sub:'赤焰封云 · 终局试炼',mode:'combat',story:'暗金柱廊串联起祭坛、火渠与魔殿长阶。每一段只留少量守卫，穿过整座长廊并击败执剑者，为六境试炼收尾。',objective:'穿过魔殿长廊'}
+};
+
+const LEVEL_ROUTES = {
+  gate:[
+    {title:'雪阶巡兽',at:6.5,spawn:[{type:'wolf',x:-1.7,z:1.2}],treasure:{x:4.4,z:-7.5,type:'energy'}},
+    {title:'叛门弟子',at:-8,spawn:[{type:'swordsman',x:-2.2,z:-14},{type:'archer',x:3,z:-15}],treasure:{x:-5,z:-24,type:'remedy'}},
+    {title:'守阶石卫',at:-25,spawn:[{type:'guard',x:0,z:-32}],treasure:{x:5,z:-42,type:'energy'}},
+    {title:'雪门合击',at:-43,spawn:[{type:'wolf',x:-2.4,z:-50},{type:'swordsman',x:2.4,z:-51}],treasure:{x:-4.5,z:-59,type:'remedy'}},
+    {title:'近卫弟子',at:-60,spawn:[{type:'guard',x:0,z:-67}],treasure:null},
+    {title:'巡山执事',at:-69,spawn:[{type:'boss',x:0,z:-77,bossName:'巡山执事'}],treasure:null}
+  ],
+  town:[
+    {title:'巷口斥候',at:6,spawn:[{type:'archer',x:2.5,z:.5}],treasure:{x:-4,z:-8,type:'energy'}},
+    {title:'夺灯匪徒',at:-9,spawn:[{type:'swordsman',x:-1.8,z:-15},{type:'wolf',x:2.4,z:-16}],treasure:{x:4.5,z:-25,type:'remedy'}},
+    {title:'断桥弩手',at:-26,spawn:[{type:'archer',x:-2.5,z:-33},{type:'archer',x:2.8,z:-34}],treasure:{x:0,z:-43,type:'energy'}},
+    {title:'街市恶客',at:-44,spawn:[{type:'guard',x:0,z:-51}],treasure:{x:-4.5,z:-59,type:'remedy'}},
+    {title:'檐上伏兵',at:-60,spawn:[{type:'swordsman',x:-2.2,z:-67}],treasure:null},
+    {title:'镇街匪首',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'镇街恶客'}],treasure:null}
+  ],
+  arena:[
+    {title:'外门试招',at:6,spawn:[{type:'swordsman',x:0,z:.8}],treasure:{x:4.2,z:-8,type:'energy'}},
+    {title:'双人拆招',at:-9,spawn:[{type:'swordsman',x:-2.2,z:-15},{type:'archer',x:2.5,z:-16}],treasure:{x:-4.5,z:-25,type:'remedy'}},
+    {title:'铁壁守擂',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
+    {title:'内门合试',at:-43,spawn:[{type:'guard',x:-2.4,z:-50},{type:'swordsman',x:2.2,z:-51}],treasure:{x:-4,z:-59,type:'remedy'}},
+    {title:'首席候补',at:-60,spawn:[{type:'swordsman',x:0,z:-67}],treasure:null},
+    {title:'首座弟子',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'首座弟子'}],treasure:null}
+  ],
+  sword:[
+    {title:'孤剑试心',at:6,spawn:[{type:'spirit',x:0,z:.5}],treasure:{x:4,z:-8,type:'energy'}},
+    {title:'双剑拦路',at:-9,spawn:[{type:'spirit',x:-2.2,z:-15},{type:'spirit',x:2.2,z:-16}],treasure:{x:-4.2,z:-25,type:'remedy'}},
+    {title:'古剑守卫',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
+    {title:'游剑成阵',at:-43,spawn:[{type:'spirit',x:-2,z:-50},{type:'spirit',x:2,z:-51}],treasure:{x:0,z:-59,type:'remedy'}},
+    {title:'剑心显化',at:-60,spawn:[{type:'spirit',x:0,z:-67}],treasure:null},
+    {title:'古剑有灵',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'古剑有灵'}],treasure:null}
+  ],
+  cave:[
+    {title:'洞顶双蝠',at:11,spawn:[{type:'bat',x:-1.6,z:5.5},{type:'bat',x:1.8,z:5.5}],treasure:{x:0,z:5.5,type:'energy'}},
+    {title:'裂桥残影',at:3,spawn:[{type:'spirit',x:2.2,z:-1}],treasure:{x:-1.5,z:-8,type:'remedy'}},
+    {title:'守洞石傀',at:-9,spawn:[{type:'sentinel',x:-1.5,z:-15}],treasure:{x:1.4,z:-22,type:'energy'}},
+    {title:'断台伏击',at:-23,spawn:[{type:'bat',x:-2,z:-31},{type:'spirit',x:2,z:-31}],treasure:{x:0,z:-45,type:'remedy'}},
+    {title:'封印前哨',at:-47,spawn:[{type:'sentinel',x:0,z:-56}],treasure:null},
+    {title:'封印守者',at:-65,spawn:[{type:'boss',x:0,z:-80,bossName:'封印守者'}],treasure:null}
+  ],
+  demon:[
+    {title:'赤焰游魂',at:6,spawn:[{type:'spirit',x:0,z:.5}],treasure:{x:4.2,z:-8,type:'energy'}},
+    {title:'魔殿巡卫',at:-9,spawn:[{type:'bat',x:-2,z:-15},{type:'spirit',x:2,z:-16}],treasure:{x:-4.2,z:-25,type:'remedy'}},
+    {title:'魔殿重甲',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
+    {title:'赤焰双卫',at:-43,spawn:[{type:'sentinel',x:-2.4,z:-50},{type:'archer',x:2.4,z:-51}],treasure:{x:-4,z:-59,type:'remedy'}},
+    {title:'门前执剑者',at:-60,spawn:[{type:'guard',x:0,z:-67}],treasure:null},
+    {title:'魔殿执剑者',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'魔殿执剑者'}],treasure:null}
+  ]
+};
+
+const ENEMY_DATA = {
+  wolf:{name:'雪牙兽',hp:38,speed:3.1,range:1.8,damage:8,cd:1.85,r:0.78,color:0x53616b},
+  swordsman:{name:'叛门弟子',hp:54,speed:2.45,range:2.2,damage:10,cd:1.95,r:0.62,color:0x3f4a58},
+  archer:{name:'霜弩手',hp:42,speed:2.05,range:8,damage:8,cd:2.25,r:0.58,color:0x465b68},
+  guard:{name:'铁壁守卫',hp:92,speed:1.55,range:2.4,damage:13,cd:2.2,r:0.85,color:0x3c4346},
+  bat:{name:'洞顶血蝠',hp:34,speed:3.35,range:2,damage:8,cd:1.8,r:0.55,color:0x46304b},
+  sentinel:{name:'守洞石傀',hp:108,speed:1.15,range:2.8,damage:15,cd:2.45,r:1.05,color:0x4a575d},
+  spirit:{name:'游剑灵',hp:44,speed:2.9,range:2.3,damage:9,cd:1.9,r:0.5,color:0x8fb4c7},
+  boss:{name:'守境者',hp:190,speed:1.95,range:2.9,damage:16,cd:1.75,r:1.15,color:0x6c3430}
+};
+
+const MAP = MAPS[mapKey] || MAPS.gate;
+const CHAR = CHARS[charId] || CHARS.male;
+const app = document.getElementById('app');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(mapKey==='cave'?0x09131c:0x8192a5, mapKey==='cave'?0.022:0.012);
+scene.background = new THREE.Color(mapKey==='cave'?0x07101a:0x0b1521);
+
+const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = mapKey==='cave'?0.98:1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+app.appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(mapKey==='gate'?46:43,innerWidth/innerHeight,0.1,300);
+camera.position.set(4,2.6,7);
+
+const hemi = new THREE.HemisphereLight(mapKey==='cave'?0x6d9bb9:0xbfd8ed,0x1b232a,mapKey==='cave'?1.4:2.1);
+scene.add(hemi);
+const moon = new THREE.DirectionalLight(mapKey==='cave'?0x8ecdf1:0xdcecff,mapKey==='cave'?2.2:2.9);
+moon.position.set(-9,15,8);
+moon.castShadow = true;
+moon.shadow.mapSize.set(1024,1024);
+scene.add(moon);
+const rim = new THREE.PointLight(mapKey==='cave'?0x6ed7ff:0xffbc7d,mapKey==='cave'?16:22,mapKey==='cave'?24:32,2);
+rim.position.set(0,7,-8);
+scene.add(rim);
+const introKey = new THREE.PointLight(0xffe0ba, mapKey==='cave'?18:22, 22, 2);
+introKey.position.set(3.5,4.2,9);
+scene.add(introKey);
+const introFill = new THREE.PointLight(0x8ccfff, 10, 18, 2);
+introFill.position.set(-4,2.8,5);
+scene.add(introFill);
+const introSpot = new THREE.SpotLight(0xffe3c0, 120, 32, Math.PI/5.5, .42, 1.1);
+introSpot.position.set(3.2,6.4,11);
+introSpot.target.position.set(0,1.2,4.8);
+scene.add(introSpot,introSpot.target);
+
+/* ---------------- 公共 ---------------- */
+const mats = {
+  stone:new THREE.MeshStandardMaterial({color:0x35434a,roughness:.94,metalness:.02}),
+  stoneDark:new THREE.MeshStandardMaterial({color:0x202b31,roughness:.98}),
+  snow:new THREE.MeshStandardMaterial({color:0xdce8ef,roughness:.9,metalness:.01}),
+  wood:new THREE.MeshStandardMaterial({color:0x39271c,roughness:.9}),
+  gold:new THREE.MeshStandardMaterial({color:0xbc9555,roughness:.28,metalness:.85,emissive:0x3b2208,emissiveIntensity:.2}),
+  jade:new THREE.MeshStandardMaterial({color:0x7ee3ca,roughness:.28,metalness:.28,emissive:0x33b094,emissiveIntensity:1.15}),
+  ember:new THREE.MeshStandardMaterial({color:0xff6d3d,roughness:.4,emissive:0xff3517,emissiveIntensity:1.8}),
+  black:new THREE.MeshStandardMaterial({color:0x0a0f14,roughness:.72,metalness:.2})
+};
+function mesh(parent,geo,material,x=0,y=0,z=0){
+  const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function textPlane(text,color=0x9b8457,w=5,h=1.6){
+  const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');
+  g.clearRect(0,0,c.width,c.height);g.fillStyle='#'+color.toString(16).padStart(6,'0');
+  g.font='700 72px "Songti SC",serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,82);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+}
+function buildPine(x,z,scale=1,y=0){
+  const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);
+  const bark=new THREE.MeshStandardMaterial({color:0x241a14,roughness:.98});
+  const needle=new THREE.MeshStandardMaterial({color:0x172922,roughness:.9});
+  const snowTop=new THREE.MeshStandardMaterial({color:0xcad9df,roughness:.94});
+  mesh(g,new THREE.CylinderGeometry(.17,.28,2.4,7),bark,0,1.2,0);
+  for(let i=0;i<4;i++){
+    const r=1.55-i*.27,h=2.25-i*.15;
+    mesh(g,new THREE.ConeGeometry(r,h,9),needle,0,1.55+i*1.0,0);
+    const cap=mesh(g,new THREE.ConeGeometry(r*.82,h*.28,9),snowTop,0,2.15+i*1.0,0);
+    cap.rotation.y=i*.4;
+  }
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return g;
+}
+function buildBambooGrove(x,z,count=7,spread=3,y=0){
+  const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+  const stalk=new THREE.MeshStandardMaterial({color:0x263b2d,roughness:.82});
+  const leaf=new THREE.MeshStandardMaterial({color:0x25453a,roughness:.9,side:THREE.DoubleSide});
+  for(let i=0;i<count;i++){
+    const px=(Math.random()-.5)*spread,pz=(Math.random()-.5)*spread,h=3.4+Math.random()*4.2;
+    const pole=mesh(g,new THREE.CylinderGeometry(.045,.075,h,6),stalk,px,h*.5,pz);pole.rotation.z=(Math.random()-.5)*.11;
+    for(let k=0;k<3;k++){
+      const blade=mesh(g,new THREE.PlaneGeometry(.08,1.05),leaf,px+(Math.random()-.5)*.5,h*.58+k*.52,pz);
+      blade.rotation.set((Math.random()-.5)*1.2,Math.random()*Math.PI,(Math.random()-.5)*1.1);
+    }
+  }
+  return g;
+}
+function buildRockCluster(x,z,scale=1,y=0,dark=false){
+  const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);
+  const rockMat=dark?mats.stoneDark:mats.stone;
+  for(let i=0;i<7;i++){
+    const r=.45+Math.random()*.95;
+    const rock=mesh(g,new THREE.DodecahedronGeometry(r,0),rockMat,(Math.random()-.5)*2.8,r*.62,(Math.random()-.5)*2.4);
+    rock.rotation.set(Math.random()*2,Math.random()*3,Math.random()*2);rock.scale.y=.65+Math.random()*.7;
+    if(!dark&&i<4)mesh(g,new THREE.SphereGeometry(r*.62,7,5),mats.snow,rock.position.x,r*1.02,rock.position.z).scale.set(1.05,.18,.94);
+  }
+  return g;
+}
+function buildMountainRange(){
+  const g=new THREE.Group();scene.add(g);
+  const farMat=new THREE.MeshStandardMaterial({color:0x182631,roughness:1,flatShading:true});
+  const snowMat=new THREE.MeshStandardMaterial({color:0x849aa7,roughness:.98,flatShading:true});
+  for(let i=0;i<15;i++){
+    const a=-Math.PI*.86+(i/14)*Math.PI*.72,r=34+Math.random()*18;
+    const h=14+Math.random()*22,w=7+Math.random()*9;
+    const peak=mesh(g,new THREE.ConeGeometry(w,h,7,1,false),farMat,Math.sin(a)*r,h*.43,-34-Math.cos(a)*r);
+    peak.rotation.y=Math.random()*Math.PI;peak.scale.z=.55+Math.random()*.5;
+    const cap=mesh(g,new THREE.ConeGeometry(w*.46,h*.31,7),snowMat,peak.position.x,h*.78,peak.position.z);
+    cap.rotation.y=peak.rotation.y;
+  }
+  return g;
+}
+function buildIncenseBurner(x,z,y=0){
+  const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+  mesh(g,new THREE.CylinderGeometry(.86,.98,.35,14),mats.stoneDark,0,.18,0);
+  mesh(g,new THREE.CylinderGeometry(.69,.82,.65,14),new THREE.MeshStandardMaterial({color:0x4d4436,metalness:.68,roughness:.45}),0,.63,0);
+  const rim=mesh(g,new THREE.TorusGeometry(.75,.075,7,22),mats.gold,0,.98,0);rim.rotation.x=Math.PI/2;
+  for(const s of [-1,1]){
+    const handle=mesh(g,new THREE.TorusGeometry(.36,.055,6,16,Math.PI),mats.gold,s*.77,1.04,0);handle.rotation.z=s*.4;
+  }
+  for(let i=0;i<7;i++){
+    const a=i/7*Math.PI*2;
+    mesh(g,new THREE.CylinderGeometry(.025,.03,.8+Math.random()*.3,5),mats.gold,Math.sin(a)*.42,1.47,Math.cos(a)*.42);
+    mesh(g,new THREE.SphereGeometry(.035,6,4),mats.ember,Math.sin(a)*.42,1.9,Math.cos(a)*.42);
+  }
+  const glow=new THREE.PointLight(0xffa45d,7,10,2);glow.position.y=1.2;g.add(glow);
+  for(let i=0;i<3;i++)addMist(x+(Math.random()-.5)*1.1,1.7+i*.9,z,2.3+i,2.3+i,.06,false);
+  return g;
+}
+function buildBanner(x,z,color=0x7f2d2b,y=0,h=5.6){
+  const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+  mesh(g,new THREE.CylinderGeometry(.055,.075,h,7),mats.wood,0,h/2,0);
+  const cloth=mesh(g,new THREE.PlaneGeometry(1.06,2.7,3,7),new THREE.MeshStandardMaterial({
+    color,roughness:.96,side:THREE.DoubleSide,emissive:color,emissiveIntensity:.03}),0,h-1.7,.07);
+  const cap=mesh(g,new THREE.ConeGeometry(.16,.34,7),mats.gold,0,h+.11,0);
+  environment?.banners?.push({mesh:cloth,phase:Math.random()*6.28});
+  return g;
+}
+function buildDistantRoof(x,z,w,d,h,y=0,dark=false){
+  const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+  mesh(g,new THREE.BoxGeometry(w,h,d),dark?mats.stoneDark:mats.wood,0,h/2,0);
+  buildRoof(g,0,h+.1,0,w*1.18,d*1.16);
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    mesh(g,new THREE.CylinderGeometry(.14,.2,h*.86,7),dark?mats.stoneDark:mats.wood,sx*w*.36,h*.43,sz*d*.36);
+  }
+  return g;
+}
+function makeSnowTexture(){
+  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  g.fillStyle='#cad7df';g.fillRect(0,0,512,512);
+  for(let i=0;i<7000;i++){const a=.03+Math.random()*.12;g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*2,1+Math.random()*2);}
+  for(let i=0;i<28;i++){g.strokeStyle='rgba(38,54,63,.13)';g.lineWidth=1+Math.random()*2;g.beginPath();let x=Math.random()*512,y=Math.random()*512;g.moveTo(x,y);for(let j=0;j<4;j++){x+=(Math.random()-.5)*42;y+=(Math.random()-.5)*32;g.lineTo(x,y);}g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function makeSnowfall(area,top,count=900){
+  const pos=new Float32Array(count*3),spd=new Float32Array(count);
+  for(let i=0;i<count;i++){pos[i*3]=(Math.random()-.5)*area;pos[i*3+1]=Math.random()*top;pos[i*3+2]=(Math.random()-.5)*area;spd[i]=1.7+Math.random()*3.4;}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xeaf5ff,size:.065,transparent:true,opacity:.74,depthWrite:false}));
+  scene.add(pts);return {pts,spd,area,top};
+}
+function addTorch(x,y,z,color=0xffaa63){
+  const g=new THREE.Group();g.position.set(x,y,z);
+  mesh(g,new THREE.CylinderGeometry(.09,.14,1.5,7),mats.wood,0,.75,0);
+  const flame=mesh(g,new THREE.ConeGeometry(.18,.6,7),mats.ember,0,1.6,0);
+  const light=new THREE.PointLight(color,7,12,2);light.position.y=1.7;g.add(light);scene.add(g);
+  return {g,flame,light};
+}
+
+/* ---------------- 环境 ---------------- */
+let environment;
+/* 雾气贴图与飘雾 */
+const MIST_TEX=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const grd=g.createRadialGradient(128,128,10,128,128,126);
+  grd.addColorStop(0,'rgba(214,232,246,.66)');
+  grd.addColorStop(.52,'rgba(186,212,234,.26)');
+  grd.addColorStop(1,'rgba(176,202,228,0)');
+  g.fillStyle=grd;g.fillRect(0,0,256,256);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+})();
+function addMist(x,y,z,w,h,opacity=.14,horizontal=true){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({
+    map:MIST_TEX,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide,fog:false
+  }));
+  m.position.set(x,y,z);if(horizontal)m.rotation.x=-Math.PI/2;
+  m.renderOrder=2;scene.add(m);
+  environment.mist.push({mesh:m,baseX:x,baseOp:opacity,phase:Math.random()*6.28,spd:.2+Math.random()*.25});
+  return m;
+}
+/* 石灯笼 */
+function buildStoneLantern(x,z,y=0,warm=0xffc27d){
+  const g=new THREE.Group();g.position.set(x,y,z);
+  mesh(g,new THREE.BoxGeometry(.82,.22,.82),mats.stone,0,.11,0);
+  mesh(g,new THREE.CylinderGeometry(.13,.19,1.0,8),mats.stone,0,.72,0);
+  mesh(g,new THREE.BoxGeometry(.72,.16,.72),mats.stone,0,1.28,0);
+  const lamp=mesh(g,new THREE.BoxGeometry(.4,.46,.4),new THREE.MeshStandardMaterial({
+    color:0xffd9a0,emissive:0xffb162,emissiveIntensity:1.2,roughness:.5}),0,1.62,0);
+  mesh(g,new THREE.ConeGeometry(.62,.4,4),mats.stoneDark,0,2.02,0).rotation.y=Math.PI/4;
+  mesh(g,new THREE.SphereGeometry(.17,8,6),mats.snow,0,2.2,0).scale.set(1,.45,1);
+  mesh(g,new THREE.SphereGeometry(.06,7,6),mats.gold,0,2.28,0);
+  const li=new THREE.PointLight(warm,4,7.5,2);li.position.y=1.68;g.add(li);
+  g.scale.setScalar(.86);
+  scene.add(g);return {g,lamp,li};
+}
+/* 双坡屋顶（含雪脊与翘角） */
+function buildRoof(parent,x,y,z,width,depth){
+  const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+  for(const s of [-1,1]){
+    const slope=mesh(g,new THREE.BoxGeometry(width,.14,depth*.64),mats.stoneDark,0,.15,s*depth*.24);
+    slope.rotation.x=-s*.34;
+    const snow=mesh(g,new THREE.BoxGeometry(width*1.01,.08,depth*.6),mats.snow,0,.24,s*depth*.24);
+    snow.rotation.x=-s*.34;
+  }
+  mesh(g,new THREE.BoxGeometry(width*1.04,.2,.3),mats.stoneDark,0,.36,0);
+  mesh(g,new THREE.BoxGeometry(width*.22,.07,.34),mats.snow,0,.48,0);
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const tip=mesh(g,new THREE.BoxGeometry(.15,.42,depth*.46),mats.stoneDark,sx*width*.49,.1,sz*depth*.25);
+    tip.rotation.set(-sz*.34,0,sx*.2);
+  }
+  return g;
+}
+function buildArenaGround(radius=20,color=0x25343c){
+  const ground=mesh(scene,new THREE.CylinderGeometry(radius,radius*1.08,1.2,64),new THREE.MeshStandardMaterial({color,roughness:.92}),0,-.6,0);
+  const snowMat=new THREE.MeshStandardMaterial({map:makeSnowTexture(),color:0xb9c8cf,roughness:.86});
+  mesh(scene,new THREE.CircleGeometry(radius*.97,64),snowMat,0,.012,0).rotation.x=-Math.PI/2;
+  return ground;
+}
+function buildGate(){
+  scene.fog.density=.016;scene.fog.color.setHex(0x8499aa);
+  environment={mist:[],lanterns:[],banners:[]};
+  buildArenaGround(27,0x29363d);
+  buildMountainRange();
+
+  /* 广场铺装：中轴石板、放射纹与积水反光全部由实体几何构成 */
+  const paving=mats.stone.clone();paving.color.setHex(0x3f4b50);
+  for(let i=-4;i<=4;i++){
+    mesh(scene,new THREE.BoxGeometry(.075,.025,38),mats.stoneDark,i*2.75,.035,0);
+  }
+  for(let i=0;i<8;i++){
+    const r=4.2+i*2.25;
+    const ring=mesh(scene,new THREE.TorusGeometry(r,.025,4,96),paving,0,.025,0);
+    ring.rotation.x=Math.PI/2;
+  }
+  for(let i=0;i<18;i++){
+    const a=i/18*Math.PI*2,x=Math.sin(a)*23,z=Math.cos(a)*23;
+    const tile=mesh(scene,new THREE.BoxGeometry(1.1,.12,2.4),i%2?paving:mats.stoneDark,x,.045,z);
+    tile.rotation.y=a;
+  }
+
+  /* 雪堆、断碑与残旗把广场分成可读的战斗空间 */
+  const driftMat=mats.snow.clone();driftMat.color.setHex(0xa9bcc6);
+  for(let i=0;i<20;i++){
+    const a=Math.random()*Math.PI*2,r=12+Math.random()*13;
+    const drift=mesh(scene,new THREE.SphereGeometry(1,9,7),driftMat,Math.sin(a)*r,.02,Math.cos(a)*r);
+    drift.scale.set(1.5+Math.random()*2.8,.07+Math.random()*.08,.7+Math.random()*1.8);
+  }
+  buildRockCluster(-17,4,1.3);buildRockCluster(17,6,1.15);buildRockCluster(-23,-6,1.4);buildRockCluster(22,-5,1.25);
+  buildPine(-21,-7,1.35);buildPine(-18,-11,1.05);buildPine(20,-9,1.25);buildPine(23,-3,.95);
+  buildBambooGrove(-15,-12,9,4);buildBambooGrove(16,-13,10,4.2);
+
+  /* 九重石阶（战斗区之外，作山门纵深） */
+  const stepN=11;
+  for(let i=0;i<stepN;i++){
+    const w=10.6-i*.32,z=-6.6-i*.92;
+    mesh(scene,new THREE.BoxGeometry(w,.34,1.0),mats.stone,0,.17+i*.34,z);
+    mesh(scene,new THREE.BoxGeometry(w*.97,.07,.94),mats.snow,0,.38+i*.34,z);
+    for(const s of [-1,1]){
+      mesh(scene,new THREE.BoxGeometry(.3,.66,1.0),mats.stoneDark,s*(w*.5-.03),.31+i*.34,z);
+      mesh(scene,new THREE.BoxGeometry(.34,.08,1.02),mats.snow,s*(w*.5-.03),.68+i*.34,z);
+    }
+  }
+  /* 山门牌楼 */
+  const gate=new THREE.Group();gate.position.set(0,3.72,-17.6);scene.add(gate);
+  for(const s of [-1,1]){
+    mesh(gate,new THREE.BoxGeometry(1.2,.5,1.2),mats.stoneDark,s*3.15,.25,0);
+    mesh(gate,new THREE.CylinderGeometry(.34,.44,8.2,12),mats.wood,s*3.15,4.4,0);
+    mesh(gate,new THREE.CylinderGeometry(.48,.52,.26,12),mats.stoneDark,s*3.15,.66,0);
+    mesh(gate,new THREE.BoxGeometry(.98,.14,.98),mats.snow,s*3.15,.05,0);
+    /* 垂带 */
+    const band=mesh(gate,new THREE.PlaneGeometry(.5,7.6),new THREE.MeshStandardMaterial({
+      color:0x7b2f2a,roughness:.92,side:THREE.DoubleSide}),s*3.15,4.3,.35);
+  }
+  mesh(gate,new THREE.BoxGeometry(8.6,.56,.86),mats.wood,0,7.72,0);
+  mesh(gate,new THREE.BoxGeometry(9.4,.28,.72),mats.stoneDark,0,8.3,0);
+  buildRoof(gate,0,8.55,0,10.8,3.7);
+  const plaque=textPlane('雪 夜 山 门',0xd5bb83,4.8,1.35);plaque.position.set(0,7.66,.52);gate.add(plaque);
+  /* 牌楼之后的第二重高塔与侧殿形成真实纵深 */
+  for(const s of [-1,1]){
+    const tower=new THREE.Group();tower.position.set(s*8.3,4.2,-24.5);scene.add(tower);
+    mesh(tower,new THREE.BoxGeometry(3.6,.75,3.6),mats.stoneDark,0,.35,0);
+    mesh(tower,new THREE.BoxGeometry(3.0,6.2,3.0),mats.wood,0,3.55,0);
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      mesh(tower,new THREE.CylinderGeometry(.22,.28,6.1,8),mats.wood,sx*1.25,3.5,sz*1.25);
+    }
+    buildRoof(tower,0,6.75,0,4.8,4.3);
+    buildRoof(tower,0,8.05,0,3.45,3.2);
+    const towerLamp=mesh(tower,new THREE.BoxGeometry(.65,.82,.65),new THREE.MeshStandardMaterial({
+      color:0xffd09b,emissive:0xff964f,emissiveIntensity:1.4}),0,5.1,1.58);
+    const towerLi=new THREE.PointLight(0xffad65,8,13,2);towerLi.position.set(0,5.1,2.1);tower.add(towerLi);
+    environment.lanterns.push({mesh:towerLamp,light:towerLi});
+    buildDistantRoof(s*15, -29, 6.2, 5.4, 3.6, 0, true);
+  }
+  new GLTFLoader().load('models/SM_SnowGate.glb',gltf=>{
+    const model=gltf.scene;
+    const box=new THREE.Box3().setFromObject(model);
+    const size=box.getSize(new THREE.Vector3());
+    model.scale.setScalar(8.5/Math.max(size.y,.001));
+    const scaled=new THREE.Box3().setFromObject(model);
+    model.position.set(0,3.72-scaled.min.y,-18.2);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    scene.add(model);
+  },undefined,()=>{});
+  /* 檐下双灯 */
+  for(const s of [-1,1]){
+    mesh(gate,new THREE.CylinderGeometry(.018,.018,.72,5),mats.black,s*1.85,7.16,.4);
+    const lantern=mesh(gate,new THREE.CylinderGeometry(.27,.31,.64,12),new THREE.MeshStandardMaterial({
+      color:0xffcf94,emissive:0xff9d4a,emissiveIntensity:1.7,roughness:.55}),s*1.85,6.55,.4);
+    mesh(gate,new THREE.ConeGeometry(.36,.2,12),mats.black,s*1.85,6.98,.4);
+    mesh(gate,new THREE.CylinderGeometry(.1,.1,.07,8),mats.gold,s*1.85,6.2,.4);
+    const li=new THREE.PointLight(0xffb56b,10,13,2);li.position.set(s*1.85,6.55,.7);gate.add(li);
+    environment.lanterns.push({mesh:lantern,light:li});
+  }
+  /* 幡旗、香炉与广场边界 */
+  buildBanner(-6.5,-10.8,0x8c3031);buildBanner(6.5,-10.8,0x8c3031);
+  buildBanner(-12.5,-2,0xb8c5cd,0,5.1);buildBanner(12.5,-2,0xb8c5cd,0,5.1);
+  buildIncenseBurner(-7.2,-1.8);buildIncenseBurner(7.2,-1.8);
+  /* 石灯列 */
+  buildStoneLantern(-8.8,2.6);buildStoneLantern(8.8,2.6);
+  buildStoneLantern(-7.4,-4.6);buildStoneLantern(7.4,-4.6);
+  for(const [x,z] of [[-18,10],[18,10],[-19,-1],[19,-1]]){
+    const lamp=buildStoneLantern(x,z,0,0xffb86f);lamp.g.scale.setScalar(1.16);
+  }
+  /* 冷青轮廓光 */
+  const coldA=new THREE.PointLight(0x7fc9ff,15,28,2);coldA.position.set(-12,7,3);scene.add(coldA);
+  const coldB=new THREE.PointLight(0x7fc9ff,13,26,2);coldB.position.set(12,6,-7);scene.add(coldB);
+  /* 角色补光 */
+  const keyLight=new THREE.PointLight(0xdfeaff,9,24,2);keyLight.position.set(5,7,10);scene.add(keyLight);
+  const rimLight=new THREE.PointLight(0xffcf9a,5,17,2);rimLight.position.set(-5,3,1);scene.add(rimLight);
+  /* 贴地雾与山门雾 */
+  for(let i=0;i<9;i++)addMist((Math.random()-.5)*28,.3+Math.random()*1.2,12-Math.random()*32,17+Math.random()*12,17+Math.random()*12,.045+Math.random()*.035,true);
+  for(let i=0;i<6;i++)addMist((Math.random()-.5)*25,3.6+Math.random()*5,-8-Math.random()*22,16+Math.random()*10,10+Math.random()*8,.04+Math.random()*.025,false);
+  environment.snow=makeSnowfall(68,24,1700);
+  environment.bounds={x:22,zMin:-5.6,zMax:23};
+  environment.colliders=[
+    {x:-17,z:4,r:2.4},{x:17,z:6,r:2.2},{x:-7.2,z:-1.8,r:1.4},{x:7.2,z:-1.8,r:1.4}
+  ];
+}
+function buildCave(){
+  scene.fog.density=.028;scene.fog.color.setHex(0x0a1822);
+  environment={mode:'parkour',mist:[],runes:[],platforms:[],torches:[],spawn:{x:0,y:0,z:14},lastCheck:0};
+  const platforms=[
+    {x:0,y:0,z:14,w:11,d:10},
+    {x:0,y:.35,z:5.5,w:6,d:4.5},
+    {x:2.2,y:.85,z:-1,w:5,d:4.2},
+    {x:-1.5,y:1.25,z:-8,w:4.4,d:4.6},
+    {x:1.4,y:1.8,z:-15,w:4.4,d:4.2},
+    {x:-.8,y:2.1,z:-22,w:5,d:4.4},
+    {x:0,y:2.4,z:-31,w:9,d:7},
+    {x:-1.5,y:2.8,z:-43,w:5.5,d:4.6},
+    {x:1.6,y:3.05,z:-50,w:4.8,d:4.4},
+    {x:-.8,y:3.25,z:-58,w:5.2,d:4.6},
+    {x:1.2,y:3.45,z:-66,w:4.8,d:4.4},
+    {x:0,y:3.7,z:-74,w:7,d:5.2},
+    {x:0,y:3.8,z:-83.5,w:17,d:11}
+  ];
+  const caveSnow=mats.snow.clone();caveSnow.color.setHex(0x7f929e);caveSnow.roughness=.95;
+  platforms.forEach((p,i)=>{
+    const slab=mesh(scene,new THREE.BoxGeometry(p.w,1.2,p.d),i===0||i===platforms.length-1?mats.stone:mats.stoneDark,p.x,p.y-.6,p.z);
+    slab.geometry.translate(0,0,0);
+    const top=mesh(scene,new THREE.BoxGeometry(p.w*.96,.08,p.d*.96),caveSnow,p.x,p.y+.04,p.z);
+    top.castShadow=false;
+    /* 残台外沿的石砖、冰刺与垂落岩片 */
+    for(let k=0;k<8;k++){
+      const edgeY=p.y-.35-Math.random()*.8;
+      const shard=mesh(scene,new THREE.ConeGeometry(.12+Math.random()*.28,1.0+Math.random()*1.5,5),mats.stoneDark,
+        p.x+(Math.random()-.5)*p.w*.92,edgeY,p.z+(Math.random()-.5)*p.d*.92);
+      shard.rotation.z=(Math.random()-.5)*.4;
+    }
+    if(i>0){
+      const ring=mesh(scene,new THREE.RingGeometry(.5,.66,36),new THREE.MeshBasicMaterial({
+        color:0x7fe6d2,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false}),p.x,p.y+.1,p.z);
+      ring.rotation.x=-Math.PI/2;
+      environment.runes.push({mesh:ring,phase:i*1.1});
+    }
+    if(i>1&&i%3===0)buildStoneLantern(p.x,p.z,p.y+.08,0x75d9ff).g.scale.setScalar(.65);
+  });
+  /* 下方断崖与两侧岩壁，封闭空间全部由实体石块组成 */
+  const abyss=mesh(scene,new THREE.CircleGeometry(58,64),new THREE.MeshStandardMaterial({color:0x030910,roughness:1}),0,-7,-34);
+  abyss.rotation.x=-Math.PI/2;
+  for(let i=0;i<34;i++){
+    const s=i%2?1:-1,z=17-i*3.0,x=s*(7.8+Math.random()*4.8);
+    const rock=mesh(scene,new THREE.DodecahedronGeometry(2.6+Math.random()*2.2,0),mats.stoneDark,x,1.2+Math.random()*6.4,z);
+    rock.scale.set(1,.9+Math.random()*.7,1.5);
+    rock.rotation.set(Math.random()*.6,Math.random()*3,Math.random()*.5);
+  }
+  for(let i=0;i<15;i++)buildRockCluster(-8.5-Math.random()*2.8,12-i*4.8,1.1+Math.random()*.7,0,true);
+  for(let i=0;i<15;i++)buildRockCluster(8.5+Math.random()*2.8,12-i*4.8,1.1+Math.random()*.7,0,true);
+  /* 洞顶与钟乳石 */
+  const ceiling=mesh(scene,new THREE.PlaneGeometry(36,108),mats.stoneDark,0,12,-39);ceiling.rotation.x=Math.PI/2;
+  for(let i=0;i<42;i++){
+    const x=(Math.random()-.5)*20,z=12-i*2.75,len=1.6+Math.random()*3.4;
+    const c=mesh(scene,new THREE.ConeGeometry(.26+Math.random()*.5,len,7),mats.stoneDark,x,11.6-len*.5,z);
+    c.rotation.z=Math.PI;
+  }
+  /* 横向岩梁：让洞府从“断台列表”变成一个完整洞窟 */
+  for(const z of [9,2,-5,-12,-19,-26,-34,-42,-50,-58,-66,-74,-82]){
+    const arch=new THREE.Group();arch.position.set(0,4.5,z);scene.add(arch);
+    for(const s of [-1,1]){
+      mesh(arch,new THREE.CylinderGeometry(.55,.9,8.2,7),mats.stoneDark,s*8.2,1.2,0).rotation.z=s*.16;
+      mesh(arch,new THREE.BoxGeometry(2.2,.6,2.1),mats.stoneDark,s*7.3,5.1,0).rotation.z=s*.35;
+    }
+    for(let i=0;i<7;i++){
+      const a=-Math.PI*.82+i/6*Math.PI*.64;
+      mesh(arch,new THREE.DodecahedronGeometry(1.3+Math.random()*.6,0),mats.stoneDark,Math.sin(a)*8.1,5.2+Math.cos(a)*3.2,0);
+    }
+  }
+  /* 冰晶与局部冷光 */
+  for(const [idx,[x,y,z]] of [[-6.4,4.6,2],[6.2,5.4,-10],[-6.8,6.2,-22],[6.4,6.6,-35],[-5.6,6.8,-44],[6.2,7.1,-58],[-5.8,7.3,-72]].entries()){
+    const crystal=new THREE.MeshStandardMaterial({color:0xa8d7e6,emissive:0x5fc4e8,emissiveIntensity:.55,roughness:.25,metalness:.1});
+    for(let k=0;k<3;k++){
+      const c=mesh(scene,new THREE.ConeGeometry(.16+Math.random()*.14,1.4+Math.random(),6),crystal,x+(Math.random()-.5)*.8,y+Math.random()*.6,z+(Math.random()-.5)*.8);
+      c.rotation.z=(Math.random()-.5)*.5;
+    }
+    if(idx%2===0){const li=new THREE.PointLight(0x67d8ff,3.2,10,2);li.position.set(x,y+.4,z);scene.add(li);}
+  }
+  /* 洞顶光柱 */
+  for(const [x,z] of [[-2.5,3],[4,-13],[-3,-29],[3,-43],[-2,-59],[2,-75]]){
+    const shaft=new THREE.Mesh(new THREE.ConeGeometry(2.0,13,18,1,true),new THREE.MeshBasicMaterial({
+      color:0x9fe0ff,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+    shaft.position.set(x,5.5,z);scene.add(shaft);
+  }
+  /* 符文石柱、火盆与飘浮符纸 */
+  for(const [idx,[x,z,y]] of [[-4.8,10,0],[4.7,7,0],[-4.2,-4,1.25],[4.4,-13,1.8],[-4.7,-23,2.1],[4.2,-34,2.6],[-6.2,-51,3.05],[6.2,-68,3.45]].entries()){
+    const pillar=new THREE.Group();pillar.position.set(x,y,z);scene.add(pillar);
+    mesh(pillar,new THREE.BoxGeometry(.8,.34,.8),mats.stoneDark,0,.17,0);
+    mesh(pillar,new THREE.CylinderGeometry(.36,.52,3.7,7),mats.stone,0,2.02,0);
+    for(let r=0;r<3;r++){
+      const rune=mesh(pillar,new THREE.TorusGeometry(.42,.025,5,24),mats.jade,0,1.1+r*.82,0);
+      rune.rotation.x=Math.PI/2;rune.rotation.z=Math.random()*3;
+    }
+    if(idx%2===0)buildStoneLantern(x,z,y+3.75,0x73ddff).g.scale.setScalar(.62);
+  }
+  for(const [x,z,y] of [[-5.8,5,0],[5.8,-9,.85],[-5.4,-28,2.1],[6.4,-76,3.7]]){
+    const fire=addTorch(x,y,z,0x62d7ff);fire.g.scale.setScalar(1.35);
+  }
+  for(let i=0;i<28;i++){
+    const paper=mesh(scene,new THREE.PlaneGeometry(.16,.42),new THREE.MeshBasicMaterial({
+      color:0xd9e7e7,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}),-5+Math.random()*10,3+Math.random()*4,10-Math.random()*86);
+    paper.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+    environment.runes.push({mesh:paper,phase:Math.random()*6.28,float:true});
+  }
+  /* 洞门与封印 */
+  const portal=new THREE.Group();portal.position.set(0,3.8,-86.8);
+  for(const s of [-1,1]){
+    mesh(portal,new THREE.BoxGeometry(.9,.5,.9),mats.stoneDark,s*2.7,.25,0);
+    mesh(portal,new THREE.CylinderGeometry(.3,.4,6.6,10),mats.stone,s*2.7,3.5,0);
+  }
+  mesh(portal,new THREE.BoxGeometry(6.9,.5,.7),mats.stone,0,6.75,0);
+  buildRoof(portal,0,7.05,0,7.8,2.6);
+  const doorRing=mesh(portal,new THREE.TorusGeometry(2.55,.18,14,64),mats.gold,0,3.1,0);
+  const doorGlow=mesh(portal,new THREE.CircleGeometry(2.4,64),new THREE.MeshBasicMaterial({
+    color:0x8ff0ff,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),0,3.1,.02);
+  const doorRune=mesh(portal,new THREE.TorusGeometry(1.9,.035,8,48),mats.jade,0,3.1,.05);
+  portal.userData={ring:doorRing,glow:doorGlow,rune:doorRune};
+  const portalLight=new THREE.PointLight(0x7ee7ff,22,30,2);portalLight.position.set(0,3.2,.8);portal.add(portalLight);
+  scene.add(portal);
+  /* 薄雾 */
+  for(let i=0;i<10;i++)addMist((Math.random()-.5)*18,.35+Math.random()*1.4,8-i*8,13+Math.random()*6,13,.10+Math.random()*.06,true);
+  for(let i=0;i<10;i++)addMist((Math.random()-.5)*14,2.2+Math.random()*3,-8-i*7,12,8,.06,false);
+  for(let i=0;i<12;i++)addMist((Math.random()-.5)*16,-2.2+Math.random()*.7,8-i*7,8+Math.random()*3,8,.055,true);
+  environment.platforms=platforms;environment.portal=portal;environment.portalOpen=false;
+}
+function buildTown(){
+  scene.fog.density=.014;scene.fog.color.setHex(0xa2b0bb);
+  environment={mist:[],lanterns:[],banners:[],waterfalls:[]};
+  buildArenaGround(22,0x2c363b);
+  buildMountainRange();
+  /* 主街与吊脚楼群 */
+  for(let i=0;i<11;i++){
+    const z=15-i*3.8,leftX=-7.8-(i%3)*.55,rightX=7.8+(i%2)*.7;
+    const h=3.4+(i%4)*.45;
+    for(const [x,s] of [[leftX,-1],[rightX,1]]){
+      const house=new THREE.Group();house.position.set(x,0,z);scene.add(house);
+      for(const sx of [-1,1])for(const sz of [-1,1]){
+        mesh(house,new THREE.CylinderGeometry(.11,.14,h,7),mats.wood,sx*1.55,h*.38,sz*1.45);
+      }
+      mesh(house,new THREE.BoxGeometry(3.6,h,3.25),new THREE.MeshStandardMaterial({color:i%2?0x4a3222:0x3d2b21,roughness:.9}),0,h*.55,0);
+      buildRoof(house,0,h+.42,0,4.5,3.9);
+      for(let w=0;w<2;w++){
+        const win=mesh(house,new THREE.BoxGeometry(.55,.48,.08),new THREE.MeshStandardMaterial({
+          color:0xffd59a,emissive:0xffa04f,emissiveIntensity:1.05}),-.72+w*1.42,h*.62,1.67);
+      }
+      if(i%2===0)addTorch(x+(s*.95),h*.62,z+1.95,0xffae62);
+      if(i%2===0)buildBanner(x+s*2.15,z,0x8d3230,0,h+1.4);
+      if(i%3===0)buildDistantRoof(x+s*3.6,z-1.8,3.2,3.0,2.8,0,true);
+    }
+  }
+  /* 街心浅水渠和木桥 */
+  const water=mesh(scene,new THREE.BoxGeometry(2.2,.05,37),new THREE.MeshStandardMaterial({
+    color:0x315968,roughness:.12,metalness:.3,transparent:true,opacity:.68}),0,.015,0);
+  for(let i=0;i<9;i++){
+    const plank=mesh(scene,new THREE.BoxGeometry(3.8,.16,.72),mats.wood,0,.25,12-i*3.7);
+    plank.rotation.y=(Math.random()-.5)*.03;
+    for(const s of [-1,1])mesh(scene,new THREE.CylinderGeometry(.04,.05,1.2,5),mats.wood,s*1.8,.15,12-i*3.7).rotation.z=s*.08;
+  }
+  buildIncenseBurner(0,13.5);
+  buildPine(-15,-5,1.2);buildPine(15,-8,1.35);buildBambooGrove(-14,9,10,5);buildBambooGrove(14,4,8,4);
+  /* 崖口瀑布与三层吊桥 */
+  for(const [x,z] of [[-15,-14],[15,-14]]){
+    const fall=mesh(scene,new THREE.PlaneGeometry(2.2,11,4,12),new THREE.MeshBasicMaterial({
+      color:0xb8e7f3,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}),x,5,z);
+    environment.waterfalls.push(fall);
+    mesh(scene,new THREE.BoxGeometry(4.4,.35,6.8),mats.wood,x,8,z);
+    for(const s of [-1,1])mesh(scene,new THREE.CylinderGeometry(.035,.035,5.2,5),mats.wood,x+s*1.9,5.3,z);
+  }
+  for(let i=0;i<8;i++)addMist(-14+Math.random()*28,.25+Math.random()*1.2,12-i*5,10+Math.random()*5,9,.055,true);
+  environment.snow=makeSnowfall(54,18,800);
+  environment.bounds={x:18,zMin:-28,zMax:18};
+}
+function buildArena(){
+  scene.fog.density=.012;scene.fog.color.setHex(0x939fa7);
+  environment={mist:[],lanterns:[],banners:[]};
+  buildArenaGround(18,0x3b3934);
+  for(let tier=0;tier<4;tier++){
+    const r=19.5+tier*1.25;
+    mesh(scene,new THREE.CylinderGeometry(r,r+.25,.5,64,1,true),tier%2?mats.stoneDark:mats.stone,0,.25+tier*.45,0);
+    for(let i=0;i<22;i++){
+      const a=i/22*Math.PI*2;
+      const seat=mesh(scene,new THREE.BoxGeometry(1.4,.25,.72),mats.wood,Math.sin(a)*r,.72+tier*.45,Math.cos(a)*r);
+      seat.rotation.y=a;
+    }
+  }
+  for(let i=0;i<12;i++){
+    const a=i/12*Math.PI*2,x=Math.sin(a)*14,z=Math.cos(a)*14;
+    if(i%2===0)addTorch(x,0,z);
+    buildBanner(x*.93,z*.93,i%2?0x7c2727:0xbfc7cb,0,5.4);
+  }
+  for(let i=0;i<6;i++){
+    const a=i/6*Math.PI*2+Math.PI/6,x=Math.sin(a)*17,z=Math.cos(a)*17;
+    const col=new THREE.Group();col.position.set(x,0,z);scene.add(col);
+    mesh(col,new THREE.CylinderGeometry(.28,.38,5.2,10),mats.stone,0,2.6,0);
+    buildStoneLantern(x,z,5.2,0xffb96e).g.scale.setScalar(.7);
+    for(let k=0;k<5;k++){
+      const spear=mesh(col,new THREE.ConeGeometry(.1,.8,5),mats.steel,0,2.1+k*.5,0);
+    }
+  }
+  for(let i=0;i<8;i++)addMist(-13+Math.random()*26,.2+Math.random()*.8,11-i*3.5,10,8,.04,true);
+  environment.snow=makeSnowfall(48,16,650);environment.bounds={x:16,zMin:-16,zMax:16};
+}
+function buildSword(){
+  scene.fog.density=.014;scene.fog.color.setHex(0x8fa5b5);
+  environment={mist:[],runes:[],lanterns:[],banners:[]};
+  buildArenaGround(18,0x24323b);
+  buildMountainRange();
+  /* 云上残台与漂浮岩块 */
+  for(let i=0;i<18;i++){
+    const a=Math.random()*Math.PI*2,r=15+Math.random()*20;
+    const rock=mesh(scene,new THREE.DodecahedronGeometry(1.5+Math.random()*3.4,0),mats.stoneDark,Math.sin(a)*r,-1-Math.random()*7,Math.cos(a)*r);
+    rock.scale.y=.55+Math.random()*.7;rock.rotation.set(Math.random(),Math.random(),Math.random());
+    rock.position.y+=Math.sin(i)*.4;
+  }
+  const sword=new THREE.Group();sword.position.set(7.8,1,-22);sword.rotation.z=.05;
+  mesh(sword,new THREE.BoxGeometry(1.1,16,.32),new THREE.MeshStandardMaterial({color:0x5c6672,roughness:.42,metalness:.68}),0,8,0);
+  mesh(sword,new THREE.ConeGeometry(.75,2.2,4),new THREE.MeshStandardMaterial({color:0xc5d7df,roughness:.22,metalness:.9}),0,17.1,0).rotation.y=Math.PI/4;
+  mesh(sword,new THREE.BoxGeometry(5.2,.45,1.2),mats.gold,0,0,0);
+  mesh(sword,new THREE.CylinderGeometry(.28,.35,4.8,10),mats.wood,0,-2.5,0);
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    mesh(sword,new THREE.BoxGeometry(.06,.02,3.8),mats.jade,Math.sin(a)*.58,17.1,Math.cos(a)*.58).rotation.y=a;
+  }
+  scene.add(sword);
+  for(let i=0;i<14;i++){
+    const a=i/14*Math.PI*2,r=11+(i%3)*1.4;
+    const x=Math.sin(a)*r,z=Math.cos(a)*r;
+    if(z>5)continue;
+    const monument=mesh(scene,new THREE.BoxGeometry(.55,2.4+Math.random()*1.8,.34),mats.stone,x,1.2,z);
+    monument.rotation.y=a;
+    const blade=mesh(scene,new THREE.BoxGeometry(.25,1.7,.05),mats.steel,x,2.1,z);
+    blade.rotation.y=a;
+  }
+  for(let i=0;i<12;i++){
+    const cloud=mesh(scene,new THREE.SphereGeometry(2.4+Math.random()*2.2,10,7),new THREE.MeshStandardMaterial({
+      color:0xdce9f2,roughness:1,transparent:true,opacity:.38,flatShading:true}),Math.sin(i)*22,1+Math.random()*3,-6-Math.random()*24);
+    cloud.scale.set(2.1,.35,1.3);
+  }
+  environment.snow=makeSnowfall(55,20);environment.bounds={x:17,zMin:-18,zMax:18};
+}
+function buildDemon(){
+  scene.fog.density=.021;scene.fog.color.setHex(0x1c1112);
+  environment={mist:[],lanterns:[],banners:[],chains:[],embers:[]};
+  buildArenaGround(18,0x1f1819);
+  /* 层叠祭坛 */
+  for(let i=0;i<5;i++){
+    const w=16-i*2.3,d=8-i*.8;
+    mesh(scene,new THREE.BoxGeometry(w,.45,d),i%2?mats.stoneDark:mats.black,0,.22+i*.45,-12-i*.7);
+    for(let j=0;j<4;j++){
+      const a=j/4*Math.PI*2;
+      mesh(scene,new THREE.BoxGeometry(.12,.05,d*.8),mats.gold,Math.sin(a)*w*.34,.46+i*.45,-12-i*.7+Math.cos(a)*d*.25);
+    }
+  }
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2,x=Math.sin(a)*11,z=Math.cos(a)*11;
+    if(z>6.5)continue;
+    const pillar=mesh(scene,new THREE.CylinderGeometry(.5,.7,9,8),new THREE.MeshStandardMaterial({color:0x201917,roughness:.5,metalness:.5}),x,4.5,z);
+    for(let k=0;k<4;k++){
+      const band=mesh(scene,new THREE.TorusGeometry(.58,.035,6,24),mats.gold,x,1.8+k*1.8,z);band.rotation.x=Math.PI/2;
+    }
+    addTorch(x,7,z,0xff5d37).g.scale.setScalar(1.5);
+    buildBanner(x*.86,z*.86,0x7c1f1e,0,6.4);
+  }
+  /* 锁链、赤焰祭坛与黑金门框 */
+  for(const s of [-1,1]){
+    for(let i=0;i<8;i++){
+      const link=mesh(scene,new THREE.TorusGeometry(.28,.055,7,16),new THREE.MeshStandardMaterial({color:0x241d1a,roughness:.5,metalness:.75}),
+        s*(5.5+i*.25),7.6-i*.66,-14+i*.18);
+      link.rotation.set(i%2?.2:1.2,i*.25,0);environment.chains.push(link);
+    }
+    mesh(scene,new THREE.CylinderGeometry(.6,.9,12,8),mats.black,s*6.7,6,-18);
+    addTorch(s*6.7,11.8,-18,0xff482d);
+  }
+  const altar=new THREE.Group();altar.position.set(8.2,.4,-25);scene.add(altar);
+  mesh(altar,new THREE.CylinderGeometry(2.4,2.8,.7,12),mats.black,0,.35,0);
+  const fire=mesh(altar,new THREE.ConeGeometry(1.35,4.2,9),new THREE.MeshBasicMaterial({
+    color:0xff4b28,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}),0,3.2,0);
+  const altarLight=new THREE.PointLight(0xff3b20,26,24,2);altarLight.position.set(0,3,0);altar.add(altarLight);
+  environment.altarFire=fire;environment.altarLight=altarLight;
+  for(let i=0;i<8;i++)buildDistantRoof((i%2?-1:1)*(15+Math.random()*4),-22-i*2.5,4,4,3,0,true);
+  for(let i=0;i<10;i++){
+    const ember=new THREE.Mesh(new THREE.SphereGeometry(.04+Math.random()*.06,6,4),new THREE.MeshBasicMaterial({
+      color:0xff6038,transparent:true,opacity:.75}),0,0,0);
+    scene.add(ember);environment.embers.push({mesh:ember,phase:Math.random()*6.28,baseX:(Math.random()-.5)*16,baseZ:5-Math.random()*24});
+  }
+  for(let i=0;i<9;i++)addMist(-11+Math.random()*22,.2+Math.random()*1.2,10-i*3.8,9,7,.055,true);
+  environment.snow=makeSnowfall(46,16,280);environment.bounds={x:16,zMin:-16,zMax:17};
+}
+const builders={gate:buildGate,cave:buildCave,town:buildTown,arena:buildArena,sword:buildSword,demon:buildDemon};
+builders[mapKey]?.();
+
+/* ---------------- 六境长线场景：后半程道路、建筑、灯火与探索节点 ---------------- */
+function buildLongRoutes(){
+  if(mapKey==='gate'){
+    environment.bounds={x:11.5,zMin:-84,zMax:18};
+    environment.groundFn=(x,z)=>{
+      if(z>-6.05)return 0;
+      if(z>=-16.35){const i=THREE.MathUtils.clamp(Math.floor((-z-6.05)/.92),0,10);return (i+1)*.34;}
+      return 3.74;
+    };
+    mesh(scene,new THREE.BoxGeometry(24,1.2,68),mats.stoneDark,0,3.14,-50.3);
+    mesh(scene,new THREE.BoxGeometry(23.4,.08,67.4),mats.snow,0,3.78,-50.3);
+    for(let z=-22;z>=-80;z-=5.8)for(const s of [-1,1]){
+      mesh(scene,new THREE.BoxGeometry(.42,.55,1.05),mats.stone,s*11.45,4.08,z);
+    }
+    for(const z of [-22,-34,-47,-60,-73]){
+      buildDistantRoof(-9.1,z,5.2,5.2,3.2,4.03,true);
+      buildDistantRoof(9.1,z-2.2,4.8,4.8,2.9,4.03,true);
+    }
+    for(const z of [-24,-38,-52,-66,-78]){
+      buildPine(-9.2,z,1.05,3.8);buildPine(9.2,z-3.2,.95,3.8);
+      buildBanner(-6.8,z+2.2,z%2?0x8c3031:0xb7c6ce,4.0,4.8);
+      buildBanner(6.8,z+2.2,z%2?0xb7c6ce:0x8c3031,4.0,4.8);
+    }
+    for(const z of [-26,-48,-70]){buildStoneLantern(-5.2,z,3.8,0xffbd73);buildStoneLantern(5.2,z,3.8,0xffbd73);}
+    const farGate=new THREE.Group();farGate.position.set(0,3.8,-81);scene.add(farGate);
+    for(const s of [-1,1])mesh(farGate,new THREE.CylinderGeometry(.42,.55,8.2,9),mats.wood,s*4.3,4.1,0);
+    mesh(farGate,new THREE.BoxGeometry(11,.55,.8),mats.wood,0,7.85,0);buildRoof(farGate,0,8.2,0,13.2,4.2);
+    const plaque=textPlane('雪 境 深 处',0xd5bb83,4.3,1.1);plaque.position.set(0,7.65,.5);farGate.add(plaque);
+  }
+  if(mapKey==='town'){
+    environment.bounds={x:15,zMin:-84,zMax:18};
+    mesh(scene,new THREE.BoxGeometry(11.2,.32,104),mats.stone,0,-.16,-33);
+    mesh(scene,new THREE.BoxGeometry(9.6,.07,103),caveOrStoneSnow(),0,-.02,-33);
+    for(let z=-28,i=0;z>=-79;z-=6.2,i++){
+      const h=3.5+(i%4)*.55;
+      for(const s of [-1,1]){
+        const x=s*(8.2+(i%2)*.65);
+        buildDistantRoof(x,z,3.8,3.5,h,0,i%2===0);
+        if(i%3===0)buildBanner(s*5.7,z+1.3,i%2?0x7f2b2b:0xb8c3c8,0,4.5);
+        if(i%2===0){
+          const lamp=mesh(scene,new THREE.BoxGeometry(.42,.56,.42),new THREE.MeshStandardMaterial({
+            color:0xffd59a,emissive:0xff9e4f,emissiveIntensity:1.25}),s*6.1,2.5,z+1.85);
+        }
+      }
+      if(i%2===0)buildPine((i%4?-1:1)*12.8,z-1.5,1.05);
+    }
+    for(const z of [-32,-48,-64,-78]){
+      const bridge=mesh(scene,new THREE.BoxGeometry(11.4,.18,1.4),mats.wood,0,.1,z);
+      for(const s of [-1,1])mesh(scene,new THREE.CylinderGeometry(.05,.065,1.4,6),mats.wood,s*5.2,.65,z);
+    }
+    buildIncenseBurner(0,-75);
+  }
+  if(mapKey==='arena'){
+    environment.bounds={x:14,zMin:-84,zMax:17};
+    mesh(scene,new THREE.BoxGeometry(9.4,.62,92),mats.stoneDark,0,-.31,-42);
+    mesh(scene,new THREE.BoxGeometry(8.4,.08,91),mats.stone,0,.03,-42);
+    for(let z=-20,i=0;z>=-79;z-=7.2,i++){
+      for(const s of [-1,1]){
+        mesh(scene,new THREE.BoxGeometry(2.6,1.15,3.4),i%2?mats.wood:mats.stone,s*7.1,.58,z);
+        mesh(scene,new THREE.BoxGeometry(2.85,.12,3.65),mats.snow,s*7.1,1.2,z);
+        if(i%2===0){
+          mesh(scene,new THREE.CylinderGeometry(.26,.38,5.8,8),mats.stone,s*5.4,2.9,z-.9);
+          buildBanner(s*5.05,z+1.5,i%2?0x872c2c:0xbfc8cc,0,4.8);
+        }
+      }
+    }
+    const stage=new THREE.Group();stage.position.set(0,0,-81.5);scene.add(stage);
+    mesh(stage,new THREE.BoxGeometry(10,.55,5.5),mats.stoneDark,0,.28,0);
+    for(const s of [-1,1]){
+      mesh(stage,new THREE.CylinderGeometry(.36,.5,7.2,9),mats.wood,s*4.2,4.1,0);
+      addTorch(s*4.2,7.2,0,0xffa75f);
+    }
+    mesh(stage,new THREE.BoxGeometry(10.2,.5,.7),mats.wood,0,7.55,0);buildRoof(stage,0,7.9,0,12.2,3.8);
+  }
+  if(mapKey==='sword'){
+    environment.bounds={x:13,zMin:-84,zMax:17};
+    for(let z=-20,i=0;z>=-80;z-=6,i++){
+      const slab=mesh(scene,new THREE.BoxGeometry(7.2-(i%3)*.45,.52,5.15),i%2?mats.stoneDark:mats.stone,Math.sin(i*.8)*.32,-.26,z);
+      mesh(scene,new THREE.BoxGeometry(6.6-(i%3)*.4,.06,4.7),caveOrStoneSnow(),slab.position.x,.03,z);
+      for(const s of [-1,1]){
+        const x=slab.position.x+s*(4.6+(i%2)*.55);
+        const mon=mesh(scene,new THREE.BoxGeometry(.5,2.2+(i%3)*.55,.32),mats.stone,x,1.15,z);
+        const blade=mesh(scene,new THREE.BoxGeometry(.22,1.7+(i%3)*.3,.05),mats.steel,x,2.15+(i%3)*.35,z);blade.rotation.z=s*.08;
+      }
+      if(i%2===0){
+        const cloud=mesh(scene,new THREE.SphereGeometry(3.2,10,7),new THREE.MeshStandardMaterial({
+          color:0xdce9f2,roughness:1,transparent:true,opacity:.28,flatShading:true}),0,-.75,z-2);
+        cloud.scale.set(2.2,.28,1.4);
+      }
+    }
+    const finalMonument=new THREE.Group();finalMonument.position.set(0,0,-82);scene.add(finalMonument);
+    mesh(finalMonument,new THREE.CylinderGeometry(3.2,3.8,.8,12),mats.stoneDark,0,.4,0);
+    const blade=mesh(finalMonument,new THREE.BoxGeometry(1.2,10,.4),new THREE.MeshStandardMaterial({color:0x83a6b6,roughness:.25,metalness:.8}),0,5.8,0);
+    mesh(finalMonument,new THREE.BoxGeometry(4.5,.42,1.1),mats.gold,0,1.2,0);
+    mesh(finalMonument,new THREE.CylinderGeometry(.3,.36,2.8,8),mats.wood,0,-.3,0);
+  }
+  if(mapKey==='demon'){
+    environment.bounds={x:14,zMin:-84,zMax:17};
+    mesh(scene,new THREE.BoxGeometry(11.8,.55,92),mats.black,0,-.27,-42);
+    mesh(scene,new THREE.BoxGeometry(7.4,.07,91),new THREE.MeshStandardMaterial({color:0x2c2020,roughness:.72,metalness:.28}),0,.06,-42);
+    for(let z=-20,i=0;z>=-78;z-=7.4,i++){
+      for(const s of [-1,1]){
+        mesh(scene,new THREE.CylinderGeometry(.46,.64,7.2+(i%2)*1.2,8),mats.black,s*6.1,3.6+(i%2)*.6,z);
+        const band=mesh(scene,new THREE.TorusGeometry(.55,.04,6,20),mats.gold,s*6.1,2.2,z);band.rotation.x=Math.PI/2;
+        const crystal=mesh(scene,new THREE.ConeGeometry(.18,1.8,5),mats.ember,s*5.15,1.55,z);
+        if(i%2===0)buildBanner(s*7.45,z,0x731f1f,0,5.8);
+      }
+      if(i%2===0){
+        const lava=mesh(scene,new THREE.BoxGeometry(.24,.05,4.8),mats.ember,0,.11,z);
+      }
+    }
+    for(const s of [-1,1]){
+      mesh(scene,new THREE.CylinderGeometry(.76,1.0,12,9),mats.black,s*5.6,6,-82);
+      addTorch(s*5.6,11.6,-82,0xff4a2d).g.scale.setScalar(1.5);
+    }
+    mesh(scene,new THREE.BoxGeometry(12.6,.7,1.1),mats.gold,0,11.1,-82);
+  }
+}
+function caveOrStoneSnow(){
+  return new THREE.MeshStandardMaterial({color:mapKey==='cave'?0x7f929e:0xb9c9d2,roughness:.94});
+}
+function buildSceneSignatures(){
+  environment.mist ||= [];
+  environment.runes ||= [];
+  environment.waterfalls ||= [];
+  const localTube=(pts,r,material,parent=scene,segments=20,radial=6)=>{
+    const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+    const m=mesh(parent,new THREE.TubeGeometry(curve,segments,r,radial,false),material,0,0,0);return m;
+  };
+  const localPanel=(parent,points,material,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{
+    const shape=new THREE.Shape();points.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));shape.closePath();
+    return mesh(parent,new THREE.ShapeGeometry(shape),material,x,y,z,rx,ry,rz);
+  };
+  const addSnowyRail=(parent,x1,z1,x2,z2,y=0,h=.86)=>{
+    const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),ang=Math.atan2(dx,dz),n=Math.max(2,Math.round(len/1.7));
+    for(let i=0;i<=n;i++){
+      const t=i/n,x=x1+dx*t,z=z1+dz*t;
+      mesh(parent,new THREE.BoxGeometry(.26,h,.26),mats.stone,x,y+h*.5,z);
+      mesh(parent,new THREE.SphereGeometry(.2,8,6),mats.snow,x,y+h+.04,z).scale.set(1,.34,1);
+    }
+    for(const sy of [h*.42,h*.84]){
+      const rail=mesh(parent,new THREE.BoxGeometry(.16,.12,len+.28),mats.stone,(x1+x2)*.5,y+sy,(z1+z2)*.5);rail.rotation.y=ang;
+      mesh(parent,new THREE.BoxGeometry(.18,.045,len+.3),mats.snow,(x1+x2)*.5,y+sy+.075,(z1+z2)*.5).rotation.y=ang;
+    }
+  };
+  const addEmissiveLantern=(x,y,z,color=0xffb45f,size=1,withLight=false)=>{
+    const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+    const glow=new THREE.MeshStandardMaterial({color:0xffd6a0,emissive:color,emissiveIntensity:1.55,roughness:.5});
+    mesh(g,new THREE.CylinderGeometry(.17*size,.2*size,.38*size,10),glow,0,0,0);
+    mesh(g,new THREE.ConeGeometry(.25*size,.14*size,10),mats.stoneDark,0,.25*size,0);
+    mesh(g,new THREE.CylinderGeometry(.06*size,.06*size,.08*size,8),mats.gold,0,-.22*size,0);
+    if(withLight){const l=new THREE.PointLight(color,5.2*size,8*size,2);g.add(l);}
+    return g;
+  };
+  const addRuneCircle=(x,y,z,r,color,phase=0,parent=scene)=>{
+    const mat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.56,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+    const ring=mesh(parent,new THREE.RingGeometry(r*.78,r,72),mat,x,y+.02,z);ring.rotation.x=-Math.PI/2;
+    environment.runes.push({mesh:ring,phase});
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2;
+      const spoke=mesh(parent,new THREE.BoxGeometry(.035,.018,r*.42),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.34,depthWrite:false}),x+Math.sin(a)*r*.62,y+.028,z+Math.cos(a)*r*.62);
+      spoke.rotation.y=a;environment.runes.push({mesh:spoke,phase:phase+i*.22,noSpin:true});
+    }
+    return ring;
+  };
+  const mood={
+    gate:{bg:0x071629,fog:0x4d6680,density:.018,hemiSky:0x7897bd,hemiGround:0x0a1119,hemi:1.42,moon:0xbfd4f2,moonI:2.35,rim:0xffb96f,rimI:17,exposure:.93},
+    town:{bg:0x0e1725,fog:0x40546a,density:.015,hemiSky:0x8a9eb8,hemiGround:0x18191a,hemi:1.75,moon:0xb8cce0,moonI:2.15,rim:0xffaa61,rimI:18,exposure:1.03},
+    arena:{bg:0x7e93a5,fog:0x9badbb,density:.011,hemiSky:0xd6e1eb,hemiGround:0x29333a,hemi:2.35,moon:0xe8eff7,moonI:3.25,rim:0xff6b42,rimI:19,exposure:1.05},
+    sword:{bg:0x071120,fog:0x253b58,density:.015,hemiSky:0x7897c5,hemiGround:0x0b1320,hemi:1.65,moon:0xd9e6ff,moonI:3.35,rim:0x89c7ff,rimI:22,exposure:1.02},
+    cave:{bg:0x06131b,fog:0x0b1e2a,density:.025,hemiSky:0x5f91ae,hemiGround:0x071016,hemi:1.5,moon:0x8ecdf1,moonI:2.1,rim:0x63d6ff,rimI:20,exposure:.97},
+    demon:{bg:0x080a0f,fog:0x161922,density:.027,hemiSky:0x66738a,hemiGround:0x0a0a0e,hemi:1.28,moon:0x9aa5c0,moonI:1.45,rim:0x9b3dff,rimI:22,exposure:.96}
+  }[mapKey]||{};
+  scene.background.setHex(mood.bg);scene.fog.color.setHex(mood.fog);scene.fog.density=mood.density;
+  hemi.color.setHex(mood.hemiSky);hemi.groundColor.setHex(mood.hemiGround);hemi.intensity=mood.hemi;
+  moon.color.setHex(mood.moon);moon.intensity=mood.moonI;rim.color.setHex(mood.rim);rim.intensity=mood.rimI;
+  renderer.toneMappingExposure=mood.exposure;
+
+  /* 1. 雪夜山门：冷月、冰溪、枯竹、经幡、牌楼后殿 */
+  if(mapKey==='gate'){
+    moon.position.set(-22,34,-58);
+    const moonDisc=mesh(scene,new THREE.SphereGeometry(5.8,32,24),new THREE.MeshBasicMaterial({color:0xe6eff8,fog:false}),-22,34,-96);
+    const halo=mesh(scene,new THREE.RingGeometry(7,13.5,64),new THREE.MeshBasicMaterial({color:0x9dc4eb,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,fog:false}),-22,34,-95);
+    /* 山脚冰冻溪面与积雪岸石 */
+    for(const s of [-1,1]){
+      const pond=mesh(scene,new THREE.CircleGeometry(3.4,32),new THREE.MeshStandardMaterial({color:0x315a73,roughness:.18,metalness:.36,transparent:true,opacity:.72}),s*8.5,.055,10);
+      pond.rotation.x=-Math.PI/2;pond.scale.set(1.35,.72,1);
+      for(let i=0;i<4;i++)buildRockCluster(s*(6.2+i*.9),10+(i%2)*1.3,.42,.02);
+    }
+    /* 枯竹：倾斜、折枝、覆雪 */
+    const deadBamboo=new THREE.MeshStandardMaterial({color:0x273a31,roughness:.94});
+    for(const [x,z,lean,h] of [[-9.2,7.8,.18,5.8],[-7.6,6.8,-.14,4.7],[8.1,8.2,-.22,6.2],[9.4,6.4,.12,4.8],[-10.2,-2.2,.16,5.2],[10.1,-4.7,-.12,5.5]]){
+      localTube([[x,0,z],[x+lean*1.1,h*.48,z+.05],[x+lean*2.2,h,z-.1]],.07,deadBamboo,scene,12,6);
+      for(let k=0;k<3;k++)localTube([[x+lean*(1+k*.35),h*(.38+k*.15),z],[x+lean*(1.8+k*.3)+(k%2?.7:-.6),h*(.43+k*.15)+.24,z+.12]],.022,deadBamboo,scene,5,4);
+    }
+    /* 横跨山门的旧经幡：褪色红、灰蓝、米白 */
+    const flagMats=[0x7e3d3e,0x8d9ba6,0xb9aa8e,0x526a7b].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.96,side:THREE.DoubleSide}));
+    for(const [z,y] of [[.8,5.7],[-4.4,6.25]]){
+      for(const s of [-1,1])mesh(scene,new THREE.CylinderGeometry(.07,.09,7,7),mats.wood,s*7.2,y-3.4,z);
+      localTube([[-7.2,y,z],[-3,y-1.0,z],[0,y-.7,z],[3.2,y-.95,z],[7.2,y,z]],.022,mats.black,scene,24,5);
+      for(let i=0;i<11;i++){
+        const k=i/10,x=-6.4+k*12.8,yy=y-Math.sin(k*Math.PI)*.84;
+        const flag=mesh(scene,new THREE.PlaneGeometry(.54,.92),flagMats[i%flagMats.length],x,yy-.48,z);
+        flag.rotation.z=(i-5)*.025;
+      }
+    }
+    /* 牌楼后的三重殿宇与塔影 */
+    const silhouette=new THREE.MeshStandardMaterial({color:0x172638,roughness:.98});
+    for(const [x,z,w,d,h] of [[0,-91,11,7,7],[-13,-90,7,6,5.2],[13,-89,7,6,5.4]]){
+      const shrine=new THREE.Group();shrine.position.set(x,0,z);scene.add(shrine);
+      mesh(shrine,new THREE.BoxGeometry(w,h,d),silhouette,0,h*.5,0);
+      buildRoof(shrine,0,h+.08,0,w*1.22,d*1.25);buildRoof(shrine,0,h+2.2,0,w*.78,d*.86);
+      if(x===0){buildRoof(shrine,0,h+4.2,0,w*.48,d*.62);mesh(shrine,new THREE.ConeGeometry(.6,2.2,4),silhouette,0,h+6.5,0).rotation.y=Math.PI/4;}
+    }
+    for(const s of [-1,1])for(let z=-26;z>=-78;z-=13){
+      if((Math.abs(z)%2)<1)addEmissiveLantern(s*6.9,5.0,z,0xffb45f,.8,false);
+    }
+    const coldShaft=new THREE.SpotLight(0xbdd8ff,24,84,Math.PI/4,.55,1.2);
+    coldShaft.position.set(-20,34,-54);coldShaft.target.position.set(0,4,-14);scene.add(coldShaft,coldShaft.target);
+  }
+
+  /* 2. 雪境小镇：吊脚楼、茶棚、店铺幌子、石墙、拱桥与远处山门 */
+  if(mapKey==='town'){
+    const warm=new THREE.PointLight(0xffb05d,12,28,2);warm.position.set(0,5,3);scene.add(warm);
+    const stallWood=new THREE.MeshStandardMaterial({color:0x38261b,roughness:.9});
+    const addStall=(x,z,signText,accent=0x7f302d)=>{
+      const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+      for(const sx of [-1,1])for(const sz of [-1,1])mesh(g,new THREE.CylinderGeometry(.085,.11,2.55,7),stallWood,sx*.95,1.28,sz*.72);
+      mesh(g,new THREE.BoxGeometry(2.3,.22,1.65),stallWood,0,.92,0);
+      mesh(g,new THREE.BoxGeometry(2.15,.06,1.5),mats.snow,0,1.06,0);
+      buildRoof(g,0,2.48,0,2.85,2.15);
+      mesh(g,new THREE.PlaneGeometry(1.05,1.75),new THREE.MeshStandardMaterial({color:accent,roughness:.95,side:THREE.DoubleSide}),x<0?1.21:-1.21,1.75,0).rotation.y=Math.PI/2;
+      const sign=textPlane(signText,0xe6c78e,.8,.52);sign.position.set(x<0?1.26:-1.26,2.15,.08);sign.rotation.y=(x<0?1:-1)*Math.PI/2;g.add(sign);
+      for(let i=0;i<3;i++){
+        const jar=mesh(g,new THREE.SphereGeometry(.14,10,7),i===1?mats.bronze:new THREE.MeshStandardMaterial({color:0x4e382d,roughness:.72}),-.52+i*.52,1.24,.34,0,0,0,1,1.2,1);
+        mesh(g,new THREE.CylinderGeometry(.08,.1,.16,8),jar.material,-.52+i*.52,1.27,.34);
+      }
+      addEmissiveLantern(x+(x<0?.7:-.7),2.3,z+.85,0xffae61,.84,false);
+    };
+    addStall(-5.2,4.6,'茶',0x6f2b2a);addStall(5.4,-5.2,'药',0x365b61);
+    addStall(-5.6,-19,'兵',0x632c29);addStall(5.7,-34,'酒',0x6d3528);
+    addStall(-5.7,-48,'茶',0x304f58);addStall(5.7,-62,'药',0x6d2b2d);
+    /* 石砌挡墙、台阶与雪岸 */
+    for(let z=12;z>=-82;z-=4){
+      for(const s of [-1,1]){
+        const wx=s*(5.35+(Math.abs(z)%3)*.12);
+        const wall=mesh(scene,new THREE.BoxGeometry(.75,.65,3.45),mats.stoneDark,wx,.32,z);
+        wall.rotation.y=(Math.abs(z)%4)*.02;
+        mesh(scene,new THREE.BoxGeometry(.82,.09,3.5),mats.snow,wx,.69,z);
+        if(Math.round(z)%3===0)buildRockCluster(s*6.3,z-1.1,.55,0,true);
+      }
+    }
+    /* 跨越街道的木质拱桥与远山门剪影 */
+    const bridgeZ=-39;
+    for(let i=0;i<=12;i++){
+      const k=i/12,x=-6.2+k*12.4,y=3.7-Math.sin(k*Math.PI)*1.55;
+      const deck=mesh(scene,new THREE.BoxGeometry(1.22,.16,2.1),mats.wood,x,y,bridgeZ);deck.rotation.z=-Math.cos(k*Math.PI)*.22;
+      mesh(scene,new THREE.BoxGeometry(1.24,.05,2.16),mats.snow,x,y+.1,bridgeZ).rotation.z=deck.rotation.z;
+      if(i%2===0)for(const sz of [-.82,.82])mesh(scene,new THREE.CylinderGeometry(.055,.065,1.1,6),stallWood,x,y+.55,bridgeZ+sz);
+      if(i%2===0){const l=addEmissiveLantern(x,y-.25,bridgeZ+1.15,0xffad62,.42,false);}
+    }
+    localTube([[-6.2,4.4,bridgeZ],[-3,2.0,bridgeZ],[0,1.35,bridgeZ],[3,2.0,bridgeZ],[6.2,4.4,bridgeZ]],.11,stallWood,scene,28,7);
+    const farGate=new THREE.Group();farGate.position.set(0,0,-87);scene.add(farGate);
+    for(const s of [-1,1])mesh(farGate,new THREE.CylinderGeometry(.45,.7,10,8),mats.stoneDark,s*4.4,5,0);
+    mesh(farGate,new THREE.BoxGeometry(11.5,.8,1.2),mats.stoneDark,0,10,0);buildRoof(farGate,0,10.45,0,13.8,4.8);
+    addRuneCircle(0,.095,-12,5.6,0xffa552,.2);
+    /* 街面脚印、湿雪水痕 */
+    const footMat=new THREE.MeshBasicMaterial({color:0x6c7f8d,transparent:true,opacity:.18,depthWrite:false});
+    for(let i=0;i<32;i++){
+      const z=9-i*2.4,side=i%2?1:-1;const foot=mesh(scene,new THREE.CircleGeometry(.12,10),footMat,side*.28,z,.085);
+      foot.rotation.x=-Math.PI/2;foot.scale.set(.65,1.45,1);
+    }
+    for(const [x,z] of [[-10,1],[10,-20],[-10,-44],[10,-66]])buildPine(x,z,1.15);
+  }
+
+  /* 3. 宗门比斗场：冰纹擂台、环形石阶、石栏、火盆、双旌与雪松 */
+  if(mapKey==='arena'){
+    /* 石质主擂台与冰纹 */
+    const stone=new THREE.MeshStandardMaterial({color:0x596773,roughness:.55,metalness:.16});
+    mesh(scene,new THREE.CylinderGeometry(9.3,9.5,.14,72),stone,0,.075,0);
+    for(const [r,w] of [[9.25,.09],[7.7,.06],[4.2,.055],[2.6,.05]]){
+      const ring=mesh(scene,new THREE.TorusGeometry(r,w,6,72),mats.stoneDark,0,.16,0);ring.rotation.x=Math.PI/2;
+    }
+    /* 中央冰魄宗徽 */
+    const iceLine=new THREE.MeshBasicMaterial({color:0x8fe3ff,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false});
+    const emblem=mesh(scene,new THREE.RingGeometry(1.1,2.15,64),new THREE.MeshBasicMaterial({color:0x7ac9e8,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false}),0,.17,0);emblem.rotation.x=-Math.PI/2;
+    environment.runes.push({mesh:emblem,phase:.4});
+    for(let i=0;i<12;i++){
+      const a=i/12*Math.PI*2;
+      const arm=mesh(scene,new THREE.ConeGeometry(.12,.72,4),iceLine,Math.sin(a)*1.05,.185,Math.cos(a)*1.05);
+      arm.rotation.set(-Math.PI/2,0,-a);
+      const slip=mesh(scene,new THREE.BoxGeometry(.04,.015,2.2+Math.sin(i*3.1)*.8),iceLine,Math.sin(a)*4.1,.175,Math.cos(a)*4.1);slip.rotation.y=a;
+    }
+    /* 近景环栏与石灯 */
+    for(let i=0;i<24;i++){
+      const a=i/24*Math.PI*2,skip=Math.abs(Math.sin(a))<.16&&Math.cos(a)>0;
+      if(skip)continue;
+      const x=Math.sin(a)*11.2,z=Math.cos(a)*11.2;
+      mesh(scene,new THREE.BoxGeometry(.32,.86,.32),mats.stone,x,.45,z).rotation.y=a;
+      mesh(scene,new THREE.SphereGeometry(.22,8,6),mats.snow,x,.93,z).scale.set(1,.4,1);
+    }
+    for(const [a1,a2] of [[.18,Math.PI-.18],[Math.PI+.18,Math.PI*2-.18]]){
+      const pts=[];for(let i=0;i<=18;i++){const a=a1+(a2-a1)*i/18;pts.push([Math.sin(a)*11.2,1.05,Math.cos(a)*11.2]);}
+      localTube(pts,.065,mats.stone,scene,36,6);
+    }
+    /* 八座火盆与四组旗架 */
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2+Math.PI/8,x=Math.sin(a)*13.1,z=Math.cos(a)*13.1;
+      mesh(scene,new THREE.CylinderGeometry(.34,.5,1.15,10),mats.stoneDark,x,.57,z);
+      mesh(scene,new THREE.CylinderGeometry(.62,.42,.32,14),mats.bronze,x,1.28,z);
+      const flame=mesh(scene,new THREE.ConeGeometry(.32,.86,7),mats.ember,x,1.82,z);
+      if(i%2===0){const l=new THREE.PointLight(0xff7a3e,9,12,2);l.position.set(x,2,z);scene.add(l);}
+    }
+    for(const [x,z,ry] of [[-6.8,-2.4,.24],[6.8,-2.4,-.24],[-6.8,-23,.16],[6.8,-23,-.16]]){
+      const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+      for(const sx of [-.58,.58])mesh(g,new THREE.CylinderGeometry(.055,.075,5.7,8),mats.wood,sx,2.85,0);
+      mesh(g,new THREE.BoxGeometry(1.65,.12,.14),mats.wood,0,5.55,0);
+      for(const sx of [-.52,.52])mesh(g,new THREE.PlaneGeometry(.72,3.05,4,8),new THREE.MeshStandardMaterial({color:0x7e292a,roughness:.95,side:THREE.DoubleSide}),sx,3.86,.04);
+    }
+    for(const [x,z,s] of [[-19,6,1.5],[19,5,1.55],[-18,-10,1.3],[18,-12,1.35],[-17,-28,1.25],[17,-29,1.3]]){
+      buildPine(x,z,s);buildRockCluster(x*.92,z+2,1.05,0,true);
+    }
+    const key=new THREE.DirectionalLight(0xe7f0fb,2.15);key.position.set(-16,28,8);key.target.position.set(0,0,-18);scene.add(key,key.target);
+  }
+
+  /* 4. 云上剑台：冷月、星野、环形剑柱、锁链剑穗、冰棱与横向风雪 */
+  if(mapKey==='sword'){
+    moon.position.set(18,30,-55);
+    const moonDisc=mesh(scene,new THREE.SphereGeometry(7.1,36,24),new THREE.MeshBasicMaterial({color:0xe4ecff,fog:false}),18,31,-105);
+    const halo=mesh(scene,new THREE.RingGeometry(8.4,16.5,72),new THREE.MeshBasicMaterial({color:0x9ebbf2,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,fog:false}),18,31,-103);
+    const starGeo=new THREE.BufferGeometry(),starPos=new Float32Array(520*3);
+    for(let i=0;i<520;i++){starPos[i*3]=(Math.random()-.5)*150;starPos[i*3+1]=16+Math.random()*58;starPos[i*3+2]=-25-Math.random()*95;}
+    starGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
+    scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xdcecff,size:.24,transparent:true,opacity:.75,depthWrite:false,fog:false})));
+    /* 起始圆形高台、悬挑石层与冰棱 */
+    mesh(scene,new THREE.CylinderGeometry(10.2,11.8,1.45,48),mats.stoneDark,0,-.72,0);
+    mesh(scene,new THREE.CylinderGeometry(9.9,10.2,.15,56),mats.stone,0,.08,0);
+    for(let i=0;i<26;i++){
+      const a=i/26*Math.PI*2,x=Math.sin(a)*9.6,z=Math.cos(a)*9.6;
+      const len=.65+Math.random()*1.8;mesh(scene,new THREE.ConeGeometry(.12+Math.random()*.1,len,5),mats.ice,x,.0,z).rotation.z=Math.PI;
+    }
+    /* 中央石剑碑与环绕八柱 */
+    const swordPillar=new THREE.Group();swordPillar.position.set(0,0,-13.2);scene.add(swordPillar);
+    mesh(swordPillar,new THREE.CylinderGeometry(1.45,1.8,.7,12),mats.stoneDark,0,.35,0);
+    mesh(swordPillar,new THREE.BoxGeometry(1.05,7.2,.46),mats.stone,0,4.2,0);
+    mesh(swordPillar,new THREE.ConeGeometry(.72,1.35,4),new THREE.MeshStandardMaterial({color:0x839fae,roughness:.35,metalness:.6}),0,8.48,0).rotation.y=Math.PI/4;
+    mesh(swordPillar,new THREE.BoxGeometry(3.25,.42,.82),mats.gold,0,.88,0);
+    mesh(swordPillar,new THREE.CylinderGeometry(.22,.28,2.1,10),mats.wood,0,-.95,0);
+    for(let i=0;i<8;i++){
+      const a=-Math.PI*.75+i/7*Math.PI*1.5,r=12.2,x=Math.sin(a)*r,z=Math.cos(a)*r;
+      const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=a;scene.add(g);
+      mesh(g,new THREE.BoxGeometry(.72,4.4,.72),mats.stone,0,2.2,0);
+      mesh(g,new THREE.BoxGeometry(1.05,.42,1.05),mats.stoneDark,0,4.5,0);
+      mesh(g,new THREE.SphereGeometry(.38,8,6),mats.snow,0,4.83,0).scale.set(1,.4,1);
+      const tasselMat=new THREE.MeshStandardMaterial({color:0xbcc9d3,roughness:.9,side:THREE.DoubleSide});
+      localPanel(g,[[-.16,0],[.16,0],[.26,-1.55],[.04,-1.88],[-.13,-1.55]],tasselMat,0,4.12,.45,.08,0,.06);
+      localTube([[0,4.26,.48],[.04,3.5,.62],[-.03,2.72,.54]],.018,mats.trim,g,10,5);
+      if((i+1)%2===0){
+        const nextA=a+Math.PI/7,r2=12.2;
+        localTube([[x,4.1,z],[Math.sin((a+nextA)*.5)*12.2,3.1,Math.cos((a+nextA)*.5)*12.2],[Math.sin(nextA)*r2,4.1,Math.cos(nextA)*r2]],.035,mats.black,scene,16,5);
+      }
+    }
+    addRuneCircle(0,.19,0,7.1,0x8ad8ff,.2);
+    environment.colliders=[{x:0,z:-13.2,r:1.75},];
+    for(const [x,z] of [[-12,-17],[12,-19],[-10,-36],[11,-40],[-8,-58],[8,-60]])buildRockCluster(x,z,1.1,-1.2,true);
+    for(const [x,y,z] of [[-22,3,-56],[19,1,-60],[-17,-2,-80],[22,-3,-82],[0,-4,-97]]){
+      const peak=mesh(scene,new THREE.ConeGeometry(6+Math.random()*3,15+Math.random()*8,7),mats.stoneDark,x,y,z);peak.rotation.y=Math.random()*3;
+      mesh(scene,new THREE.ConeGeometry(3.1,5.2,7),mats.snow,x,y+7.1,z).rotation.y=peak.rotation.y;
+    }
+    const moonKey=new THREE.DirectionalLight(0xcfe0ff,2.45);moonKey.position.set(20,30,-30);moonKey.target.position.set(0,0,-22);scene.add(moonKey,moonKey.target);
+  }
+
+  /* 5. 洞府：地底冰河、发光冰瀑、肋骨岩拱、灵菇与沉没残像 */
+  if(mapKey==='cave'){
+    const river=mesh(scene,new THREE.CircleGeometry(58,72),new THREE.MeshBasicMaterial({color:0x0d6170,transparent:true,opacity:.34,depthWrite:false}),0,-5.1,-34);
+    river.rotation.x=-Math.PI/2;
+    for(let i=0;i<7;i++){
+      const ring=mesh(scene,new THREE.RingGeometry(1.2+i*.5,1.36+i*.5,48),new THREE.MeshBasicMaterial({color:0x5be0dc,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),-14+i*5,-4.95,-62+i*13);
+      ring.rotation.x=-Math.PI/2;environment.runes.push({mesh:ring,phase:i*.7});
+    }
+    /* 巨型肋骨拱 */
+    for(const z of [-11,-27,-43,-59,-75]){
+      const arch=mesh(scene,new THREE.TorusGeometry(7.4,.42,7,28,Math.PI),mats.stoneDark,0,.2,z);
+      arch.scale.set(1,1.05,1.8);
+      for(const s of [-1,1])mesh(scene,new THREE.DodecahedronGeometry(.95,0),mats.stoneDark,s*7.35,1.4,z).scale.set(1,1.7,1.3);
+    }
+    /* 发光冰瀑 */
+    for(const [x,z,w,h] of [[-7.5,-17,1.4,9],[7.4,-36,1.7,10],[-7.2,-57,1.5,9],[7.4,-73,1.8,10]]){
+      const fall=mesh(scene,new THREE.PlaneGeometry(w,h,3,12),new THREE.MeshBasicMaterial({color:0x85eaf2,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),x,4.5,z);
+      environment.waterfalls.push(fall);
+      for(let k=0;k<6;k++)mesh(scene,new THREE.SphereGeometry(.14+Math.random()*.12,7,5),new THREE.MeshBasicMaterial({color:0xa4f2ff,transparent:true,opacity:.42}),x+(Math.random()-.5)*w,1+Math.random()*3,z+.2);
+    }
+    /* 灵菇群 */
+    const stemMat=new THREE.MeshStandardMaterial({color:0x7faaa0,roughness:.8});
+    const capMat=new THREE.MeshStandardMaterial({color:0x69e4df,emissive:0x2db8b8,emissiveIntensity:.85,roughness:.45});
+    for(const [x,z,y] of [[-6,-6,1.25],[6,-20,2.1],[-6,-38,3.05],[6,-52,3.25],[-6,-68,3.45],[6,-80,3.8]]){
+      for(let k=0;k<4;k++){
+        const px=x+(Math.random()-.5)*1.5,pz=z+(Math.random()-.5)*1.3,h=.35+Math.random()*.55;
+        mesh(scene,new THREE.CylinderGeometry(.055,.085,h,7),stemMat,px,y+h*.5,pz);
+        mesh(scene,new THREE.SphereGeometry(.17+Math.random()*.1,9,6),capMat,px,y+h,pz).scale.set(1,.42,1);
+      }
+    }
+    /* 沉没石像与破碑 */
+    const statue=new THREE.Group();statue.position.set(4.9,2.4,-30.6);statue.rotation.set(.2,.4,-.7);scene.add(statue);
+    mesh(statue,new THREE.CylinderGeometry(.48,.62,2.2,9),mats.stone,0,1.1,0);
+    mesh(statue,new THREE.SphereGeometry(.33,10,8),mats.stone,0,2.42,0);
+    mesh(statue,new THREE.BoxGeometry(.28,1.8,.34),mats.stone,-.48,1.42,.25).rotation.z=-.5;
+    for(const [x,z] of [[-4.8,-16],[5.1,-45],[-4.2,-66]]){
+      const slab=mesh(scene,new THREE.BoxGeometry(.7,2.2,.22),mats.stone,x,1.8,z);slab.rotation.z=(x<0?-.18:.15);
+      mesh(scene,new THREE.RingGeometry(.14,.2,16),mats.jade,x,2.05,z+.13);
+    }
+  }
+
+  /* 6. 魔殿：地底岩顶、倒悬石笋、暗石柱廊、紫红法阵、锁链骨饰与尽头王座 */
+  if(mapKey==='demon'){
+    if(environment.snow){scene.remove(environment.snow.pts);environment.snow=null;}
+    environment.runes=[];
+    /* 整片暗裂岩地覆盖雪面，明确与雪境关卡区分为无雪地底 */
+    mesh(scene,new THREE.BoxGeometry(42,.28,108),new THREE.MeshStandardMaterial({color:0x11151a,roughness:.88,metalness:.12}),0,-.06,-33);
+    for(let i=0;i<34;i++){
+      const s=i%2?1:-1,x=s*(2.2+(i%5)*1.55),z=11-i*3.05;
+      const crack=mesh(scene,new THREE.BoxGeometry(.045,.018,2.2+(i%4)*.55),new THREE.MeshBasicMaterial({color:i%3===0?0xa62b42:0x5f3e9b,transparent:true,opacity:.45,depthWrite:false}),x,.105,z);
+      crack.rotation.y=s*(.16+(i%3)*.18);
+    }
+    /* 岩顶与倒悬石笋 */
+    const ceilingMat=new THREE.MeshStandardMaterial({color:0x12161b,roughness:.98,flatShading:true});
+    const ceiling=mesh(scene,new THREE.PlaneGeometry(34,108),ceilingMat,0,13.2,-36);ceiling.rotation.x=Math.PI/2;
+    for(let i=0;i<44;i++){
+      const x=(Math.random()-.5)*24,z=17-i*2.35,len=1.6+Math.random()*5.2;
+      const spike=mesh(scene,new THREE.ConeGeometry(.22+Math.random()*.48,len,7),ceilingMat,x,12.8-len*.5,z);
+      spike.rotation.z=Math.PI+ (Math.random()-.5)*.12;
+    }
+    for(let i=0;i<28;i++){
+      const s=i%2?1:-1,x=s*(9.2+Math.random()*4.5),z=13-i*3.45,h=2.8+Math.random()*4.2;
+      const cliff=mesh(scene,new THREE.DodecahedronGeometry(1.5+Math.random()*1.9,0),ceilingMat,x,h*.3,z);cliff.scale.set(1,1.35+Math.random(),1);
+      if(i%3===0){
+        const stal=mesh(scene,new THREE.ConeGeometry(.52,3.4+Math.random()*2.2,7),mats.stoneDark,x*.72,.8,z);stal.rotation.z=s*.09;
+      }
+    }
+    /* 双排暗石柱、骨面与悬链 */
+    const pillarMat=new THREE.MeshStandardMaterial({color:0x1c2127,roughness:.9,flatShading:true});
+    for(let z=8,i=0;z>=-77;z-=8.3,i++){
+      for(const s of [-1,1]){
+        const x=s*5.75;
+        mesh(scene,new THREE.BoxGeometry(1.15,.55,1.15),mats.stoneDark,x,.28,z);
+        mesh(scene,new THREE.CylinderGeometry(.43,.58,6.3,8),pillarMat,x,3.65,z);
+        mesh(scene,new THREE.BoxGeometry(1.05,.42,1.05),pillarMat,x,6.95,z);
+        for(let k=0;k<3;k++){const band=mesh(scene,new THREE.TorusGeometry(.5,.04,6,18),mats.bronze,x,1.5+k*1.8,z);band.rotation.x=Math.PI/2;}
+        if(i%2===0){
+          mesh(scene,new THREE.SphereGeometry(.21,10,8),new THREE.MeshStandardMaterial({color:0xb6ad98,roughness:.82}),x,4.75,z+.43).scale.set(.88,1.1,.66);
+          for(const h of [-1,1])mesh(scene,new THREE.ConeGeometry(.055,.34,5),mats.bone||mats.stone,x+h*.18,4.91,z+.4,0,0,h*.5);
+        }
+        if(i%2===0&&z>-70){
+          localTube([[x,6.1,z],[s*2.9,4.7,z-.4],[0,4.1,z-.8]],.028,mats.black,scene,16,5);
+        }
+      }
+      if(i%2===0){
+        localTube([[-5.75,6.1,z],[0,4.15,z-.2],[5.75,6.1,z]],.032,mats.black,scene,20,5);
+        for(let k=-2;k<=2;k++){
+          const cage=new THREE.Group();cage.position.set(k*1.25,4.65-Math.abs(k)*.25,z);scene.add(cage);
+          mesh(cage,new THREE.CylinderGeometry(.2,.14,.48,8,1,true),mats.black,0,0,0);
+          mesh(cage,new THREE.SphereGeometry(.12,8,6),accentMaterial(),0,-.05,0);
+        }
+      }
+    }
+    /* 紫红裂纹法阵 */
+    const runeSpots=[[0,-4,5.2,0x8148ff],[-3.6,-19,3.7,0xaa2d4c],[3.8,-35,4.3,0x8148ff],[-3.4,-51,3.9,0xaa2d4c],[3.3,-66,4.1,0x8148ff],[0,-79,7.2,0x9a345f]];
+    for(const [x,z,r,c] of runeSpots)addRuneCircle(x,.13,z,r,c,z*.05);
+    for(let i=0;i<16;i++){
+      const z=8-i*5.6,s=i%2?1:-1;
+      const crack=mesh(scene,new THREE.BoxGeometry(.055,.025,2.7+Math.sin(i*2.1)*1.2),new THREE.MeshBasicMaterial({color:i%3?0x8b43ea:0xc22e42,transparent:true,opacity:.58,depthWrite:false}),s*(1.1+(i%4)*.65),.15,z);
+      crack.rotation.y=s*(.25+(i%3)*.2);
+    }
+    /* 低伏紫雾与三点幽光 */
+    for(const [x,z,c] of [[0,-4,0x6b45a8],[-3,-25,0x6b45a8],[3,-44,0x8e3d75],[-3,-62,0x6b45a8],[0,-79,0xa12e4a]]){
+      addMist(x,.7,z,12,7,.095,true);
+      environment.mist[environment.mist.length-1].mesh.material.color.setHex(c);
+    }
+    for(const [x,y,z,c] of [[-6,3.2,-10,0x7c44ff],[6,3.4,-38,0x7146d9],[-5.5,3.6,-67,0xb22f49]]){
+      const l=new THREE.PointLight(c,10,18,2);l.position.set(x,y,z);scene.add(l);
+    }
+    /* 地底王座与尖冠剪影 */
+    const throne=new THREE.Group();throne.position.set(0,0,-86.2);scene.add(throne);
+    for(let i=0;i<4;i++)mesh(throne,new THREE.BoxGeometry(8.8-i*1.2,.42,5.5-i*.65),mats.black,0,.21+i*.42,-i*.25);
+    mesh(throne,new THREE.BoxGeometry(3.4,2.8,.85),mats.black,0,3.15,-1.8);
+    mesh(throne,new THREE.BoxGeometry(2.4,2.0,2.0),mats.black,0,3.1,-.4);
+    for(const s of [-1,1]){
+      for(let k=0;k<4;k++){
+        const horn=mesh(throne,new THREE.ConeGeometry(.32-.04*k,2.4+k*.35,6),mats.black,s*(1.45+k*.22),4.8+k*.18,-1.85,0,0,-s*(.25+k*.12));
+      }
+      mesh(throne,new THREE.BoxGeometry(.55,3.8,.6),mats.black,s*2.15,2.25,-1.8,0,0,-s*.1);
+      mesh(throne,new THREE.ConeGeometry(.35,1.8,5),mats.black,s*2.45,2.0,-.3,0,0,-s*.2);
+    }
+    const redHalo=mesh(throne,new THREE.RingGeometry(2.0,3.4,48),new THREE.MeshBasicMaterial({color:0x8e243d,transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),0,4.5,-2.3);
+    environment.runes.push({mesh:redHalo,phase:1.4});
+    const demonFog=addMist(0,1.1,-86,24,14,.11,true);demonFog.material.color.setHex(0x301f4a);
+  }
+  function accentMaterial(){return new THREE.MeshStandardMaterial({color:0x9c3fbf,emissive:0x6f2cff,emissiveIntensity:.95,roughness:.4});}
+}
+buildLongRoutes();
+buildSceneSignatures();
+scene.traverse(o=>{
+  if(!o.isMesh||!o.geometry)return;
+  if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+  const radius=o.geometry.boundingSphere?.radius||0;
+  if(radius<.55)o.castShadow=false;
+});
+
+/* ---------------- 角色模型 ---------------- */
+const charMat={
+  robe:new THREE.MeshStandardMaterial({color:CHAR.robe,roughness:.9,metalness:.03}),
+  trim:new THREE.MeshStandardMaterial({color:CHAR.trim,roughness:.36,metalness:.7,emissive:CHAR.trim,emissiveIntensity:.06}),
+  cloth:new THREE.MeshStandardMaterial({color:CHAR.cloth,roughness:.95,side:THREE.DoubleSide}),
+  skin:new THREE.MeshStandardMaterial({color:0xd7ac90,roughness:.7}),
+  hair:new THREE.MeshStandardMaterial({color:['master','fuxue','archer'].includes(charId)?0xdde5ed:0x0d1117,roughness:.62}),
+  steel:new THREE.MeshStandardMaterial({color:0xcbd9e4,roughness:.2,metalness:.94}),
+  dark:new THREE.MeshStandardMaterial({color:0x151a20,roughness:.8})
+};
+charMat.robe.color.offsetHSL(0,-.03,.085);
+charMat.cloth.color.offsetHSL(0,-.02,.06);
+charMat.robe.emissive.setHex(0x08111a);
+charMat.robe.emissiveIntensity=.2;
+charMat.cloth.emissive.setHex(0x070e16);
+charMat.cloth.emissiveIntensity=.15;
+function capsule(parent,r,len,mat,x,y,z){
+  const m=mesh(parent,new THREE.CapsuleGeometry(r,len,3,7),mat,x,y,z);return m;
+}
+function buildLegacyWeapon(type,trim,steel,dark){
+  const g=new THREE.Group();
+  if(type==='twin'){
+    [-1,1].forEach(s=>{
+      const sg=new THREE.Group();
+      mesh(sg,new THREE.BoxGeometry(.08,2.2,.035),steel,0,1.4,0);
+      mesh(sg,new THREE.BoxGeometry(.42,.05,.08),trim,0,.3,0);
+      mesh(sg,new THREE.CylinderGeometry(.04,.04,.5,6),dark,0,.03,0);
+      sg.position.x=s*.33;sg.rotation.z=s*.18;g.add(sg);
+    });
+  }else if(type==='bow'){
+    const arc=mesh(g,new THREE.TorusGeometry(1.2,.055,7,28,Math.PI*1.2),steel,0,1.3,0);arc.rotation.z=Math.PI*.9;
+    mesh(g,new THREE.CylinderGeometry(.012,.012,2.1,4),trim,0,1.3,0);
+  }else if(type==='staff'){
+    mesh(g,new THREE.CylinderGeometry(.055,.07,3.6,7),dark,0,1.65,0);
+    const ring=mesh(g,new THREE.TorusGeometry(.28,.035,7,20),trim,0,3.2,0);ring.rotation.x=Math.PI/2;
+    mesh(g,new THREE.SphereGeometry(.18,10,8),trim,.18,2.7,0);
+  }else if(type==='bell'){
+    mesh(g,new THREE.CylinderGeometry(.06,.08,3.4,7),dark,0,1.6,0);
+    const bell=mesh(g,new THREE.CylinderGeometry(.35,.52,.65,12),trim,0,3.2,0);
+    mesh(g,new THREE.SphereGeometry(.15,9,7),trim,0,3.58,0);
+  }else if(type==='blade'){
+    mesh(g,new THREE.BoxGeometry(.22,3.2,.07),steel,0,1.85,0);
+    mesh(g,new THREE.BoxGeometry(.72,.08,.15),trim,0,.28,0);
+    mesh(g,new THREE.CylinderGeometry(.045,.05,.65,7),dark,0,0,0);
+  }else{
+    mesh(g,new THREE.BoxGeometry(.09,2.7,.035),steel,0,1.65,0);
+    mesh(g,new THREE.BoxGeometry(.48,.06,.09),trim,0,.3,0);
+    mesh(g,new THREE.CylinderGeometry(.045,.05,.55,7),dark,0,.02,0);
+  }
+  return g;
+}
+function buildLegacyPlayerModel(){
+  const root=new THREE.Group();
+  const ratio={
+    fuxue:{shoulder:.94,waist:.88,h:.99},zhenyue:{shoulder:1.27,waist:1.17,h:1.035},
+    yaoling:{shoulder:1.03,waist:1.02,h:.99},male:{shoulder:1,waist:.96,h:1.02},
+    archer:{shoulder:.96,waist:.91,h:.98},master:{shoulder:1.08,waist:1.06,h:1.01}
+  }[charId]||{shoulder:1,waist:1,h:1};
+  const skirtMat=charMat.robe.clone();skirtMat.side=THREE.DoubleSide;
+  const sleeveMat=charMat.robe.clone();sleeveMat.side=THREE.DoubleSide;sleeveMat.color.offsetHSL(0,0,.06);
+  const capeMat=charMat.cloth.clone();capeMat.side=THREE.DoubleSide;
+  const silkMat=new THREE.MeshStandardMaterial({color:charId==='fuxue'?0xc9e7f2:CHAR.cloth,roughness:.62,
+    transparent:true,opacity:charId==='fuxue'?.42:.28,side:THREE.DoubleSide,depthWrite:false});
+  const furMat=new THREE.MeshStandardMaterial({color:0xc5c8c5,roughness:1,flatShading:true});
+  const ironMat=new THREE.MeshStandardMaterial({color:0x25282a,roughness:.42,metalness:.72});
+  const bronzeMat=new THREE.MeshStandardMaterial({color:0x8f6d3f,roughness:.42,metalness:.72});
+
+  /* 骨盆与腰封：体型按角色库三视图区分 */
+  const hips=new THREE.Group();hips.position.y=.96;root.add(hips);
+  mesh(hips,new THREE.CylinderGeometry(.27*ratio.waist,.31*ratio.waist,.29,12),charMat.robe,0,.02,0);
+  const torso=mesh(hips,new THREE.CylinderGeometry(.35*ratio.shoulder,.27*ratio.waist,.88,14,3),charMat.robe,0,.5,0);
+  mesh(hips,new THREE.CylinderGeometry(.375*ratio.shoulder,.34*ratio.waist,.24,14),charMat.cloth,0,.84,0);
+  const mantle=mesh(hips,new THREE.TorusGeometry(.36*ratio.shoulder,.085,6,18),charMat.cloth,0,.87,0);mantle.rotation.x=Math.PI/2;
+  mesh(hips,new THREE.PlaneGeometry(.15,.5),charMat.trim,-.065,.74,.245).rotation.z=.34;
+  mesh(hips,new THREE.PlaneGeometry(.15,.5),charMat.trim,.065,.74,.245).rotation.z=-.34;
+  const belt=mesh(hips,new THREE.TorusGeometry(.295*ratio.waist,.05,7,20),charMat.trim,0,.1,0);belt.rotation.x=Math.PI/2;
+  mesh(hips,new THREE.BoxGeometry(.18,.21,.07),charMat.trim,.12,.02,.27).rotation.z=.18;
+  mesh(hips,new THREE.OctahedronGeometry(.05,0),mats.jade,-.16,-.16,.27);
+
+  /* 内袍、外袍与不对称衣摆 */
+  mesh(hips,new THREE.CylinderGeometry(.24*ratio.waist,.38*ratio.waist,.74,14,3,true),charMat.cloth,0,-.22,0);
+  const skirt=mesh(hips,new THREE.CylinderGeometry(.3*ratio.waist,.45*ratio.waist,.57,16,4,true),skirtMat,0,-.24,0);
+  const hem=mesh(hips,new THREE.TorusGeometry(.455*ratio.waist,.02,5,26),charMat.trim,0,-.525,0);hem.rotation.x=Math.PI/2;
+  const front=mesh(hips,new THREE.PlaneGeometry(.23,.48,3,5),charMat.cloth,0,-.18,.41);front.rotation.x=-.05;
+  const leftHem=mesh(hips,new THREE.PlaneGeometry(.34,.9,3,7),silkMat,-.28,-.33,.18);leftHem.rotation.set(.06,.35,-.08);
+  const backHem=mesh(hips,new THREE.PlaneGeometry(.5,1.05,4,8),silkMat,0,-.27,-.36);backHem.rotation.x=.12;
+
+  /* 头颈与面部 */
+  const head=new THREE.Group();head.position.y=1.0;hips.add(head);
+  mesh(head,new THREE.CylinderGeometry(.075,.09,.16,9),charMat.skin,0,0,0);
+  const skull=mesh(head,new THREE.SphereGeometry(.2,18,13),charMat.skin,0,.13,0);skull.scale.set(.92,1.06,.94);
+  mesh(head,new THREE.SphereGeometry(.216,16,11,0,Math.PI*2,0,Math.PI*.62),charMat.hair,0,.16,-.06);
+  for(const s of [-1,1]){
+    mesh(head,new THREE.SphereGeometry(.06,8,6),charMat.skin,s*.185,.12,0).scale.set(.55,1,.75);
+    mesh(head,new THREE.SphereGeometry(.021,7,5),charMat.dark,s*.062,.15,.193);
+    const brow=mesh(head,new THREE.BoxGeometry(.072,.014,.012),charMat.hair,s*.062,.206,.196);brow.rotation.z=-s*.13;
+  }
+  mesh(head,new THREE.ConeGeometry(.022,.08,6),charMat.skin,0,.11,.213).rotation.x=Math.PI/2;
+  mesh(head,new THREE.BoxGeometry(.075,.011,.011),new THREE.MeshStandardMaterial({color:0x8e5e55,roughness:.8}),0,.045,.2);
+  mesh(head,new THREE.SphereGeometry(.07,10,8),charMat.hair,0,.36,-.035);
+  const pin=mesh(head,new THREE.CylinderGeometry(.012,.012,.3,6),charMat.trim,0,.38,-.03);pin.rotation.z=Math.PI/2;
+
+  /* 手臂、宽袖与角色专属护具 */
+  const armPivots=[];
+  for(const s of [-1,1]){
+    const sh=new THREE.Group();sh.position.set(s*.52*ratio.shoulder,1.56,0);root.add(sh);armPivots.push(sh);
+    mesh(sh,new THREE.SphereGeometry(.13,9,7),charMat.robe,0,0,0);
+    capsule(sh,.082,.3,charMat.robe,0,-.24,0);
+    const sleeve=mesh(sh,new THREE.CylinderGeometry(.095,.225,.58,10,2,true),sleeveMat,0,-.27,0);
+    const elbow=new THREE.Group();elbow.position.y=-.46;sh.add(elbow);
+    capsule(elbow,.072,.28,charMat.robe,0,-.18,0);
+    mesh(elbow,new THREE.TorusGeometry(.095,.017,5,11),charMat.trim,0,-.33,0).rotation.x=Math.PI/2;
+    mesh(elbow,new THREE.SphereGeometry(.084,8,6),charMat.skin,0,-.39,.01);
+    if(['zhenyue','fuxue'].includes(charId)){
+      for(let p=0;p<2;p++)mesh(sh,new THREE.BoxGeometry(.32-p*.035,.1,.4-p*.04),p?ironMat:charMat.trim,s*.06,.03-p*.08,0).rotation.z=s*.15;
+      mesh(elbow,new THREE.BoxGeometry(.17,.34,.2),ironMat,0,-.23,.01).rotation.x=.06;
+    }
+    if(charId==='archer'){
+      const fur=mesh(sh,new THREE.TorusGeometry(.13,.055,6,13),furMat,s*.04,.03,.01);fur.rotation.x=Math.PI/2;
+      for(let w=0;w<4;w++)mesh(elbow,new THREE.TorusGeometry(.075,.012,5,9),mats.wood,0,-.12-w*.075,.01).rotation.x=Math.PI/2;
+    }
+    sh.userData.elbow=elbow;sh.userData.sleeve=sleeve;
+  }
+
+  /* 双腿与靴 */
+  const legPivots=[];
+  for(const s of [-1,1]){
+    const hip=new THREE.Group();hip.position.set(s*.17*ratio.waist,.94,0);root.add(hip);legPivots.push(hip);
+    capsule(hip,.105,.38,charMat.cloth,0,-.25,0);
+    const knee=new THREE.Group();knee.position.y=-.52;hip.add(knee);
+    capsule(knee,.082,.32,charMat.cloth,0,-.17,0);
+    mesh(knee,new THREE.BoxGeometry(.2,.13,.35),charMat.dark,0,-.36,.07);
+    mesh(knee,new THREE.BoxGeometry(.22,.055,.13),charMat.trim,0,-.315,.16);
+    if(['zhenyue','archer'].includes(charId)){
+      mesh(knee,new THREE.BoxGeometry(.22,.38,.2),ironMat,0,-.18,.08);
+      if(charId==='archer')mesh(knee,new THREE.TorusGeometry(.11,.04,6,12),furMat,0,-.34,.06).rotation.x=Math.PI/2;
+    }
+  }
+
+  /* 兵器：角色库中的双剑、厚背长刀、伞铃、长剑、长弓、竹杖 */
+  const weapon=buildLegacyWeapon(CHAR.type,charMat.trim,charMat.steel,charMat.dark);
+  weapon.position.set(0,-.46,.08);weapon.rotation.x=Math.PI*.48;weapon.scale.setScalar(charId==='zhenyue'?1.18:.92);
+  armPivots[1].userData.elbow.add(weapon);
+
+  /* 拂雪：冰晶冠、白色高马尾、透明长裙与双剑 */
+  if(charId==='fuxue'){
+    for(let i=0;i<5;i++){
+      const a=i/5*Math.PI*2;
+      mesh(head,new THREE.ConeGeometry(.035,.24+ i%2*.08,5),mats.jade,Math.sin(a)*.09,.44+Math.cos(a)*.03,Math.cos(a)*.07).rotation.z=Math.sin(a)*.3;
+    }
+    const tail=new THREE.Group();tail.position.set(.08,.32,-.12);head.add(tail);
+    const hair=mesh(tail,new THREE.CylinderGeometry(.065,.13,1.32,8),charMat.hair,0,-.53,-.12);hair.rotation.x=-.18;
+    mesh(tail,new THREE.TorusGeometry(.075,.012,5,10),mats.jade,.02,-.72,-.17).rotation.x=Math.PI/2;
+    for(const s of [-1,1])mesh(hips,new THREE.PlaneGeometry(.32,.92,2,6),silkMat,s*.33,-.24,.24).rotation.set(.08,s*.22,s*.06);
+  }
+
+  /* 镇岳：重甲胸片、镇兽肩甲、甲裙与宽背长刀 */
+  if(charId==='zhenyue'){
+    mesh(torso.parent,new THREE.BoxGeometry(.68,.55,.16),ironMat,0,.56,.34);
+    mesh(torso.parent,new THREE.BoxGeometry(.78,.1,.2),charMat.trim,0,.35,.36);
+    for(const s of [-1,1]){
+      for(let i=0;i<3;i++)mesh(root,new THREE.BoxGeometry(.4-i*.04,.11,.48-i*.04),i?ironMat:charMat.trim,s*.43,1.62-i*.09,i*.015).rotation.z=s*.18;
+      mesh(hips,new THREE.BoxGeometry(.28,.55,.08),ironMat,s*.27,-.24,.3).rotation.z=s*.08;
+    }
+    const backBlade=mesh(root,new THREE.BoxGeometry(.24,1.65,.07),charMat.steel,0,1.22,-.34);backBlade.rotation.z=.22;
+    mesh(root,new THREE.CylinderGeometry(.055,.065,.68,7),mats.wood,0,2.05,-.34).rotation.z=.22;
+  }
+
+  /* 摇铃：兜帽、面具、油纸伞、铃与符纸背篓 */
+  if(charId==='yaoling'){
+    mesh(head,new THREE.SphereGeometry(.25,16,12,0,Math.PI*2,0,Math.PI*.72),charMat.cloth,0,.18,-.04);
+    mesh(head,new THREE.CylinderGeometry(.17,.23,.38,10,2,true),charMat.cloth,0,-.03,-.06);
+    const mask=mesh(head,new THREE.PlaneGeometry(.24,.25,2,2),new THREE.MeshStandardMaterial({color:0xd9d6c7,roughness:.7}),0,.12,.19);
+    for(const s of [-1,1])mesh(head,new THREE.BoxGeometry(.055,.012,.012),charMat.dark,s*.045,.15,.315).rotation.z=-s*.12;
+    const umbrella=new THREE.Group();umbrella.position.set(-.48,1.42,-.34);umbrella.rotation.z=.3;root.add(umbrella);
+    mesh(umbrella,new THREE.CylinderGeometry(.022,.03,1.65,7),mats.wood,0,0,0);
+    const canopy=mesh(umbrella,new THREE.ConeGeometry(.48,.24,16),new THREE.MeshStandardMaterial({color:0xb6a786,roughness:.84,side:THREE.DoubleSide}),0,.72,0);
+    for(let i=0;i<16;i++){
+      const a=i/16*Math.PI*2;
+      mesh(umbrella,new THREE.CylinderGeometry(.007,.007,.52,4),charMat.trim,Math.sin(a)*.25,.58,Math.cos(a)*.25).rotation.z=Math.sin(a)*.55;
+    }
+    const basket=mesh(root,new THREE.CylinderGeometry(.22,.18,.48,9,1,true),new THREE.MeshStandardMaterial({color:0x5a4129,roughness:.92}),-.26,1.33,-.31);
+    for(let i=0;i<6;i++){
+      const talisman=mesh(root,new THREE.PlaneGeometry(.07,.38),new THREE.MeshStandardMaterial({color:0xe5d6aa,side:THREE.DoubleSide}),-.34+i*.055,1.68,-.29);
+      talisman.rotation.z=(i-2.5)*.08;
+    }
+    for(let i=0;i<3;i++)mesh(hips,new THREE.SphereGeometry(.055-i*.009,8,6),bronzeMat,.31,.06-i*.11,.23);
+  }
+
+  /* 玄青男主：长马尾、青玉腰饰、长袖与背剑鞘 */
+  if(charId==='male'){
+    const tail=mesh(head,new THREE.CylinderGeometry(.05,.085,1.02,7),charMat.hair,.09,.04,-.2);tail.rotation.set(-.18,.1,.08);
+    mesh(head,new THREE.TorusGeometry(.1,.012,5,10),charMat.trim,0,.25,-.06).rotation.x=Math.PI/2;
+    mesh(hips,new THREE.TorusGeometry(.12,.02,6,16),mats.jade,0,.05,.29).rotation.x=Math.PI/2;
+    mesh(hips,new THREE.CylinderGeometry(.022,.028,.42,6),mats.jade,-.08,-.18,.3).rotation.z=.08;
+    const scabbard=mesh(root,new THREE.BoxGeometry(.12,1.65,.075),mats.wood,.16,1.18,-.32);scabbard.rotation.z=-.34;
+    mesh(root,new THREE.BoxGeometry(.2,.08,.1),charMat.trim,.16,1.98,-.32).rotation.z=-.34;
+  }
+
+  /* 雪原弓手：尖耳、兽毛披肩、箭囊与猎装绑带 */
+  if(charId==='archer'){
+    for(const s of [-1,1]){
+      const ear=mesh(head,new THREE.ConeGeometry(.045,.22,5),charMat.skin,s*.2,.17,-.01);
+      ear.rotation.z=s*.72;ear.rotation.x=-.12;
+    }
+    for(let i=0;i<10;i++){
+      const a=i/10*Math.PI*2;
+      mesh(hips,new THREE.SphereGeometry(.1,7,5),furMat,Math.sin(a)*.34,.89,Math.cos(a)*.26).scale.set(1,.45,1);
+    }
+    const quiver=mesh(root,new THREE.CylinderGeometry(.09,.11,.66,8),mats.wood,-.28,1.27,-.28);quiver.rotation.set(.28,0,.32);
+    for(let i=-1;i<=1;i++){
+      const arrow=mesh(root,new THREE.CylinderGeometry(.011,.011,.62,5),charMat.trim,-.28+i*.05,1.66,-.23);arrow.rotation.set(.28,0,.32);
+      mesh(root,new THREE.ConeGeometry(.03,.1,5),charMat.steel,-.28+i*.05+i*.02,1.94,-.18);
+    }
+    for(const s of [-1,1])mesh(hips,new THREE.BoxGeometry(.08,.7,.035),mats.wood,s*.17,.48,.29).rotation.z=s*.36;
+  }
+
+  /* 白发师父：发髻、长须、酒葫芦与竹杖 */
+  if(charId==='master'){
+    const beard=mesh(head,new THREE.ConeGeometry(.105,.58,7),charMat.hair,0,-.18,.12);beard.rotation.x=Math.PI;
+    for(const s of [-1,1]){
+      const sideHair=mesh(head,new THREE.CylinderGeometry(.035,.07,.68,6),charMat.hair,s*.17,-.13,-.04);
+      sideHair.rotation.z=s*.12;
+    }
+    const gourdA=mesh(hips,new THREE.SphereGeometry(.095,10,8),new THREE.MeshStandardMaterial({color:0x87653b,roughness:.55}),-.29,.04,.25);
+    mesh(hips,new THREE.SphereGeometry(.065,9,7),new THREE.MeshStandardMaterial({color:0x87653b,roughness:.55}),-.29,-.09,.25);
+    mesh(hips,new THREE.CylinderGeometry(.018,.018,.22,5),mats.wood,-.29,.16,.25);
+  }
+
+  /* 披风与后摆随角色改变厚度 */
+  const cape=mesh(root,new THREE.PlaneGeometry(charId==='zhenyue'?1.15:.94,charId==='archer'?1.12:1.55,6,9),capeMat,0,1.3,-.28);
+  cape.rotation.x=.08;
+  const rearCloth=mesh(root,new THREE.PlaneGeometry(.62,1.05,4,5),capeMat,0,1.06,-.31);rearCloth.rotation.x=.1;
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return {root,hips,torso,skirt,head,legPivots,armPivots,weapon,cape,rearCloth,leftHem,backHem,walk:0,restScale:ratio.h};
+}
+
+function buildPlayerModel(){
+  return buildCharacterModel(THREE, charId);
+}
+
+const playerModel=buildPlayerModel();
+scene.add(playerModel.root);
+/* 入场展示姿态：双臂张开，宽袖与兵器离开身体轮廓 */
+playerModel.armPivots[0].rotation.set(-.18,0,-.55);
+playerModel.armPivots[1].rotation.set(-.62,0,.36);
+playerModel.root.position.set(0,0,8.6);
+playerModel.root.scale.setScalar(1.18*playerModel.restScale);
+/* 角色跟随补光，保证任何关卡里立体层次可读 */
+const playerFill=new THREE.PointLight(0xbfd8ff,5,6.5,2);
+playerFill.position.set(0,2.1,1.15);
+playerModel.root.add(playerFill);
+/* 格挡光圈 */
+const blockArc=mesh(scene,new THREE.RingGeometry(.95,1.16,30,1,-.95,1.9),
+  new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false}),0,0,0);
+blockArc.visible=false;blockArc.castShadow=false;blockArc.receiveShadow=false;
+const shieldBubble=mesh(scene,new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({
+  color:0x9edfff,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false,wireframe:true}),0,1.1,0);
+shieldBubble.visible=false;shieldBubble.castShadow=false;shieldBubble.receiveShadow=false;
+const player={
+  root:playerModel.root,hp:120,maxHp:120,energy:70,maxEnergy:100,speed:5.4,
+  vy:0,grounded:true,y:0,shield:0,invuln:0,dead:false,attack:0,attackCD:0,
+  dash:0,dashDir:new THREE.Vector3(0,0,-1),facing:Math.PI,walk:0,cooldowns:[0,0,0,0],
+  combo:0,comboTimer:0,lastGroundY:0,dustTimer:0,trailTimer:0,
+  dodgeCD:0,roll:0,blocking:false,items:5
+};
+const state={mode:'intro',waveIndex:-1,playing:false,complete:false,time:0,pending:[],cameraMode:'intro',
+  introAngle:0,camYaw:0,camPitch:0,camMode:'shoulder',camDistance:1,portalHint:false,shake:0,
+  seeded:false,encounterIndex:-1,waitingForAdvance:false,nextTriggerZ:0,introFx:{turned:false,drew:false,landed:false}};
+const enemies=[],projectiles=[],effects=[],foeTags=[],drops=[],treasures=[];
+const keys=new Set(),pressed=new Set();
+const snowfalls=environment?.snow?[environment.snow]:[];
+
+/* ---------------- 敌人 ---------------- */
+function buildEnemyModel(type,color){
+  const root=new THREE.Group();
+  const bodyMat=new THREE.MeshStandardMaterial({color,roughness:type==='sentinel'?.86:.72,metalness:type==='sentinel'?.18:.08,flatShading:type==='sentinel'});
+  const dark=new THREE.MeshStandardMaterial({color:0x11171c,roughness:.86});
+  const steel=new THREE.MeshStandardMaterial({color:0xc3d1da,roughness:.24,metalness:.88});
+  const oldIron=new THREE.MeshStandardMaterial({color:0x30383d,roughness:.48,metalness:.72});
+  const cloth=new THREE.MeshStandardMaterial({color:type==='boss'?0x612723:0x26394c,roughness:.94,side:THREE.DoubleSide});
+  const accentColor=type==='spirit'?0x9be5ff:type==='boss'?0xff6a43:type==='sentinel'?0x63dfcf:0xc69c5c;
+  const accent=new THREE.MeshStandardMaterial({color:accentColor,emissive:accentColor,emissiveIntensity:type==='spirit'?1.8:type==='boss'?1.25:.35,roughness:.35,metalness:.25});
+  const add=(parent,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=mesh(parent,geo,mat,x,y,z);m.rotation.set(rx,ry,rz);return m;};
+  const addHumanBase=(robeMat,armor=false)=>{
+    add(root,new THREE.CylinderGeometry(.3,.48,1.05,9),robeMat,0,.92,0);
+    add(root,new THREE.CylinderGeometry(.38,.32,.84,9),armor?oldIron:robeMat,0,1.5,0);
+    add(root,new THREE.CylinderGeometry(.31,.33,.18,9),oldIron,0,1.12,0);
+    add(root,new THREE.SphereGeometry(.23,10,8),new THREE.MeshStandardMaterial({color:0xc8a38a,roughness:.75}),0,2.03,0);
+    for(const s of [-1,1]){
+      add(root,new THREE.CylinderGeometry(.095,.12,.72,6),robeMat,s*.42,1.53,0,0,0,s*.15);
+      add(root,new THREE.CylinderGeometry(.11,.14,.62,6),armor?oldIron:dark,s*.16,.42,0,0,0,0);
+      add(root,new THREE.BoxGeometry(.24,.13,.36),dark,s*.16,.08,.06);
+    }
+    return {headY:2.03};
+  };
+
+  /* 雪牙兽：狼形四足、颈鬃、冰牙、长尾与背脊霜刺 */
+  if(type==='wolf'){
+    const fur=new THREE.MeshStandardMaterial({color,roughness:.96,flatShading:true});
+    const pale=new THREE.MeshStandardMaterial({color:0xc3d4dc,roughness:.9});
+    add(root,new THREE.SphereGeometry(.68,12,9),fur,0,.9,.05,0,0,0).scale.set(1,.68,1.62);
+    add(root,new THREE.SphereGeometry(.46,10,8),fur,0,1.08,-.78);
+    add(root,new THREE.CylinderGeometry(.24,.36,.78,8),fur,0,1.12,-1.1,-1.2,0,0);
+    add(root,new THREE.SphereGeometry(.36,10,8),fur,0,1.06,-1.48,0,0,0).scale.set(.96,.86,1.06);
+    add(root,new THREE.ConeGeometry(.21,.58,7),fur,0,.93,-1.9,Math.PI/2,0,0);
+    add(root,new THREE.SphereGeometry(.1,7,5),pale,0,.91,-2.18);
+    for(const s of [-1,1]){
+      add(root,new THREE.ConeGeometry(.12,.46,4),fur,s*.23,1.4,-1.47,0,0,s*.16);
+      add(root,new THREE.BoxGeometry(.11,.085,.12),accent,s*.22,1.14,-1.76);
+      add(root,new THREE.ConeGeometry(.045,.2,5),pale,s*.105,.84,-2.05,Math.PI*.42,0,0);
+      for(const z of [-.46,.54]){
+        add(root,new THREE.CylinderGeometry(.09,.115,.64,6),fur,s*.39,.43,z,0,0,s*.05);
+        add(root,new THREE.CylinderGeometry(.12,.09,.58,6),fur,s*.41,.3,z-.05,0,0,-s*.04);
+        add(root,new THREE.BoxGeometry(.27,.13,.38),dark,s*.42,.08,z-.1);
+      }
+      add(root,new THREE.ConeGeometry(.13,.58,5),pale,s*.39,1.36,-.72,-.45,0,s*.22);
+      add(root,new THREE.ConeGeometry(.13,.5,5),pale,s*.37,1.34,-.25,-.36,0,s*.18);
+    }
+    add(root,new THREE.CylinderGeometry(.08,.16,.74,7),fur,0,.96,1.05,-.88,0,0);
+    add(root,new THREE.ConeGeometry(.16,.56,7),pale,0,1.18,1.58,-1.05,0,0);
+  /* 洞顶血蝠：分节骨翼、耳膜、獠牙与尾钩 */
+  }else if(type==='bat'){
+    const wingMat=new THREE.MeshStandardMaterial({color:0x3b263e,roughness:.92,side:THREE.DoubleSide});
+    add(root,new THREE.SphereGeometry(.38,11,8),bodyMat,0,1.48,0,0,0,0).scale.set(.86,1.12,.92);
+    add(root,new THREE.SphereGeometry(.25,10,7),bodyMat,0,1.82,.12);
+    for(const s of [-1,1]){
+      add(root,new THREE.ConeGeometry(.11,.36,4),bodyMat,s*.16,2.02,.08,0,0,s*.25);
+      for(let k=0;k<3;k++){
+        const wing=add(root,new THREE.ConeGeometry(.28,.98-k*.08,3),wingMat,s*(.54+k*.22),1.62-k*.12,-.08,0,0,s*(1.28+k*.22));
+        wing.scale.z=.14;
+      }
+      add(root,new THREE.CylinderGeometry(.025,.035,.95,5),oldIron,s*.55,1.52,0,0,0,s*1.15);
+      add(root,new THREE.SphereGeometry(.055,6,5),accent,s*.14,1.85,.36);
+      add(root,new THREE.ConeGeometry(.035,.17,5),steel,s*.075,1.67,.33,Math.PI,0,0);
+    }
+    add(root,new THREE.CylinderGeometry(.035,.075,.6,6),bodyMat,0,1.06,.2,-.35,0,0);
+    add(root,new THREE.ConeGeometry(.08,.24,5),accent,0,.9,.38,-.6,0,0);
+  /* 守洞石傀：分块岩甲、青玉核心、巨拳与残碑肩甲 */
+  }else if(type==='sentinel'){
+    add(root,new THREE.DodecahedronGeometry(.78,0),bodyMat,0,1.15,0,0,0,0).scale.set(1.05,1.22,.82);
+    add(root,new THREE.DodecahedronGeometry(.5,0),bodyMat,0,2.02,0,0,0,0).scale.set(1.05,.82,.92);
+    add(root,new THREE.BoxGeometry(.36,.1,.08),accent,0,2.06,.46);
+    add(root,new THREE.CylinderGeometry(.24,.32,.16,8),accent,0,1.28,.64,Math.PI/2,0,0);
+    for(const s of [-1,1]){
+      add(root,new THREE.DodecahedronGeometry(.52,0),bodyMat,s*.82,1.72,0,0,0,0).scale.set(1.15,.72,1.1);
+      add(root,new THREE.CylinderGeometry(.22,.3,.92,7),bodyMat,s*.92,1.08,.05,0,0,s*.12);
+      add(root,new THREE.DodecahedronGeometry(.34,0),oldIron,s*.98,.45,.18);
+      add(root,new THREE.BoxGeometry(.42,.16,.52),bodyMat,s*.32,.42,0);
+      add(root,new THREE.ConeGeometry(.15,.65,5),accent,s*.62,2.08,-.12,-.25,0,s*.32);
+      add(root,new THREE.ConeGeometry(.12,.46,5),accent,s*.4,2.22,.28,.2,0,-s*.3);
+    }
+  /* 游剑灵：剑核、四柄护剑、符环与剑羽 */
+  }else if(type==='spirit'){
+    add(root,new THREE.OctahedronGeometry(.4,0),accent,0,1.45,0,0,0,.12);
+    add(root,new THREE.TorusGeometry(.62,.025,6,30),accent,0,1.45,0,Math.PI/2,0,0);
+    add(root,new THREE.TorusGeometry(.84,.018,5,34),bodyMat,0,1.45,0,Math.PI*.2,.3,0);
+    for(let i=0;i<4;i++){
+      const a=i/4*Math.PI*2+Math.PI/4;
+      const g=new THREE.Group();g.position.set(Math.sin(a)*.72,1.45+Math.sin(i*2)*.12,Math.cos(a)*.72);g.rotation.y=a;root.add(g);
+      add(g,new THREE.BoxGeometry(.075,1.15,.035),steel,0,.32,0);
+      add(g,new THREE.ConeGeometry(.08,.28,4),steel,0,1.02,0);
+      add(g,new THREE.BoxGeometry(.32,.055,.09),accent,0,-.28,0);
+      add(g,new THREE.CylinderGeometry(.035,.04,.42,6),dark,0,-.5,0);
+    }
+    for(let i=0;i<5;i++){
+      const a=i/5*Math.PI;
+      add(root,new THREE.ConeGeometry(.09,.38,4),accent,Math.sin(a)*.5,2.05+i%2*.18,Math.cos(a)*.4,Math.PI*.5,0,a);
+    }
+  /* 守境首领：六境各有独立造型 */
+  }else if(type==='boss'){
+    if(mapKey==='sword'){
+      add(root,new THREE.OctahedronGeometry(.72,0),accent,0,1.65,0,0,0,0).scale.y=1.35;
+      add(root,new THREE.TorusGeometry(1.05,.06,8,40),mats.gold,0,1.55,0,Math.PI/2,0,0);
+      add(root,new THREE.TorusGeometry(1.25,.03,6,40),accent,0,1.55,0,Math.PI*.22,0,0);
+      for(let i=0;i<7;i++){
+        const a=i/7*Math.PI*2,g=new THREE.Group();g.position.set(Math.sin(a)*1.08,1.55+Math.cos(i)*.35,Math.cos(a)*1.08);g.rotation.y=a;root.add(g);
+        add(g,new THREE.BoxGeometry(.14,1.9,.06),steel,0,.1,0);add(g,new THREE.ConeGeometry(.13,.42,4),steel,0,1.24,0);
+      }
+    }else if(mapKey==='cave'){
+      add(root,new THREE.DodecahedronGeometry(1.05,0),bodyMat,0,1.2,0,0,0,0).scale.set(1.05,1.18,.86);
+      add(root,new THREE.DodecahedronGeometry(.62,0),bodyMat,0,2.58,0,0,0,0).scale.set(1.18,.78,.96);
+      add(root,new THREE.IcosahedronGeometry(.25,0),accent,0,1.38,.88);
+      for(const s of [-1,1]){
+        add(root,new THREE.DodecahedronGeometry(.62,0),bodyMat,s*1.0,2.05,0,0,0,0).scale.set(1.15,.68,1.15);
+        add(root,new THREE.CylinderGeometry(.3,.42,1.45,8),bodyMat,s*1.12,1.1,.06,0,0,s*.12);
+        add(root,new THREE.DodecahedronGeometry(.48,0),oldIron,s*1.2,.28,.15);
+        add(root,new THREE.ConeGeometry(.2,1.2,5),accent,s*.65,2.72,-.1,-.15,0,s*.25);
+        add(root,new THREE.BoxGeometry(.58,.24,.72),bodyMat,s*.44,.46,0);
+      }
+    }else if(mapKey==='demon'){
+      addHumanBase(oldIron,true);
+      add(root,new THREE.CylinderGeometry(.52,.38,.72,9),dark,0,1.55,0);
+      add(root,new THREE.BoxGeometry(.55,.65,.18),accent,0,1.56,.48);
+      for(const s of [-1,1]){
+        add(root,new THREE.ConeGeometry(.17,.82,5),dark,s*.27,2.47,0,0,0,s*.28);
+        add(root,new THREE.DodecahedronGeometry(.48,0),oldIron,s*.82,1.95,0,0,0,0).scale.set(1.18,.72,1.1);
+        add(root,new THREE.ConeGeometry(.08,.52,5),accent,s*.84,2.42,0,0,0,s*.3);
+      }
+      add(root,new THREE.BoxGeometry(.2,2.65,.07),steel,.86,1.72,.22,0,0,-.28);
+      add(root,new THREE.BoxGeometry(.68,.1,.16),mats.gold,.55,1.08,.22,0,0,-.28);
+      add(root,new THREE.TorusGeometry(.78,.045,7,28),accent,0,1.35,0,Math.PI/2,0,0);
+    }else if(mapKey==='arena'){
+      addHumanBase(cloth,false);
+      add(root,new THREE.BoxGeometry(.6,.16,.58),cloth,0,2.19,0);
+      add(root,new THREE.BoxGeometry(.38,.08,.04),accent,0,2.2,.31);
+      for(const s of [-1,1]){
+        add(root,new THREE.BoxGeometry(.32,.18,.4),accent,s*.45,1.85,0,0,0,s*.18);
+        add(root,new THREE.CylinderGeometry(.11,.15,.58,7),oldIron,s*.47,1.42,0,0,0,s*.1);
+      }
+      add(root,new THREE.CylinderGeometry(.045,.06,3.4,7),mats.wood,.65,1.75,.16,0,0,-.18);
+      add(root,new THREE.ConeGeometry(.16,.52,5),steel,.94,3.48,.16,0,0,-.18);
+    }else if(mapKey==='town'){
+      addHumanBase(cloth,false);
+      add(root,new THREE.CylinderGeometry(.18,.54,.22,14),dark,0,2.35,0);
+      add(root,new THREE.BoxGeometry(.72,.09,.14),accent,0,2.25,.08);
+      add(root,new THREE.BoxGeometry(.12,.7,.08),accent,.12,2.27,-.34,0,0,.14);
+      for(const s of [-1,1]){
+        add(root,new THREE.CylinderGeometry(.055,.07,1.45,6),mats.wood,s*.66,1.42,.12,0,0,s*.1);
+        const axe=add(root,new THREE.ConeGeometry(.34,.58,3),steel,s*.74,1.43,.12,0,0,s*(Math.PI*.5+.1));
+        axe.scale.z=.28;
+      }
+    }else{
+      addHumanBase(cloth,true);
+      for(const s of [-1,1])add(root,new THREE.BoxGeometry(.36,.16,.45),oldIron,s*.47,1.84,0,0,0,s*.16);
+      add(root,new THREE.ConeGeometry(.28,.72,7),dark,0,2.56,0);
+      add(root,new THREE.CylinderGeometry(.055,.075,2.8,7),mats.wood,.7,1.55,.15,0,0,-.14);
+      add(root,new THREE.BoxGeometry(.72,.42,.12),steel,.9,2.76,.15,0,0,-.14);
+    }
+  /* 普通武者：叛门弟子、霜弩手、铁壁守卫各有独立轮廓 */
+  }else{
+    addHumanBase(type==='guard'?oldIron:cloth,type==='guard');
+    if(type==='guard'){
+      for(const s of [-1,1]){
+        add(root,new THREE.DodecahedronGeometry(.42,0),oldIron,s*.55,1.82,0,0,0,0).scale.set(1.15,.72,1.05);
+        add(root,new THREE.BoxGeometry(.3,.72,.16),oldIron,s*.15,.46,.04);
+      }
+      add(root,new THREE.CylinderGeometry(.27,.3,.34,10),oldIron,0,2.15,0);
+      add(root,new THREE.BoxGeometry(.18,.46,.08),accent,0,2.44,0);
+      add(root,new THREE.BoxGeometry(1.12,1.45,.13),oldIron,0,1.25,.54,0,0,0);
+      add(root,new THREE.BoxGeometry(.64,.68,.08),bodyMat,0,1.25,.63);
+      add(root,new THREE.CylinderGeometry(.055,.075,1.5,6),mats.wood,-.68,1.52,.1,0,0,.14);
+      add(root,new THREE.BoxGeometry(.42,.34,.24),steel,-.82,2.2,.1);
+    }else if(type==='archer'){
+      add(root,new THREE.ConeGeometry(.32,.38,10),bodyMat,0,2.26,-.02);
+      add(root,new THREE.CylinderGeometry(.28,.35,.3,10),bodyMat,0,2.08,-.02);
+      add(root,new THREE.CylinderGeometry(.09,.12,.68,7),mats.wood,-.3,1.56,-.32,-.2,0,-.22);
+      for(let i=0;i<3;i++)add(root,new THREE.CylinderGeometry(.012,.012,.58,4),steel,-.34-i*.035,2.02,-.26,-.2,0,-.22);
+      add(root,new THREE.TorusGeometry(.62,.045,7,24,Math.PI*1.22),mats.wood,.58,1.52,.15,0,0,1.28);
+      add(root,new THREE.CylinderGeometry(.012,.012,1.08,4),steel,.58,1.52,.15,0,0,.18);
+      add(root,new THREE.BoxGeometry(.38,.12,.48),accent,0,1.82,0);
+    }else{
+      add(root,new THREE.ConeGeometry(.31,.5,8),bodyMat,0,2.37,-.02);
+      add(root,new THREE.TorusGeometry(.26,.07,6,14),accent,0,1.96,0,Math.PI/2,0,0);
+      add(root,new THREE.PlaneGeometry(.18,1.05),cloth,.3,1.52,-.25,.15,.15,.15);
+      add(root,new THREE.BoxGeometry(.085,2.25,.04),steel,.63,1.55,.18,0,0,-.26);
+      add(root,new THREE.BoxGeometry(.45,.065,.1),mats.gold,.32,1.03,.18,0,0,-.26);
+      add(root,new THREE.BoxGeometry(.24,.34,.28),mats.wood,-.38,1.18,.08);
+      add(root,new THREE.ConeGeometry(.13,.4,5),mats.wood,-.38,1.53,.08);
+    }
+  }
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return root;
+}
+function spawnEnemy(type,pos,waveBoss=false){
+  const data=ENEMY_DATA[type]||ENEMY_DATA.swordsman;
+  const model=buildEnemyModel(type,data.color);
+  const baseScale=waveBoss?1.12:1;model.scale.setScalar(baseScale);
+  model.position.set(pos.x,pos.y||0,pos.z);scene.add(model);
+  const hp=waveBoss?data.hp*1.6:data.hp;
+  const enemy={type,model,pos:model.position,hp,maxHp:hp,speed:data.speed,range:data.range,
+    damage:waveBoss?data.damage*1.3:data.damage,cd:0,attackCD:.9+Math.random()*.6,baseScale,
+    radius:data.r,dead:false,stun:0,hitT:0,baseY:pos.y||0,name:waveBoss?currentBossName:data.name,
+    slow:0,walk:Math.random()*4,windup:0};
+  enemies.push(enemy);
+  const tag=document.createElement('div');tag.className='foe-tag';
+  tag.innerHTML='<span>'+enemy.name+'</span><i><b></b></i>';document.getElementById('foeLayer').appendChild(tag);
+  foeTags.push(tag);
+  enemy.tag=tag;
+  return enemy;
+}
+let currentBossName='守境者';
+
+/* ---------------- 技能 UI ---------------- */
+function skillCost(index){return [12,18,24,36][index]||18;}
+const skillsEl=document.getElementById('skills');
+skillsEl.innerHTML='<button class="skill basic" data-skill="basic"><div class="key">J</div><div class="nm">'+CHAR.skills[0].icon.split('/').pop()+'</div><div class="cd"></div></button>'+
+CHAR.skills.map((s,i)=>'<button class="skill" data-skill="'+i+'"><img src="'+s.icon+'" alt=""><div class="key">'+(i+1)+'</div><div class="cost">'+skillCost(i)+' 气</div><div class="nm">'+s.name+'</div><div class="cd"></div></button>').join('');
+const skillButtons=[...skillsEl.querySelectorAll('.skill')];
+document.querySelector('.skill.basic .nm').textContent='普通攻击';
+skillsEl.addEventListener('click',e=>{const b=e.target.closest('[data-skill]');if(!b)return;if(b.dataset.skill==='basic')basicAttack();else castSkill(Number(b.dataset.skill));});
+
+/* ---------------- 初始化界面 ---------------- */
+document.getElementById('mapKicker').textContent=MAP.chapter;
+document.getElementById('mapName').textContent=MAP.name;
+document.getElementById('mapSub').textContent=MAP.sub;
+document.getElementById('objective').textContent=MAP.objective;
+document.getElementById('charName').textContent=CHAR.name;
+document.getElementById('charRole').textContent=CHAR.role;
+document.getElementById('weaponName').textContent=CHAR.weapon;
+document.getElementById('introKicker').textContent=MAP.name+' · '+MAP.sub;
+document.getElementById('introName').textContent=CHAR.name;
+document.getElementById('introRole').textContent=CHAR.role+' · '+CHAR.weapon;
+document.getElementById('introStory').textContent=CHAR.story+' '+MAP.story;
+document.getElementById('introSkills').innerHTML=CHAR.skills.map((s,i)=>'<span>'+s.name+' · '+skillCost(i)+'气 · '+s.cd+'s</span>').join('');
+if(MAP.mode==='parkour')document.getElementById('caveGuide').classList.remove('hidden');
+document.body.classList.add('intro-mode');
+player.root.position.set(0,0,8.6);player.root.rotation.y=0;player.facing=0;playerModel.root.visible=true;
+playerModel.root.scale.setScalar(1.18*playerModel.restScale);
+updateRewardNote();
+document.getElementById('loading').classList.add('ready');
+
+/* ---------------- 输入 ---------------- */
+addEventListener('keydown',e=>{
+  if(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(e.code==='Escape'){
+    if(!document.getElementById('bag').classList.contains('hidden')){toggleBag(false);return;}
+    location.href='world.html';return;
+  }
+  if(e.code==='Tab'&&!e.repeat){toggleBag();return;}
+  if(!e.repeat)pressed.add(e.code);keys.add(e.code);
+  if(state.mode!=='playing')return;
+  if(e.code==='KeyJ')basicAttack();
+  if(e.code==='KeyL')dodgeRoll();
+  if(e.code==='KeyQ')useItem();
+  if(e.code==='KeyE')interact();
+  if(e.code==='KeyV')toggleCameraMode();
+  if(e.code==='Digit1')castSkill(0);if(e.code==='Digit2')castSkill(1);
+  if(e.code==='Digit3')castSkill(2);if(e.code==='Digit4')castSkill(3);
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>{keys.clear();player.blocking=false;});
+addEventListener('contextmenu',e=>e.preventDefault());
+/* 鼠标：左键拖动转视角，右键格挡 */
+let viewDrag=null;
+addEventListener('pointerdown',e=>{
+  if(e.button===2){player.blocking=true;return;}
+  viewDrag={x:e.clientX,y:e.clientY};
+});
+addEventListener('pointermove',e=>{
+  if(!viewDrag)return;
+  const dx=e.clientX-viewDrag.x,dy=e.clientY-viewDrag.y;viewDrag.x=e.clientX;viewDrag.y=e.clientY;
+  if(state.mode==='intro'){
+    state.introAngle-=dx*.006;
+    state.camPitch=THREE.MathUtils.clamp(state.camPitch+dy*.002,-.25,.4);
+  }else{
+    state.camYaw-=dx*.005;
+    state.camPitch=THREE.MathUtils.clamp(state.camPitch+dy*.003,-.32,.62);
+  }
+});
+addEventListener('pointerup',e=>{
+  if(e.button===2)player.blocking=false;
+  viewDrag=null;
+});
+addEventListener('wheel',e=>{
+  if(state.mode!=='playing')return;
+  state.camDistance=THREE.MathUtils.clamp(state.camDistance+e.deltaY*.0011,.55,1.85);
+},{passive:true});
+addEventListener('dblclick',()=>{
+  if(state.mode!=='playing')return;
+  state.camYaw=0;state.camPitch=.08;state.camDistance=1;
+});
+function toggleCameraMode(){
+  if(state.mode!=='playing')return;
+  state.camMode=state.camMode==='shoulder'?'scene':'shoulder';
+  document.querySelector('#cameraMode b').textContent=state.camMode==='shoulder'?'越肩':'场景';
+  toast(state.camMode==='shoulder'?'越肩视角':'场景巡览','拖动环视 · 滚轮调距',.8);
+}
+
+/* ---------------- 辅助 ---------------- */
+let toastTimer=0;
+function toast(title,sub='',time=1.6){const el=document.getElementById('toast');el.querySelector('b').textContent=title;el.querySelector('span').textContent=sub;el.classList.add('on');toastTimer=time;}
+function damageNumber(pos,value,hurt=false){const p=pos.clone().project(camera);const el=document.createElement('div');el.className='dmg'+(hurt?' hurt':'');el.textContent=value;el.style.left=((p.x*.5+.5)*innerWidth)+'px';el.style.top=((-p.y*.5+.5)*innerHeight)+'px';document.getElementById('damageNums').appendChild(el);setTimeout(()=>el.remove(),700);}
+function dirToEnemy(){
+  let best=null,score=1e9;for(const e of enemies){if(e.dead)continue;const d=e.pos.clone().sub(player.root.position);const dist=d.length();if(dist<7){const dot=d.clone().normalize().dot(new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing)));const s=dist-dot;if(s<score){score=s;best=e;}}}
+  if(!best){for(const e of enemies){if(!e.dead){const d=e.pos.distanceTo(player.root.position);if(d<score){score=d;best=e;}}}}return best;
+}
+function groundAt(x,z){
+  if(MAP.mode==='parkour'){
+    let best=-999;for(const p of environment.platforms){if(Math.abs(x-p.x)<p.w*.52&&Math.abs(z-p.z)<p.d*.52)best=Math.max(best,p.y);}return best;
+  }
+  if(environment?.groundFn)return environment.groundFn(x,z);
+  return 0;
+}
+function faceEnemy(){const e=dirToEnemy();if(e){const d=e.pos.clone().sub(player.root.position);player.facing=Math.atan2(d.x,d.z);player.root.rotation.y=player.facing;}}
+function spawnRing(pos,color,radius,duration=.5,y=.08){
+  const m=mesh(scene,new THREE.RingGeometry(.2,.28,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false}),pos.x,y,pos.z);
+  m.rotation.x=-Math.PI/2;effects.push({obj:m,life:0,dur:duration,fn:(o,t)=>{o.scale.setScalar(1+t*radius*3);o.material.opacity=.7*(1-t);}});
+}
+function spawnSlash(pos,color,angle=.7,radius=2.4){
+  const geo=new THREE.RingGeometry(.45,radius,30,1,-angle/2,angle);if(0){}
+  const m=mesh(scene,geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}),pos.x,.14,pos.z);
+  m.rotation.x=-Math.PI/2;m.rotation.z=player.facing;effects.push({obj:m,life:0,dur:.25,fn:(o,t)=>{o.material.opacity=.75*(1-t);o.scale.setScalar(.7+t*.6);}});
+}
+function spawnBurst(pos,color,count=24){
+  const arr=new Float32Array(count*3),vel=[];for(let i=0;i<count;i++){arr[i*3]=pos.x;arr[i*3+1]=pos.y+1;arr[i*3+2]=pos.z;const a=Math.random()*Math.PI*2,s=1+Math.random()*3;vel.push(new THREE.Vector3(Math.cos(a)*s,.7+Math.random()*2.5,Math.sin(a)*s));}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color,size:.08,transparent:true,opacity:.9,depthWrite:false}));
+  scene.add(pts);effects.push({obj:pts,life:0,dur:.55,vel,fn:(o,t,dt)=>{const p=o.geometry.attributes.position.array;for(let i=0;i<count;i++){p[i*3]+=vel[i].x*dt;p[i*3+1]+=vel[i].y*dt;p[i*3+2]+=vel[i].z*dt;vel[i].y-=5*dt;}o.geometry.attributes.position.needsUpdate=true;o.material.opacity=1-t;}});
+}
+const CHAR_FX={fuxue:0xb9ecff,zhenyue:0xffb066,yaoling:0xe1c89d,male:0x9ee8ff,archer:0xc9edff,master:0xffd58f};
+function spawnSkillGlyph(pos,color,radius=2.4){
+  const g=new THREE.Group();g.position.copy(pos).setY(pos.y+.08);scene.add(g);
+  const outer=mesh(g,new THREE.RingGeometry(radius*.48,radius,64),new THREE.MeshBasicMaterial({
+    color,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),0,0,0);
+  outer.rotation.x=-Math.PI/2;
+  const inner=mesh(g,new THREE.RingGeometry(radius*.18,radius*.2,48),new THREE.MeshBasicMaterial({
+    color:0xffffff,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false}),0,.01,0);
+  inner.rotation.x=-Math.PI/2;
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const spoke=mesh(g,new THREE.BoxGeometry(.035,.012,radius*.52),new THREE.MeshBasicMaterial({
+      color,transparent:true,opacity:.34,depthWrite:false}),Math.sin(a)*radius*.53,.015,Math.cos(a)*radius*.53);
+    spoke.rotation.y=a;
+  }
+  effects.push({obj:g,life:0,dur:.78,fn:(o,t)=>{o.rotation.y=t*.7;o.scale.setScalar(.65+t*.55);o.traverse(n=>{if(n.material)n.material.opacity=(1-t)*(n===inner?.45:.55);});}});
+}
+function spawnAfterimage(){
+  const ghost=playerModel.root.clone(true);
+  ghost.position.copy(player.root.position);ghost.rotation.copy(player.root.rotation);ghost.scale.copy(playerModel.root.scale);
+  ghost.traverse(o=>{
+    if(o.isLight)o.visible=false;
+    if(o.isMesh){
+      o.castShadow=false;o.receiveShadow=false;
+      o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.14;o.material.depthWrite=false;
+      o.material.color?.lerp(new THREE.Color(CHAR_FX[charId]||0xaaddff),.35);
+    }
+  });
+  scene.add(ghost);
+  effects.push({obj:ghost,life:0,dur:.36,fn:(o,t)=>{o.traverse(n=>{if(n.isMesh)n.material.opacity=.14*(1-t);});}});
+}
+function spawnBeam(from,dir,length,color,width=.18){
+  const center=from.clone().addScaledVector(dir,length*.5).setY(from.y+1.05);
+  const beam=mesh(scene,new THREE.BoxGeometry(width,width,length),new THREE.MeshBasicMaterial({
+    color,transparent:true,opacity:.72,depthWrite:false,blending:THREE.AdditiveBlending}),center.x,center.y,center.z);
+  beam.rotation.y=Math.atan2(dir.x,dir.z);
+  const light=new THREE.PointLight(color,12,length*.55,2);light.position.copy(center);scene.add(light);
+  effects.push({obj:beam,life:0,dur:.34,fn:(o,t)=>{o.material.opacity=.72*(1-t);o.scale.x=o.scale.y=1+Math.sin(t*Math.PI)*1.4;},light});
+}
+function spawnHitSpark(pos,color,count=18){
+  spawnBurst(pos,color,count);spawnRing(pos,color,1.3,.24,pos.y-.7);
+  const flash=new THREE.PointLight(color,18,7,2);flash.position.copy(pos).setY(pos.y+1);scene.add(flash);
+  effects.push({obj:new THREE.Object3D(),light:flash,life:0,dur:.18,fn:()=>{}});
+}
+
+/* ---------------- 玩家 ---------------- */
+function basicAttack(){
+  if(player.dead||state.mode!=='playing'||player.attackCD>0||player.dash>0||player.blocking)return;
+  faceEnemy();player.attack=.28;player.attackCD=.22;player.combo=player.comboTimer>0?Math.min(3,player.combo+1):1;player.comboTimer=.85;
+  if(CHAR.type==='bow'){firePlayerProjectile(21,0xffc87b);}
+  else{
+    const origin=player.root.position.clone();const dmg=15+player.combo*6;
+    for(const e of enemies){if(e.dead)continue;const d=e.pos.clone().sub(origin);if(d.length()<2.8+e.radius&&d.clone().normalize().dot(new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing)))>.22)damageEnemy(e,dmg,0xffd18b);}
+    spawnSlash(origin,CHAR_FX[charId]||0xffd39b,.82,2.6+player.combo*.15);
+    spawnSkillGlyph(origin.clone().addScaledVector(new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing)),1.15),
+      CHAR_FX[charId]||0xffd39b,1.1);
+  }
+  player.energy=Math.min(100,player.energy+4);
+}
+function dodgeRoll(){
+  if(state.mode!=='playing'||player.dead||player.dodgeCD>0||player.energy<6)return;
+  const x=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),z=(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0);
+  const dir=new THREE.Vector3(x,0,z);
+  if(dir.lengthSq()===0)dir.set(-Math.sin(player.facing),0,-Math.cos(player.facing));
+  dir.normalize();
+  player.facing=Math.atan2(dir.x,dir.z);player.root.rotation.y=player.facing;
+  player.energy-=6;player.dodgeCD=1.15;player.dash=.24;player.dashDir.copy(dir);
+  player.invuln=Math.max(player.invuln,.42);player.roll=.45;
+  spawnRing(player.root.position,0xa9e8ff,2.2,.3);
+  spawnAfterimage();spawnBurst(player.root.position.clone(),0xc9eaff,10);
+  state.shake=Math.max(state.shake,.055);
+}
+function useItem(){
+  if(state.mode!=='playing'||player.dead)return;
+  if(player.items<=0){toast('丹药已尽','回云海补给后再来',.8);return;}
+  if(player.hp>=player.maxHp&&player.energy>=player.maxEnergy){toast('气血充盈','无需服用丹药',.7);return;}
+  player.items--;player.hp=Math.min(player.maxHp,player.hp+30);player.energy=Math.min(player.maxEnergy,player.energy+18);
+  document.getElementById('itemCount').textContent=player.items;
+  document.getElementById('pouchHint').textContent=player.items>0?'Q 服用':'已用尽';
+  spawnRing(player.root.position,0xffd08b,2.6,.5);
+  toast('雪参丹','气血 +30 · 气机 +18 · 余 '+player.items,1.0);
+}
+function interact(){
+  if(state.mode!=='playing'||player.dead)return;
+  if(MAP.mode==='parkour'&&environment.portalOpen&&player.root.position.z<-79){completeLevel();return;}
+  let best=null,bd=3.0;
+  for(const d of drops){const dist=d.mesh.position.distanceTo(player.root.position);if(dist<bd){bd=dist;best=d;}}
+  if(best){
+    player.hp=Math.min(player.maxHp,player.hp+(best.hp||0));
+    player.energy=Math.min(player.maxEnergy,player.energy+(best.energy||0));
+    scene.remove(best.mesh);
+    best.mesh.traverse(o=>{
+      if(o.geometry)o.geometry.dispose();
+      if(o.material){const list=Array.isArray(o.material)?o.material:[o.material];list.forEach(m=>m.dispose?.());}
+    });
+    drops.splice(drops.indexOf(best),1);
+    spawnRing(player.root.position,best.color,1.7,.32);
+    toast('拾得'+best.label,[best.hp?'气血 +'+best.hp:'',best.energy?'气机 +'+best.energy:''].filter(Boolean).join(' · '),.8);return;
+  }
+  let chest=null,chestDist=3.0;
+  for(const t of treasures){const dist=t.mesh.position.distanceTo(player.root.position);if(dist<chestDist){chestDist=dist;chest=t;}}
+  if(chest){
+    const pos=chest.mesh.position.clone();const type=chest.type;
+    scene.remove(chest.mesh);
+    chest.mesh.traverse(o=>{
+      if(o.geometry)o.geometry.dispose();
+      if(o.material){const list=Array.isArray(o.material)?o.material:[o.material];list.forEach(m=>m.dispose?.());}
+    });
+    treasures.splice(treasures.indexOf(chest),1);
+    spawnDrop(pos,type);spawnRing(pos,chest.color,2.1,.42);spawnBurst(pos.clone().setY(pos.y+.6),chest.color,18);
+    toast('开启宝匣','发现'+(type==='remedy'?'雪参囊':'气机囊'),.9);return;
+  }
+  toast('此处无可拾取',MAP.mode==='parkour'?'破敌后洞门自开':'击破守敌方可通关',.8);
+}
+function toggleBag(force){
+  const bag=document.getElementById('bag');
+  const show=typeof force==='boolean'?force:bag.classList.contains('hidden');
+  bag.classList.toggle('hidden',!show);
+  if(!show)return;
+  let cleared=[];
+  try{cleared=['gate','town','arena','sword','cave','demon'].filter(k=>localStorage.getItem('snowgate.cleared.'+k));}catch(e){}
+  document.getElementById('bagChar').textContent=CHAR.name+' · '+CHAR.role;
+  document.getElementById('bagWeapon').textContent=CHAR.weapon;
+  document.getElementById('bagItems').textContent='× '+player.items;
+  document.getElementById('bagCleared').textContent=cleared.length?cleared.map(k=>MAPS[k].name).join(' · '):'尚未破境';
+  document.getElementById('bagSkills').innerHTML=CHAR.skills.map((s,i)=>'<span>'+(i+1)+' · '+s.name+' · '+skillCost(i)+'气 · '+s.cd+'s</span>').join('');
+}
+document.getElementById('bagClose').addEventListener('click',()=>toggleBag(false));
+function firePlayerProjectile(damage,color,homing=false){
+  const mat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2,roughness:.3});
+  const m=mesh(scene,new THREE.IcosahedronGeometry(.15,1),mat,player.root.position.x,player.root.position.y+1.2,player.root.position.z);
+  const target=dirToEnemy();const vel=new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing)).multiplyScalar(10);
+  projectiles.push({mesh:m,vel,damage,owner:'player',life:2.2,color,homing,target});
+}
+function spawnDrop(pos,type='energy'){
+  const energy=type==='remedy'?12:30,hp=type==='remedy'?24:0,color=type==='remedy'?0xffbd7e:0x69e7d3;
+  const g=new THREE.Group();g.position.set(pos.x,pos.y+.6,pos.z);scene.add(g);
+  const core=mesh(g,new THREE.OctahedronGeometry(.23,1),new THREE.MeshStandardMaterial({
+    color,emissive:color,emissiveIntensity:2.1,roughness:.2,metalness:.18}),0,0,0);
+  const shell=mesh(g,new THREE.CylinderGeometry(.31,.31,.1,6,1,true),new THREE.MeshStandardMaterial({
+    color:0xd7fff6,emissive:color,emissiveIntensity:.7,roughness:.24,metalness:.5,transparent:true,opacity:.38,side:THREE.DoubleSide}),0,0,0);
+  shell.rotation.z=Math.PI/2;
+  const halo=mesh(g,new THREE.TorusGeometry(.42,.018,5,28),new THREE.MeshBasicMaterial({
+    color,transparent:true,opacity:.7,depthWrite:false}),0,.02,0);
+  halo.rotation.x=Math.PI/2;
+  const light=new THREE.PointLight(color,5,5,2);g.add(light);
+  core.castShadow=false;shell.castShadow=false;halo.castShadow=false;
+  drops.push({mesh:g,core,shell,halo,light,baseY:pos.y+.6,phase:Math.random()*6.28,
+    type,color,energy,hp,label:type==='remedy'?'雪参囊':'气机囊'});
+}
+function spawnTreasure(pos,type='remedy'){
+  const color=type==='remedy'?0xffc17d:0x74ead7;
+  const g=new THREE.Group();g.position.copy(pos);scene.add(g);
+  const wood=new THREE.MeshStandardMaterial({color:0x4a2d1d,roughness:.74,metalness:.08});
+  const gold=new THREE.MeshStandardMaterial({color:0xd1a857,roughness:.3,metalness:.82,emissive:0x4a2a08,emissiveIntensity:.28});
+  mesh(g,new THREE.BoxGeometry(.78,.42,.54),wood,0,.25,0);
+  const lid=mesh(g,new THREE.BoxGeometry(.82,.16,.58),wood,0,.53,-.12);lid.rotation.x=-.28;
+  for(const x of [-.28,.28]){
+    mesh(g,new THREE.BoxGeometry(.1,.46,.58),gold,x,.28,0);
+    mesh(g,new THREE.BoxGeometry(.1,.17,.61),gold,x,.54,-.12).rotation.x=-.28;
+  }
+  const lock=mesh(g,new THREE.BoxGeometry(.18,.2,.08),new THREE.MeshStandardMaterial({
+    color,emissive:color,emissiveIntensity:1.4,roughness:.3,metalness:.42}),0,.34,.31);
+  const halo=mesh(g,new THREE.RingGeometry(.54,.6,36),new THREE.MeshBasicMaterial({
+    color,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false}),0,.03,0);
+  halo.rotation.x=-Math.PI/2;
+  const light=new THREE.PointLight(color,4.5,6,2);light.position.set(0,.6,0);g.add(light);
+  treasures.push({mesh:g,lid,lock,halo,light,baseY:pos.y,phase:Math.random()*6.28,type,color,label:'灵纹宝匣'});
+}
+function damageEnemy(e,amount,color=0xffd28b){
+  if(e.dead)return;e.hp-=amount;e.hitT=.18;e.stun=Math.max(e.stun,.14);spawnHitSpark(e.pos.clone().setY(e.pos.y+.75),color,12);
+  state.shake=Math.max(state.shake,.045);
+  damageNumber(e.pos.clone().setY(e.pos.y+1.8),Math.round(amount));
+  if(e.hp<=0){
+    e.hp=0;e.dead=true;e.model.visible=false;e.tag?.remove();
+    spawnDrop(e.pos,'energy');
+    if(e.type==='boss'||e.type==='guard')spawnDrop(e.pos.clone().add(new THREE.Vector3(.7,0,.35)),'remedy');
+    checkWave();
+  }
+}
+function damagePlayer(amount){
+  if(player.dead||player.invuln>0)return;
+  amount*=.82;
+  if(player.blocking&&player.energy>=5){player.energy-=5;amount*=.22;spawnRing(player.root.position,0x9ddfff,1.5,.25);}
+  if(player.shield>0){player.shield=Math.max(0,player.shield-amount);damageNumber(player.root.position.clone().setY(player.root.position.y+2.2),amount,true);return;}
+  player.hp=Math.max(0,player.hp-amount);player.invuln=1.0;damageNumber(player.root.position.clone().setY(player.root.position.y+2.2),amount,true);
+  spawnBurst(player.root.position.clone(),0xff7064,14);
+  state.shake=Math.max(state.shake,.16);
+  if(player.hp<=0){player.dead=true;state.mode='dead';showResult(false);}
+}
+function castSkill(index){
+  if(state.mode!=='playing'||player.dead||player.blocking)return;
+  const sk=CHAR.skills[index];if(!sk||player.cooldowns[index]>0)return;
+  const cost=skillCost(index);
+  if(player.energy<cost){toast('气机不足','拾取气机囊或按 Q 服用雪参丹',.9);return;}
+  player.energy=Math.max(0,player.energy-cost);
+  player.cooldowns[index]=sk.cd;faceEnemy();
+  const forward=new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing));
+  const fxColor=CHAR_FX[charId]||0x9edfff;
+  spawnSkillGlyph(player.root.position,fxColor,sk.kind==='beam'?3.6:2.2);
+  switch(sk.kind){
+    case 'dash':
+      player.dash=.32;player.dashDir.copy(forward);player.invuln=Math.max(player.invuln,.3);
+      enemies.filter(e=>!e.dead&&e.pos.distanceTo(player.root.position)<3.5).forEach(e=>damageEnemy(e,sk.damage,0x9ee8ff));
+      spawnRing(player.root.position,0x8fe2ff,3,.35);spawnAfterimage();break;
+    case 'projectile':firePlayerProjectile(sk.damage,0x9cdcff);spawnSlash(player.root.position,0x8fd8ff,.4,2.2);break;
+    case 'homing':firePlayerProjectile(sk.damage,0xc8a7ff,true);break;
+    case 'volley':for(let i=-2;i<=2;i++){const old=player.facing;player.facing+=i*.12;firePlayerProjectile(sk.damage,0xadddff);player.facing=old;}break;
+    case 'spin':player.invuln=Math.max(player.invuln,.85);enemies.filter(e=>!e.dead&&e.pos.distanceTo(player.root.position)<5).forEach(e=>damageEnemy(e,sk.damage,0xb1ecff));spawnRing(player.root.position,0x9fe4ff,5,.75);spawnSlash(player.root.position,fxColor,Math.PI*1.65,4.8);break;
+    case 'nova':player.invuln=Math.max(player.invuln,.5);enemies.filter(e=>!e.dead&&e.pos.distanceTo(player.root.position)<5.8).forEach(e=>damageEnemy(e,sk.damage,0xffb56d));spawnRing(player.root.position,0xffc17e,6.8,.8);spawnBurst(player.root.position.clone(),0xffd08b,36);state.shake=Math.max(state.shake,.14);break;
+    case 'line':
+      enemies.filter(e=>!e.dead&&Math.abs(e.pos.clone().sub(player.root.position).dot(forward))<10&&e.pos.clone().sub(player.root.position).length()<10).forEach(e=>damageEnemy(e,sk.damage,0xffcf86));
+      spawnBeam(player.root.position,forward,10,fxColor,.36);state.shake=Math.max(state.shake,.09);break;
+    case 'beam':
+      enemies.filter(e=>!e.dead&&Math.abs(e.pos.clone().sub(player.root.position).dot(forward))<12&&e.pos.clone().sub(player.root.position).length()<12).forEach(e=>damageEnemy(e,sk.damage,0xc9f2ff));spawnSlash(player.root.position,0xd8f6ff,.25,9);spawnBeam(player.root.position,forward,12,0xd8f6ff,.22);state.shake=Math.max(state.shake,.12);break;
+    case 'shield':player.shield=38;player.invuln=Math.max(player.invuln,.25);spawnRing(player.root.position,0xb9e4ff,2.7,.45);toast('罡气护体','护盾 38','1s');break;
+    case 'backstep':player.dash=.3;player.dashDir.copy(forward).multiplyScalar(-1);player.invuln=.55;break;
+    case 'pull':enemies.filter(e=>!e.dead&&e.pos.distanceTo(player.root.position)<9).forEach(e=>{e.pos.lerp(player.root.position,.55);e.stun=1.6;damageEnemy(e,sk.damage,0xaadfff);});spawnRing(player.root.position,0xb9e7ff,7,.7);spawnSkillGlyph(player.root.position,0xb9e7ff,4.2);break;
+    case 'root':enemies.filter(e=>!e.dead&&e.pos.distanceTo(player.root.position)<9).forEach(e=>{e.stun=2.2;damageEnemy(e,sk.damage,0x8edfff);});spawnRing(player.root.position,0x9fe6ff,7.5,.8);spawnBeam(player.root.position,forward,9,0x9fe6ff,.5);break;
+    case 'rain':enemies.filter(e=>!e.dead).forEach((e,i)=>state.pending.push({t:.18+i*.08,e,damage:sk.damage}));spawnRing(player.root.position,0xd6f0ff,9,.9);
+      for(let i=0;i<12;i++){const a=i/12*Math.PI*2;spawnBurst(player.root.position.clone().add(new THREE.Vector3(Math.sin(a)*6,2,Math.cos(a)*6)),0xd6f0ff,8);}break;
+    case 'storm':enemies.filter(e=>!e.dead&&e.pos.distanceTo(player.root.position)<8).forEach(e=>{e.stun=1.4;damageEnemy(e,sk.damage,0xe0d3ff);});spawnRing(player.root.position,0xc7d8ff,8,.9);spawnSkillGlyph(player.root.position,0xe0d3ff,5);state.shake=Math.max(state.shake,.1);break;
+  }
+  toast(sk.name,'气机 -'+cost,.7);
+}
+
+/* ---------------- 长线探索遭遇 ---------------- */
+function startWave(index){
+  const route=LEVEL_ROUTES[mapKey]||LEVEL_ROUTES.gate;
+  if(index>=route.length){completeLevel();return;}
+  const stage=route[index];
+  state.waveIndex=index;state.encounterIndex=index;state.waitingForAdvance=false;
+  currentBossName=(stage.spawn.find(s=>s.bossName)?.bossName)||'守境者';
+  document.getElementById('objective').textContent=stage.title;
+  document.getElementById('objectiveSub').textContent='探索 '+(index+1)+' / '+route.length+(index===0?' · 沿道路前行':' · 新的遭遇');
+  toast(stage.title,index===0?'雪路深处仍有宝物':'前路出现敌踪',1.1);
+  stage.spawn.forEach(def=>{
+    const y=groundAt(def.x,def.z);
+    spawnEnemy(def.type,{x:def.x,y:y<-10?0:y,z:def.z},def.type==='boss');
+  });
+  if(stage.treasure){
+    const ty=groundAt(stage.treasure.x,stage.treasure.z);
+    spawnTreasure(new THREE.Vector3(stage.treasure.x,ty<-10?0:ty,stage.treasure.z),stage.treasure.type);
+  }
+}
+function checkWave(){
+  if(enemies.some(e=>!e.dead))return;
+  const route=LEVEL_ROUTES[mapKey]||LEVEL_ROUTES.gate;
+  if(state.encounterIndex>=route.length-1){
+    if(MAP.mode==='parkour'){
+      environment.portalOpen=true;
+      document.getElementById('objective').textContent='抵达洞府封印之门';
+      document.getElementById('objectiveSub').textContent='沿断台继续向前，按 E 穿过洞门';
+      toast('洞门已开','越过最后断台',1.5);
+    }else completeLevel();
+    return;
+  }
+  state.waitingForAdvance=true;
+  const next=route[state.encounterIndex+1];
+  state.nextTriggerZ=next.at;
+  document.getElementById('objective').textContent='继续深入';
+  document.getElementById('objectiveSub').textContent='沿道路前行 · 下一处：'+next.title;
+  spawnDrop(player.root.position.clone().add(new THREE.Vector3(1.2,0,0)),state.encounterIndex%2?'remedy':'energy');
+  toast('前路已清','沿途可开启宝匣 · 继续向前',1.25);
+}
+function updateEncounter(){
+  if(state.mode!=='playing'||!state.waitingForAdvance)return;
+  if(player.root.position.z<=state.nextTriggerZ)startWave(state.encounterIndex+1);
+}
+function getAtlasProgress(){
+  const keys=['gate','town','arena','sword','cave','demon'];
+  const cleared={};
+  try{keys.forEach(k=>{if(localStorage.getItem('snowgate.cleared.'+k)==='1')cleared[k]=true;});}catch(e){}
+  const count=Object.keys(cleared).length,combatAll=count===keys.length;
+  let paperSeals=0,paperDone=false;
+  try{
+    const saved=JSON.parse(localStorage.getItem('snowgate.paper.seals')||'[]');
+    paperSeals=Array.isArray(saved)?saved.filter(s=>['山','城','水','卷'].includes(s)).length:0;
+    paperDone=localStorage.getItem('snowgate.atlas.route.paper')==='1'||paperSeals===4;
+  }catch(e){}
+  return {cleared,count,combatAll,paperSeals,paperDone,all:combatAll||paperDone};
+}
+function updateRewardNote(){
+  const note=document.getElementById('finalRewardNote');if(!note)return;
+  const p=getAtlasProgress();
+  if(p.all){
+    note.querySelector('span').textContent=(p.paperDone&&!p.combatAll?'纸上山河路线已完成':'六境全通已达成')+'，《中国历史地图 · 江山时序》已解锁。';
+    note.style.borderColor='rgba(112,220,196,.42)';
+    note.querySelector('b').textContent='奖励已解锁';
+  }else{
+    note.querySelector('span').textContent='六境全通或纸上山河集齐四印即可解锁《江山时序》 · 六境 '+p.count+'/6 · 山河印 '+p.paperSeals+'/4';
+  }
+}
+function completeLevel(){
+  if(state.complete)return;state.complete=true;
+  try{localStorage.setItem('snowgate.cleared.'+mapKey,'1');}catch(e){}
+  const progress=getAtlasProgress();
+  if(progress.all){try{localStorage.setItem('snowgate.atlas.unlocked','1');}catch(e){}}
+  updateRewardNote();
+  showResult(true);
+}
+function showResult(success){
+  state.mode=success?'complete':'dead';
+  const progress=getAtlasProgress();
+  document.getElementById('resultKicker').textContent=success?'试炼完成':'试炼中止';
+  document.getElementById('resultTitle').textContent=success?(mapKey==='cave'?'洞门已开':'本境已破'):'风雪掩去身影';
+  document.getElementById('resultText').textContent=success
+    ?MAP.story+(progress.all?' 六境全部完成，《中国历史地图 · 江山时序》现已解锁。':' 终局奖励进度：'+progress.count+' / 6。')
+    :'此关尚未通过。调整招式与走位后，再走一遍雪路。';
+  const order=['gate','town','arena','sword','cave','demon'],next=order[order.indexOf(mapKey)+1];
+  const nextBtn=document.getElementById('resultNext');
+  if(success&&next){
+    nextBtn.classList.remove('hidden');
+    nextBtn.textContent='下一境 · '+MAPS[next].name+' →';
+    nextBtn.setAttribute('href','trial.html?map='+next+'&char='+charId);
+  }else nextBtn.classList.add('hidden');
+  const atlasBtn=document.getElementById('resultAtlas');
+  if(atlasBtn)atlasBtn.classList.toggle('hidden',!(success&&progress.all));
+  document.getElementById('result').classList.remove('hidden');
+}
+
+/* ---------------- 更新 ---------------- */
+const clock=new THREE.Clock();
+function updatePlayer(dt){
+  player.attackCD=Math.max(0,player.attackCD-dt);player.invuln=Math.max(0,player.invuln-dt);
+  player.dodgeCD=Math.max(0,player.dodgeCD-dt);player.roll=Math.max(0,player.roll-dt);
+  if(player.blocking){
+    player.energy=Math.max(0,player.energy-dt*7);
+    if(player.energy<=0){player.blocking=false;toast('气机耗尽','格挡被打散',.8);}
+  }
+  player.comboTimer=Math.max(0,player.comboTimer-dt);player.shield=Math.max(0,player.shield-dt*3);
+  for(let i=0;i<4;i++)player.cooldowns[i]=Math.max(0,player.cooldowns[i]-dt);
+  if(player.dash>0){player.dash-=dt;const step=player.dashDir.clone().multiplyScalar(dt*13);player.root.position.add(step);}
+  else{
+    const x=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),z=(keys.has('KeyS')?1:0)-(keys.has('KeyW')?1:0);
+    const dir=new THREE.Vector3(x,0,z);if(dir.lengthSq()>0){dir.normalize();const speed=player.speed*(keys.has('ShiftLeft')?1.45:1)*(player.blocking?.55:1);
+      player.root.position.addScaledVector(dir,speed*dt);player.facing=Math.atan2(dir.x,dir.z);player.root.rotation.y=player.facing;player.walk+=dt*(keys.has('ShiftLeft')?12:8);
+    }
+  }
+  if(environment.colliders)for(const c of environment.colliders){
+    const dx=player.root.position.x-c.x,dz=player.root.position.z-c.z,d=Math.hypot(dx,dz),min=c.r+.38;
+    if(d<min&&d>.0001){player.root.position.x=c.x+dx/d*min;player.root.position.z=c.z+dz/d*min;}
+  }
+  if(environment.bounds){player.root.position.x=THREE.MathUtils.clamp(player.root.position.x,-environment.bounds.x,environment.bounds.x);player.root.position.z=THREE.MathUtils.clamp(player.root.position.z,environment.bounds.zMin,environment.bounds.zMax);}
+  const ground=groundAt(player.root.position.x,player.root.position.z);
+  if(player.grounded&&pressed.has('KeyK')&&ground>-10){player.vy=7.2;player.grounded=false;}
+  if(pressed.has('ShiftRight')&&MAP.mode==='parkour'&&!player.grounded){player.dash=.2;player.dashDir.copy(new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing)));}
+  player.vy-=18*dt;player.root.position.y+=player.vy*dt;
+  if(ground>-10&&player.root.position.y<=ground+.02&&player.vy<=0){player.root.position.y=ground;player.vy=0;player.grounded=true;player.lastGroundY=ground;}
+  else if(ground<-10)player.grounded=false;
+  if(MAP.mode==='parkour'&&player.root.position.y<-8){
+    let cp=environment.platforms[0],best=1e9;
+    for(const p of environment.platforms){const d=Math.abs((p.z+1.8)-player.root.position.z);if(d<best){best=d;cp=p;}}
+    player.root.position.set(cp.x,cp.y+.2,cp.z);player.vy=0;toast('落回断台','退后一步，再跳一次',.8);
+  }
+  if(MAP.mode==='parkour'&&environment.portalOpen&&player.root.position.z<-79&&ground>-10&&!state.portalHint){state.portalHint=true;toast('洞门已开','按 E 穿过封印之门',1.6);}
+  if(player.attack>0){player.attack-=dt;}
+  animatePlayer(dt);
+}
+function animatePlayer(dt){
+  const m=playerModel,walk=player.walk;
+  player.dustTimer=Math.max(0,player.dustTimer-dt);player.trailTimer=Math.max(0,player.trailTimer-dt);
+  m.hips.position.y=.96+Math.abs(Math.sin(walk))*.03+Math.sin(state.time*1.7)*.006;
+  m.hips.rotation.x=player.roll>0?-Math.sin((1-player.roll/.45)*Math.PI)*1.15:0;
+  m.legPivots[0].rotation.x=Math.sin(walk)*.44;m.legPivots[1].rotation.x=-Math.sin(walk)*.44;
+  m.armPivots[0].rotation.x=-Math.sin(walk)*.34;m.armPivots[1].rotation.x=Math.sin(walk)*.28;
+  m.armPivots[0].rotation.z=-.28;m.armPivots[1].rotation.z=.28;
+  if(player.blocking){m.armPivots[0].rotation.x=-1.12;m.armPivots[1].rotation.x=-1.02;m.armPivots[1].rotation.z=-.34;}
+  if(player.attack>0){const p=1-player.attack/.28;m.armPivots[1].rotation.x=-.4-Math.sin(p*Math.PI)*1.5;m.armPivots[1].rotation.z=-.3-Math.sin(p*Math.PI)*.75;}
+  m.head.rotation.y=Math.sin(state.time*.7)*.05;
+  m.cape.rotation.x=.10+Math.sin(state.time*2.4)*.05+(keys.has('ShiftLeft')?.08:0);
+  m.rearCloth.rotation.x=.1+Math.sin(state.time*2.1+1)*.05;
+  if(m.leftHem)m.leftHem.rotation.x=.06+Math.sin(state.time*2.8)*.06+(player.dash>0?.18:0);
+  if(m.backHem)m.backHem.rotation.x=.12+Math.sin(state.time*2.2+.8)*.05;
+  if(m.flowPanels)m.flowPanels.forEach((p,i)=>{if(p.visible&&p!==m.cape)p.rotation.z=Math.sin(state.time*2.1+i*1.3)*.035+(i%2?.018:-.018);});
+  if(player.dash>0&&player.trailTimer<=0&&state.mode==='playing'){
+    player.trailTimer=.075;spawnAfterimage();
+  }
+  if(player.dash>0&&player.dustTimer<=0){
+    player.dustTimer=.12;spawnBurst(player.root.position.clone().setY(player.root.position.y+.18),0xc9dce9,7);
+  }
+  m.root.position.copy(player.root.position);m.root.rotation.y=player.facing;
+  blockArc.visible=player.blocking&&!player.dead&&state.mode==='playing';
+  if(blockArc.visible){
+    const f=new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing));
+    blockArc.position.copy(player.root.position).addScaledVector(f,.92);
+    blockArc.position.y+=player.root.position.y+1.05;
+    blockArc.rotation.set(0,player.facing,0);
+    blockArc.material.opacity=.32+Math.sin(state.time*14)*.12;
+  }
+  shieldBubble.visible=player.shield>0&&!player.dead;
+  if(shieldBubble.visible){
+    shieldBubble.position.copy(player.root.position);shieldBubble.position.y+=1.08;
+    shieldBubble.scale.setScalar(.82+player.shield/180+Math.sin(state.time*7)*.025);
+    shieldBubble.material.opacity=.09+.08*(player.shield/38);
+    shieldBubble.rotation.y+=dt*.7;shieldBubble.rotation.x+=dt*.18;
+  }
+}
+function animateIntro(dt){
+  const m=playerModel,t=state.time;
+  const clamp01=v=>THREE.MathUtils.clamp(v,0,1);
+  const smooth=v=>{v=clamp01(v);return v*v*(3-2*v);};
+  const walkPhase=clamp01((t-.35)/2.8);
+  const turnPhase=smooth((t-3.15)/.95);
+  const stepPhase=smooth((t-4.05)/1.25);
+  player.root.position.z=8.75-2.1*walkPhase-1.85*stepPhase;
+  player.root.position.x=Math.sin(walkPhase*Math.PI*2)*.12;
+  const walk=walkPhase<.985?walkPhase*18:0;
+  m.legPivots[0].rotation.x=Math.sin(walk)*.42;
+  m.legPivots[1].rotation.x=-Math.sin(walk)*.42;
+  m.armPivots[0].rotation.x=-Math.sin(walk)*.24;
+  m.armPivots[1].rotation.x=Math.sin(walk)*.2;
+  m.armPivots[0].rotation.z=-.24;
+  m.armPivots[1].rotation.z=.24;
+  m.hips.position.y=.96+Math.abs(Math.sin(walk))*.035+Math.sin(t*1.6)*.006;
+  player.facing=turnPhase*Math.PI;
+  if(t>4.05){
+    const draw=smooth((t-4.05)/.7);
+    m.armPivots[1].rotation.x=-.45-draw*1.05;
+    m.armPivots[1].rotation.z=.25-draw*.72;
+    m.armPivots[0].rotation.z=-.24-draw*.32;
+    m.hips.rotation.y=Math.sin(draw*Math.PI)*-.16;
+  }else{
+    m.hips.rotation.y=0;
+  }
+  if(state.introFx && !state.introFx.turned&&t>3.25){
+    state.introFx.turned=true;spawnBurst(player.root.position.clone(),CHAR_FX[charId]||0xbde9ff,20);
+    spawnRing(player.root.position,CHAR_FX[charId]||0xbde9ff,2.6,.55);
+  }
+  if(state.introFx && !state.introFx.drew&&t>4.35){
+    state.introFx.drew=true;spawnSlash(player.root.position,CHAR_FX[charId]||0xffd39b,1.15,3.4);
+    spawnSkillGlyph(player.root.position,CHAR_FX[charId]||0xffd39b,2.1);spawnAfterimage();
+  }
+  if(state.introFx && !state.introFx.landed&&t>5.55){
+    state.introFx.landed=true;spawnRing(player.root.position,0xffd8a2,3.1,.58);spawnBurst(player.root.position.clone(),0xe4f2ff,24);
+  }
+  m.head.rotation.y=.08+Math.sin(t*.8)*.05-turnPhase*.08;
+  m.cape.rotation.x=.11+Math.sin(t*2.2)*.06+walkPhase*.05;
+  m.rearCloth.rotation.x=.11+Math.sin(t*1.9+1)*.05;
+  if(m.leftHem)m.leftHem.rotation.x=.06+Math.sin(t*2.4)*.06;
+  if(m.backHem)m.backHem.rotation.x=.11+Math.sin(t*2.1+.6)*.06;
+  if(m.flowPanels)m.flowPanels.forEach((p,i)=>{if(p.visible&&p!==m.cape)p.rotation.z=Math.sin(t*2.0+i*1.4)*.035+(i%2?.018:-.018);});
+  m.root.position.copy(player.root.position);
+  m.root.rotation.y=player.facing;
+}
+function updateEnemies(dt){
+  for(const e of enemies){
+    if(e.dead)continue;e.cd=Math.max(0,e.cd-dt);e.stun=Math.max(0,e.stun-dt);e.hitT=Math.max(0,e.hitT-dt);e.windup=Math.max(0,e.windup-dt);
+    if(e.hitT>0)e.model.scale.setScalar(e.baseScale*(1+Math.sin(e.hitT*70)*.05));else e.model.scale.setScalar(e.baseScale);
+    if(e.stun>0)continue;
+    const to=player.root.position.clone().sub(e.pos);const dist=to.length();to.y=0;
+    if(e.windup>0){
+      e.model.rotation.z=Math.sin(state.time*22)*.025;
+      if(e.windup<=dt&&dist<e.range+1.35){
+        damagePlayer(e.damage);spawnSlash(e.pos,0xff6a58,.62,1.65);state.shake=Math.max(state.shake,.1);
+      }
+      continue;
+    }
+    e.model.rotation.z=0;
+    if(ARENA&&dist>e.range){const dir=to.normalize();e.pos.addScaledVector(dir,e.speed*dt);e.model.rotation.y=Math.atan2(dir.x,dir.z);e.walk+=dt*7;}
+    if(e.type==='archer'&&dist>6.8){const dir=to.normalize();e.pos.addScaledVector(dir,-e.speed*.65*dt);}
+    if(e.type==='bat'){e.pos.y=e.baseY+1.1+Math.sin(state.time*3+e.walk)*.5;e.walk+=dt*2;}
+    if(e.type==='spirit'){e.pos.y=e.baseY+1.2+Math.sin(state.time*2.5+e.walk)*.35;e.walk+=dt*2;}
+    if(!['bat','spirit'].includes(e.type)){
+      const gy=groundAt(e.pos.x,e.pos.z);if(gy>-10)e.pos.y=gy;
+    }
+    if(e.type==='archer'&&dist<10&&e.cd<=0){
+      e.cd=1.8;spawnRing(e.pos,0xff7968,1.2,.34);
+      fireEnemyProjectile(e.pos.clone().setY(e.pos.y+1.2),player.root.position.clone().setY(1));
+    }else if(e.type==='spirit'&&dist<10&&e.cd<=0){
+      e.cd=1.8;spawnRing(e.pos,0xff7968,1.35,.34);
+      fireEnemyProjectile(e.pos.clone(),player.root.position.clone().setY(1));
+    }else if(dist<e.range&&e.cd<=0){
+      e.cd=e.type==='boss'?2.0:2.3;e.windup=e.type==='boss'?.5:.62;
+      spawnRing(e.pos,0xff5548,e.type==='boss'?2.3:1.55,.44);
+    }
+    if(environment.bounds){e.pos.x=THREE.MathUtils.clamp(e.pos.x,-environment.bounds.x,environment.bounds.x);e.pos.z=THREE.MathUtils.clamp(e.pos.z,environment.bounds.zMin,environment.bounds.zMax);}
+  }
+}
+const ARENA=true;
+function fireEnemyProjectile(from,to){
+  const color=0xff6d52;const m=mesh(scene,new THREE.IcosahedronGeometry(.12,1),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8}),from.x,from.y,from.z);
+  const vel=to.clone().sub(from).normalize().multiplyScalar(4.9);projectiles.push({mesh:m,vel,damage:7,owner:'enemy',life:2.4,color});
+}
+function updateProjectiles(dt){
+  for(let i=projectiles.length-1;i>=0;i--){
+    const p=projectiles[i];p.life-=dt;
+    if(p.homing&&p.target&&!p.target.dead){const dir=p.target.pos.clone().setY(p.target.pos.y+.9).sub(p.mesh.position).normalize();p.vel.lerp(dir.multiplyScalar(11),.34);}
+    p.mesh.position.addScaledVector(p.vel,dt);
+    if(p.owner==='player'){
+      const hit=enemies.find(e=>!e.dead&&e.pos.distanceTo(p.mesh.position)<e.radius+.25);
+      if(hit){damageEnemy(hit,p.damage,p.color);p.life=0;}
+    }else if(p.mesh.position.distanceTo(player.root.position.clone().setY(player.root.position.y+1))<.55){damagePlayer(p.damage);p.life=0;}
+    if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();projectiles.splice(i,1);}
+  }
+}
+function updateEffects(dt){
+  for(let i=effects.length-1;i>=0;i--){
+    const e=effects[i];e.life+=dt;const t=Math.min(1,e.life/e.dur);e.fn(e.obj,t,dt);
+    if(t>=1){
+      scene.remove(e.obj);
+      if(e.light){scene.remove(e.light);}
+      e.obj.traverse?.(o=>{
+        if(o.geometry)o.geometry.dispose();
+        if(o.material){const list=Array.isArray(o.material)?o.material:[o.material];list.forEach(m=>m.dispose?.());}
+      });
+      effects.splice(i,1);
+    }
+  }
+  for(let i=state.pending.length-1;i>=0;i--){const p=state.pending[i];p.t-=dt;if(p.t<=0){if(!p.e.dead)damageEnemy(p.e,p.damage,0xccecff);state.pending.splice(i,1);}}
+}
+function updateSnow(dt){
+  const wind=mapKey==='sword'?4.2:mapKey==='gate'?1.25:mapKey==='town'?.7:.25;
+  for(const s of snowfalls){const a=s.pts.geometry.attributes.position.array;for(let i=0;i<s.spd.length;i++){a[i*3+1]-=s.spd[i]*dt;a[i*3]+=(Math.sin(state.time*1.3+i)*.08*7+wind)*dt;if(a[i*3]>s.area*.5)a[i*3]-=s.area;if(a[i*3+1]<-2)a[i*3+1]=s.top;}s.pts.geometry.attributes.position.needsUpdate=true;}
+}
+function updateFoeTags(){
+  for(let i=0;i<enemies.length;i++){const e=enemies[i],tag=foeTags[i];if(!tag)continue;if(e.dead){tag.style.opacity=0;continue;}
+    const p=e.pos.clone().setY(e.pos.y+1.9).project(camera);const vis=p.z<1&&p.x>-1.2&&p.x<1.2&&p.y>-1.2&&p.y<1.2;
+    tag.style.opacity=vis?.9:0;tag.style.left=((p.x*.5+.5)*innerWidth)+'px';tag.style.top=((-p.y*.5+.5)*innerHeight)+'px';const bar=tag.querySelector('b');if(bar)bar.style.transform='scaleX('+Math.max(0,e.hp/e.maxHp)+')';}
+}
+function updateDrops(dt){
+  let nearest=null,nearestDist=3.0,nearestKind='drop';
+  for(const d of drops){
+    d.mesh.position.y=d.baseY+Math.sin(state.time*2.6+d.phase)*.12;
+    d.mesh.rotation.y+=dt*1.15;
+    d.core.rotation.x+=dt*1.4;d.core.rotation.z+=dt*.8;
+    d.shell.rotation.y-=dt*.9;d.halo.rotation.z+=dt*.55;
+    d.halo.scale.setScalar(1+Math.sin(state.time*3.4+d.phase)*.08);
+    d.light.intensity=4.5+Math.sin(state.time*4.2+d.phase)*1.2;
+    const distance=d.mesh.position.distanceTo(player.root.position);
+    if(distance<nearestDist){nearest=d;nearestDist=distance;}
+  }
+  for(const t of treasures){
+    t.mesh.position.y=t.baseY+Math.sin(state.time*2.1+t.phase)*.035;
+    t.lid.rotation.x=-.28+Math.sin(state.time*1.8+t.phase)*.025;
+    t.halo.rotation.z+=dt*.35;t.halo.scale.setScalar(1+Math.sin(state.time*2.8+t.phase)*.07);
+    t.lock.material.emissiveIntensity=1.2+Math.sin(state.time*4+t.phase)*.45;
+    t.light.intensity=4+Math.sin(state.time*3.5+t.phase)*1.1;
+    const distance=t.mesh.position.distanceTo(player.root.position);
+    if(distance<nearestDist){nearest=t;nearestDist=distance;nearestKind='treasure';}
+  }
+  const prompt=document.getElementById('pickupPrompt');
+  if(nearest&&state.mode==='playing'){
+    if(nearestKind==='treasure')prompt.textContent='按 E 开启 '+nearest.label+' · 内含'+(nearest.type==='remedy'?'雪参囊':'气机囊');
+    else prompt.textContent='按 E 拾取 '+nearest.label+(nearest.hp?' · 气血 +'+nearest.hp:'')+' · 气机 +'+nearest.energy;
+    prompt.classList.add('on');
+  }else prompt.classList.remove('on');
+}
+function updateEnv(dt){
+  if(!environment)return;
+  if(environment.mist)for(const m of environment.mist){
+    m.mesh.position.x=m.baseX+Math.sin(state.time*m.spd+m.phase)*2.4;
+    m.mesh.material.opacity=m.baseOp*(.82+Math.sin(state.time*.6+m.phase)*.18);
+  }
+  if(environment.runes)for(const r of environment.runes){
+    r.mesh.material.opacity=.3+Math.sin(state.time*1.6+r.phase)*.16;
+    if(!r.noSpin)r.mesh.rotation.z+=dt*(r.float?.08:.15);
+    if(r.float)r.mesh.position.y+=Math.sin(state.time*1.8+r.phase)*dt*.12;
+  }
+  if(environment.banners)for(const b of environment.banners){
+    b.mesh.rotation.y=Math.sin(state.time*1.1+b.phase)*.13;
+  }
+  if(environment.lanterns)for(const l of environment.lanterns){
+    l.light.intensity=8.5+Math.sin(state.time*3.1+l.mesh.position.x)*1.5;
+  }
+  if(environment.waterfalls)for(const w of environment.waterfalls){
+    w.material.opacity=.16+Math.sin(state.time*2.4+w.position.x)*.035;
+    w.scale.x=1+Math.sin(state.time*1.7+w.position.z)*.035;
+  }
+  if(environment.altarFire){
+    environment.altarFire.scale.set(1+Math.sin(state.time*7.2)*.08,1+Math.sin(state.time*9.1)*.12,1);
+    environment.altarLight.intensity=23+Math.sin(state.time*8.3)*5;
+  }
+  if(environment.embers)for(const e of environment.embers){
+    const t=(state.time+e.phase)%6.2;
+    e.mesh.position.set(e.baseX+Math.sin(t*1.3+e.phase)*.5,2+t*1.25,e.baseZ+Math.cos(t*.8)*.35);
+    e.mesh.material.opacity=Math.max(0,.7*(1-t/6.2));
+  }
+  if(environment.chains)for(let i=0;i<environment.chains.length;i++){
+    environment.chains[i].rotation.z=Math.sin(state.time*1.4+i*.7)*.08;
+  }
+}
+function updateCamera(dt){
+  if(state.mode==='intro'){
+    state.introAngle+=dt*.025;
+    const t=Math.min(6.3,state.time),ease=1-Math.pow(1-t/6.3,3);
+    const r=7.2-ease*1.5,a=.42+state.introAngle+ease*.25;
+    const p=player.root.position;
+    const target=new THREE.Vector3(p.x+.15,1.3+state.camPitch*.5,p.z-.25);
+    camera.position.set(p.x+Math.sin(a)*r,2.35+t*.08+state.camPitch*3.2,p.z+Math.cos(a)*r);
+    camera.lookAt(target);return;
+  }
+  const p=player.root.position,yaw=state.camYaw,pitch=state.camPitch;
+  const parkour=MAP.mode==='parkour',gate=mapKey==='gate';
+  const shoulder=state.camMode==='shoulder';
+  const baseBack=shoulder?(parkour?4.05:4.7):(parkour?7.7:(gate?11.5:8.2));
+  const back=baseBack*state.camDistance;
+  const height=(shoulder?(parkour?2.55:2.8):(parkour?5.2:(gate?6.5:5.7)))+pitch*(shoulder?2.8:3.8);
+  const side=shoulder?(charId==='yaoling'?1.2:charId==='zhenyue'?.76:.56):0;
+  const desired=new THREE.Vector3(
+    p.x+Math.sin(yaw)*back+Math.cos(yaw)*side,
+    Math.max(1.15,p.y)+height,
+    p.z+Math.cos(yaw)*back-Math.sin(yaw)*side
+  );
+  camera.position.lerp(desired,1-Math.exp(-dt*(shoulder?8.5:4.8)));
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const ahead=shoulder?1.45:3.5;
+  const look=new THREE.Vector3(
+    p.x+forward.x*ahead,
+    p.y+(shoulder?1.18:1.45)-pitch*.65,
+    p.z+forward.z*ahead
+  );
+  camera.lookAt(look);
+  if(state.shake>0){
+    const s=state.shake;camera.position.x+=(Math.random()-.5)*s;camera.position.y+=(Math.random()-.5)*s*.7;
+    camera.rotateZ((Math.random()-.5)*s*.035);state.shake=Math.max(0,state.shake-dt*.65);
+  }
+}
+function updateUI(){
+  document.getElementById('hpBar').style.transform='scaleX('+Math.max(0,player.hp/player.maxHp)+')';
+  document.getElementById('enBar').style.transform='scaleX('+Math.max(0,player.energy/player.maxEnergy)+')';
+  document.getElementById('shieldBar').style.transform='scaleX('+Math.max(0,player.shield/38)+')';
+  document.getElementById('hpValue').textContent=Math.ceil(player.hp);
+  document.getElementById('enValue').textContent=Math.ceil(player.energy);
+  document.getElementById('shieldValue').textContent=Math.ceil(player.shield)+' / 38';
+  document.getElementById('itemCount').textContent=player.items;
+  document.getElementById('foeCount').textContent=enemies.filter(e=>!e.dead).length;
+  skillButtons.forEach((b,i)=>{
+    if(i===0)return;
+    const cd=player.cooldowns[i-1];
+    b.classList.toggle('cool',cd>0);
+    b.classList.toggle('low',player.energy<skillCost(i-1));
+    b.querySelector('.cd').textContent=cd>0?Math.ceil(cd):'';
+  });
+  if(toastTimer>0){toastTimer-=1/60;if(toastTimer<=0)document.getElementById('toast').classList.remove('on');}
+}
+function tick(){
+  const dt=Math.min(clock.getDelta(),.05);state.time+=dt;
+  if(state.mode==='playing'){updatePlayer(dt);updateEnemies(dt);updateProjectiles(dt);updateEncounter();}
+  else if(state.mode==='intro'){animateIntro(dt);}
+  updateEffects(dt);updateSnow(dt);updateDrops(dt);updateEnv(dt);updateFoeTags();updateCamera(dt);updateUI();
+  if(environment.portal){
+    const u=environment.portal.userData;
+    if(u.ring)u.ring.rotation.z+=dt*.4;
+    if(u.rune)u.rune.rotation.z-=dt*.6;
+    if(u.glow)u.glow.material.opacity=.28+Math.sin(state.time*2.2)*.1;
+  }
+  pressed.clear();renderer.render(scene,camera);requestAnimationFrame(tick);
+}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+/* ---------------- 开始/重开 ---------------- */
+function beginBattle(){
+  if(state.mode==='playing')return;
+  state.mode='playing';state.playing=true;
+  document.body.classList.remove('intro-mode');
+  document.getElementById('intro').classList.add('leave');
+  setTimeout(()=>document.getElementById('intro').classList.add('hidden'),800);
+  const spawn=MAP.mode==='parkour'?environment.spawn:{x:0,y:0,z:4.8};
+  state.camMode='shoulder';state.camYaw=0;state.camPitch=.08;state.camDistance=1;
+  document.querySelector('#cameraMode b').textContent='越肩';
+  player.root.position.set(spawn.x,spawn.y,spawn.z);player.root.rotation.y=Math.PI;player.facing=Math.PI;playerModel.root.scale.setScalar(playerModel.restScale);
+  state.shake=0;player.invuln=0;player.dash=0;
+  shieldBubble.visible=false;blockArc.visible=false;
+  playerModel.root.position.copy(player.root.position);
+  if(!state.seeded){
+    state.seeded=true;
+    spawnDrop(new THREE.Vector3(spawn.x+2.4,spawn.y,spawn.z-1.8),'energy');
+  }
+  startWave(0);toast(MAP.name,MAP.objective,1.5);
+}
+document.getElementById('enterBtn').addEventListener('click',beginBattle);
+document.getElementById('retryBtn').addEventListener('click',()=>location.reload());
+document.getElementById('resultWorld').setAttribute('href','world.html?char='+charId);
+if(autoStart)beginBattle();
+
+window.G={scene,camera,renderer,player,playerModel,environment,enemies,drops,treasures,state,mapKey,charId,route:(LEVEL_ROUTES[mapKey]||LEVEL_ROUTES.gate),routeLength:(LEVEL_ROUTES[mapKey]||LEVEL_ROUTES.gate).length,startEncounter:startWave,spawnEnemy,begin:beginBattle,castSkill,basicAttack,dodge:dodgeRoll,damage:damagePlayer,damageEnemy,interact,groundAt,skillCost,toggleCamera:toggleCameraMode,
+  step(n=1,dt=1/60){for(let i=0;i<n;i++){if(state.mode==='playing'){updatePlayer(dt);updateEnemies(dt);updateProjectiles(dt);updateEncounter();}updateEffects(dt);updateDrops(dt);updateCamera(dt);updateUI();pressed.clear();}},
+  press(...codes){codes.forEach(c=>pressed.add(c));keys.add(codes[codes.length-1]);}
+};
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
