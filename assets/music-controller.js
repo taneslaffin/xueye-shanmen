@@ -18,14 +18,18 @@
   var userEnabled = true;
 
   try {
-    userEnabled = localStorage.getItem(STORAGE_KEY) !== '0';
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (_) {}
+  try {
+    var sessionValue = sessionStorage.getItem(STORAGE_KEY);
+    userEnabled = sessionValue === null ? true : sessionValue !== '0';
   } catch (_) {
     userEnabled = true;
   }
 
   function persistPreference() {
     try {
-      localStorage.setItem(STORAGE_KEY, userEnabled ? '1' : '0');
+      sessionStorage.setItem(STORAGE_KEY, userEnabled ? '1' : '0');
     } catch (_) {}
   }
 

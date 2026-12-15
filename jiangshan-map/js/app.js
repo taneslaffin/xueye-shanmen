@@ -498,7 +498,9 @@
           if (this.embed || this.musicPlaying) return;
           let enabled = true;
           try {
-            enabled = localStorage.getItem('snowgate.music.enabled') !== '0';
+            localStorage.removeItem('snowgate.music.enabled');
+            const sessionValue = sessionStorage.getItem('snowgate.music.enabled');
+            enabled = sessionValue === null ? true : sessionValue !== '0';
           } catch (_) {}
           if (enabled) this._playCurrentMusicTrack();
         }, 450);
@@ -9032,12 +9034,12 @@
         this.musicPlaying = false;
         this._stopMusicSource();
         try {
-          localStorage.setItem('snowgate.music.enabled', '0');
+          sessionStorage.setItem('snowgate.music.enabled', '0');
         } catch (_) {}
         this._updateMusicUi();
       } else {
         try {
-          localStorage.setItem('snowgate.music.enabled', '1');
+          sessionStorage.setItem('snowgate.music.enabled', '1');
         } catch (_) {}
         this._playCurrentMusicTrack();
       }
