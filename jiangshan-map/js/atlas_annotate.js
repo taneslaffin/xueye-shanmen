@@ -101,8 +101,8 @@
     let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
     for (let i = 1; i < pts.length - 1; i += 1) {
       const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
-      const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
-      d += ` Q ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
+      const midY = (pts[i][1] + pts[i + 1][1]) * 0.5;
+      d += ` Q ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${mx.toFixed(2)} ${midY.toFixed(2)}`;
     }
     const last = pts[pts.length - 1];
     d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;

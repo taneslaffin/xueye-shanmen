@@ -84,7 +84,7 @@
   </div>
   <div class="tools">
     <a class="btn" href="world.html" id="backGame">返回云海</a>
-    <a class="btn gold" href="jiangshan-map/index.html" target="_blank" rel="noopener">全屏打开 ↗</a>
+    <a class="btn gold" href="jiangshan-map/atlas-map.html">打开江山时序 ↗</a>
   </div>
 </header>
 
@@ -98,19 +98,14 @@
     <div class="realm-grid" id="realmGrid"></div>
     <div class="route-row">
       <div><b>路线 B · 纸上山河</b><span id="paperProgress">山河印 0 / 4 · 折纸探索路线</span></div>
-      <a class="btn gold" href="paper-route/index.html">进入纸上山河</a>
+      <a class="btn gold" href="paper-route/paper.html">进入纸上山河</a>
     </div>
     <div class="reward-actions">
       <a class="btn gold" href="world.html" id="backWorld">继续六境试炼</a>
       <a class="btn" href="index.html#characters">返回角色库</a>
     </div>
-    <p class="footnote">通关记录保存在当前浏览器中。六座岛屿全部完成后，本页面会自动换成《江山时序》完整地图。</p>
+    <p class="footnote">通关记录保存在当前浏览器中。完成任一终局路线后，本页面会自动进入《江山时序》完整地图。</p>
   </article>
-</section>
-
-<section id="frameWrap" aria-label="江山时序完整地图">
-  <div id="frameLoading"><div class="loader"><i></i><b>展 卷 江 山</b><span>正在载入完整历史舆图</span></div></div>
-  <iframe id="atlasFrame" title="江山时序 · 中国历史地图时间轴" loading="eager"></iframe>
 </section>
 
 <script>
@@ -151,15 +146,7 @@
       localStorage.setItem('snowgate.atlas.unlocked', '1');
       if (paperDone) localStorage.setItem('snowgate.atlas.route.paper', '1');
     } catch (e) {}
-    document.getElementById('locked').style.display = 'none';
-    document.getElementById('frameWrap').classList.add('on');
-    const frame = document.getElementById('atlasFrame');
-    const loading = document.getElementById('frameLoading');
-    frame.addEventListener('load', () => {
-      setTimeout(() => loading.classList.add('done'), 350);
-      setTimeout(() => { loading.style.display = 'none'; }, 1100);
-    });
-    frame.src = './jiangshan-map/index.html?lang=zh';
+    location.replace('./jiangshan-map/atlas-map.html?lang=zh');
   }
 </script>
 </body>

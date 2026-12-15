@@ -3421,7 +3421,7 @@
         const t = 0.57;
         const mt = 1 - t;
         const mx = mt * mt * x1 + 2 * mt * t * cx + t * t * x2;
-        const my = mt * mt * y1 + 2 * mt * t * cy + t * t * y2;
+        const midY = mt * mt * y1 + 2 * mt * t * cy + t * t * y2;
         const tx = 2 * mt * (cx - x1) + 2 * t * (x2 - cx);
         const ty = 2 * mt * (cy - y1) + 2 * t * (y2 - cy);
         let pathLen = 0;
@@ -3439,7 +3439,7 @@
         return {
           d: `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
           mx,
-          my,
+          midY,
           angleDeg: (Math.atan2(ty, tx) * 180) / Math.PI,
           chord,
           pathLen,
@@ -3449,7 +3449,7 @@
       let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
       const midSeg = Math.floor((pts.length - 1) * 0.5);
       let mx = (first[0] + last[0]) * 0.5;
-      let my = (first[1] + last[1]) * 0.5;
+      let midY = (first[1] + last[1]) * 0.5;
       let angleDeg = (Math.atan2(last[1] - first[1], last[0] - first[0]) * 180) / Math.PI;
       let pathLen = 0;
       for (let i = 0; i < pts.length - 1; i++) {
@@ -3475,13 +3475,13 @@
         }
         if (i === midSeg) {
           mx = 0.125 * p1[0] + 0.375 * cp1x + 0.375 * cp2x + 0.125 * p2[0];
-          my = 0.125 * p1[1] + 0.375 * cp1y + 0.375 * cp2y + 0.125 * p2[1];
+          midY = 0.125 * p1[1] + 0.375 * cp1y + 0.375 * cp2y + 0.125 * p2[1];
           const tx = 0.75 * (cp1x - p1[0]) + 1.5 * (cp2x - cp1x) + 0.75 * (p2[0] - cp2x);
           const ty = 0.75 * (cp1y - p1[1]) + 1.5 * (cp2y - cp1y) + 0.75 * (p2[1] - cp2y);
           angleDeg = (Math.atan2(ty, tx) * 180) / Math.PI;
         }
       }
-      return { d, mx, my, angleDeg, chord, pathLen };
+      return { d, mx, midY, angleDeg, chord, pathLen };
     }
 
     _renderCartographicTrajectory(segments, curIdx, accentColor = '#bd2d22', dimmed = false, opts = null) {
@@ -3497,7 +3497,7 @@
           {
             class: `journey-dir-mark${cls ? ' ' + cls : ''}`,
             'data-x': seg.mx.toFixed(1),
-            'data-y': seg.my.toFixed(1),
+            'data-y': seg.midY.toFixed(1),
             'data-rot': seg.angleDeg.toFixed(1),
           },
           this.grpJourney
@@ -3530,8 +3530,8 @@
         const placedMarks = [];
         for (const seg of segments) {
           if (seg.chord < 28) continue;
-          if (placedMarks.some(([px, py]) => Math.hypot(px - seg.mx, py - seg.my) < 22)) continue;
-          placedMarks.push([seg.mx, seg.my]);
+          if (placedMarks.some(([px, py]) => Math.hypot(px - seg.mx, py - seg.midY) < 22)) continue;
+          placedMarks.push([seg.mx, seg.midY]);
           appendChevron(seg, 'is-muted');
         }
         return;
@@ -3561,8 +3561,8 @@
         const placedMuted = [];
         for (const seg of passedSegs) {
           if (seg.chord < 26) continue;
-          if (placedMuted.some(([px, py]) => Math.hypot(px - seg.mx, py - seg.my) < 18)) continue;
-          placedMuted.push([seg.mx, seg.my]);
+          if (placedMuted.some(([px, py]) => Math.hypot(px - seg.mx, py - seg.midY) < 18)) continue;
+          placedMuted.push([seg.mx, seg.midY]);
           appendChevron(seg, 'is-muted');
         }
       }

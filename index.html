@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>雪夜山门 · 仙侠游戏门户</title>
 <style>
   :root{
@@ -25,6 +25,7 @@
     font-family:var(--sans);
     line-height:1.5;
     overflow-x:hidden;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   }
   button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
   a{color:inherit;text-decoration:none}
@@ -44,9 +45,9 @@
   /* ---------- 导航 ---------- */
   header.nav{
     position:fixed;top:0;left:0;right:0;z-index:60;
-    height:62px;
+    height:calc(62px + env(safe-area-inset-top, 0px));
     display:flex;align-items:center;justify-content:space-between;
-    padding:0 clamp(18px,4vw,48px);
+    padding:env(safe-area-inset-top, 0px) max(clamp(18px,4vw,48px), env(safe-area-inset-right, 0px)) 0 max(clamp(18px,4vw,48px), env(safe-area-inset-left, 0px));
     background:rgba(9,16,28,.55);
     backdrop-filter:blur(14px) saturate(140%);
     -webkit-backdrop-filter:blur(14px) saturate(140%);
@@ -204,7 +205,7 @@
   }
 
   /* ---------- 双途启卷入口 ---------- */
-  .launch{position:relative;z-index:1;min-height:100vh;min-height:100svh;padding:84px 22px 18px;overflow:hidden;background:#07111d}
+  .launch{position:relative;z-index:1;min-height:100vh;min-height:100svh;padding:calc(84px + env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px));overflow:hidden;background:#07111d}
   .launch-bg{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:1.08fr 1fr}
   .launch-world{position:relative;overflow:hidden}
   .launch-snow{
@@ -266,9 +267,9 @@
   .route-points{display:grid;gap:3px;margin:0 0 10px;padding:0;list-style:none;font-size:10px;color:#9fb7cb}
   .paper .route-points{color:#6e5f4d}
   .route-points li::before{content:"·";margin-right:7px;color:#ffcf8a;font-weight:700}.paper .route-points li::before{color:#a43d32}
-  .route-progress{margin-top:auto}
-  .route-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:10px;letter-spacing:.12em}
-  .route-progress-head b{font:600 12px/1 var(--serif);color:#eff7ff}.paper .route-progress-head b{color:#382f25}
+  .route-status{margin-top:auto}
+  .route-status-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:10px;letter-spacing:.12em}
+  .route-status-head b{font:600 12px/1 var(--serif);color:#eff7ff}.paper .route-status-head b{color:#382f25}
   .entry-bar{height:4px;border-radius:999px;background:rgba(144,177,206,.16);overflow:hidden}.paper .entry-bar{background:rgba(74,55,36,.14)}
   .entry-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#64b6dd,#aee7ff);transition:width .5s ease}
   .paper .entry-bar i{background:linear-gradient(90deg,#9c3d31,#c86a4c)}
@@ -317,13 +318,13 @@
   .flow-strip b{color:#ffcf8a;font:600 11px/1 var(--serif);margin-right:4px}
   .flow-strip i{font-style:normal;color:#70879d}
   @media(max-width:1080px){
-    .launch{padding-top:92px;overflow:auto}
+    .launch{padding-top:calc(92px + env(safe-area-inset-top, 0px));overflow:auto}
     .launch-grid{grid-template-columns:1fr 1fr}
     .reward-core{grid-column:1/-1;grid-row:2;max-width:620px;width:100%;justify-self:center}
     .route-card{min-height:0}.launch-lower{grid-template-columns:1fr}.continue-dock{justify-content:center}
   }
   @media(max-width:720px){
-    .launch{padding:84px 14px 22px}.launch-bg{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+    .launch{padding:calc(112px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px))}.launch-bg{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
     .launch-grid{grid-template-columns:1fr}.reward-core{grid-column:auto;grid-row:auto}
     .route-card{padding:21px}.route-desc{min-height:0}
     .flow-strip{border-radius:12px;flex-wrap:wrap;gap:6px}.flow-strip i{display:none}
@@ -419,7 +420,7 @@
   .page{
     position:relative;z-index:1;
     min-height:100vh;min-height:100svh;
-    padding:104px clamp(20px,5vw,60px) 80px;
+    padding:calc(104px + env(safe-area-inset-top, 0px)) max(clamp(20px,5vw,60px), env(safe-area-inset-right, 0px)) calc(80px + env(safe-area-inset-bottom, 0px)) max(clamp(20px,5vw,60px), env(safe-area-inset-left, 0px));
     background:
       radial-gradient(90% 55% at 50% 0%,rgba(34,66,104,.32),transparent 68%),
       linear-gradient(180deg,#0a111d 0%,#0b1220 42%,#070c16 100%);
@@ -935,7 +936,7 @@
   }
   @media (max-width:700px){
     .char-grid{grid-template-columns:1fr}
-    .page{padding-top:86px;padding-bottom:56px}
+    .page{padding-top:calc(86px + env(safe-area-inset-top, 0px));padding-bottom:calc(56px + env(safe-area-inset-bottom, 0px))}
     .detail-grid{grid-template-columns:1fr}
     .stage-shell{width:100%;max-width:430px;margin:0 auto}
     .stage-tabs{max-width:430px;margin:14px auto 0}
@@ -972,11 +973,11 @@
     <button class="nav-item" data-view="bag">角色背包</button>
     <button class="nav-item" data-view="guide">玩法指南</button>
     <button class="nav-item" data-view="settings">设置</button>
-    <a class="nav-item" href="preview3d.html" target="_blank" rel="noopener"
+    <a class="nav-item" href="preview3d.html"
        style="text-decoration:none;display:inline-flex;align-items:center">3D 预览 ↗</a>
-    <a class="nav-item" href="scene3d.html" target="_blank" rel="noopener"
+    <a class="nav-item" href="scene3d.html"
        style="text-decoration:none;display:inline-flex;align-items:center">宗门实景 ↗</a>
-    <a class="nav-item" href="world.html?char=male" target="_blank" rel="noopener"
+    <a class="nav-item" href="world.html?char=male"
        style="text-decoration:none;display:inline-flex;align-items:center">六境闯关 ↗</a>
   </nav>
 </header>
@@ -1039,8 +1040,8 @@
               <li>WASD 移动 · J 普攻 · 1–4 技能</li>
               <li>K 跳跃 · L 闪避 · 右键格挡</li>
             </ul>
-            <div class="route-progress">
-              <div class="route-progress-head"><span>六境进度</span><b id="entryCombatCount">0 / 6</b></div>
+            <div class="route-status">
+              <div class="route-status-head"><span>六境进度</span><b id="entryCombatCount">0 / 6</b></div>
               <div class="entry-bar"><i id="entryCombatBar"></i></div>
               <a class="entry-btn" id="entryCombatBtn" href="world.html?char=male">进入六境试炼 →</a>
             </div>
@@ -1050,7 +1051,7 @@
             <div class="core-kicker">共同终局奖励</div>
             <div class="core-seal">图</div>
             <h2>中国历史地图<b>《江山时序》</b></h2>
-            <p id="rewardProgress">六境 6/6 或山河印 4/4，任意完成一条路线即可解锁。</p>
+            <p id="rewardNote">六境 6/6 或山河印 4/4，任意完成一条路线即可解锁。</p>
             <div class="unlock-rule"><span>六境 6/6</span><i>或</i><span>山河印 4/4</span></div>
             <a href="atlas.html" id="rewardLink">查看解锁条件 →</a>
           </article>
@@ -1067,8 +1068,8 @@
               <li>WASD / 方向键行走 · 鼠标环视</li>
               <li>点击折叠 / 展开纸艺世界</li>
             </ul>
-            <div class="route-progress">
-              <div class="route-progress-head"><span>四印进度</span><b id="entryPaperCount">0 / 4</b></div>
+            <div class="route-status">
+              <div class="route-status-head"><span>四印进度</span><b id="entryPaperCount">0 / 4</b></div>
               <div class="entry-bar"><i id="entryPaperBar"></i></div>
               <div class="entry-seals">
                 <span class="entry-seal" data-entry-seal="山">山</span>
@@ -1076,7 +1077,7 @@
                 <span class="entry-seal" data-entry-seal="水">水</span>
                 <span class="entry-seal" data-entry-seal="卷">卷</span>
               </div>
-              <a class="entry-btn" id="entryPaperBtn" href="paper-route/index.html">走纸上山河 →</a>
+              <a class="entry-btn" id="entryPaperBtn" href="paper-route/paper.html">走纸上山河 →</a>
             </div>
           </article>
         </div>
@@ -1151,7 +1152,7 @@
         <div class="demo-head"><h3>角色演示短片</h3><span>设定集 09_演示视频 · H.264 网页渲染版</span></div>
         <div class="demo-grid">
           <div class="player">
-            <video id="demoVideo" controls muted loop playsinline preload="auto"></video>
+            <video id="demoVideo" controls muted loop playsinline webkit-playsinline t7-video-player-type="h5" preload="metadata"></video>
             <div class="player-empty" id="playerEmpty"></div>
           </div>
           <div class="playlist" id="playlist"></div>
@@ -1361,7 +1362,6 @@
     views.forEach(function(v){ v.classList.toggle("active", v === target); });
     navItems.forEach(function(b){ b.classList.toggle("active", b.dataset.view === navKey); });
     window.scrollTo(0,0);
-    try{ history.replaceState(null,"","#" + navKey); }catch(e){}
   }
 
   document.addEventListener("click", function(e){
@@ -1574,6 +1574,19 @@
       b.classList.toggle("active", idx === i);
     });
   }
+
+  var resumeDemoOnShow = false;
+  document.addEventListener("visibilitychange", function(){
+    if(!demoVideo) return;
+    if(document.hidden){
+      resumeDemoOnShow = !demoVideo.paused && !demoVideo.ended;
+      demoVideo.pause();
+    } else if(resumeDemoOnShow){
+      resumeDemoOnShow = false;
+      var p = demoVideo.play();
+      if(p && p.catch) p.catch(function(){});
+    }
+  });
 
   function renderVideos(){
     playlistEl.innerHTML = "";
@@ -2109,7 +2122,7 @@
   var charIndex = Math.max(0, CHARS.findIndex(function(c){return c.id===charId;}));
   if(charIndex<0) charIndex=3;
   var rewardBox=document.getElementById('finalReward');
-  var rewardText=document.getElementById('rewardProgress');
+  var rewardText=document.getElementById('rewardNote');
   var rewardLink=document.getElementById('rewardLink');
   var continueBtn=document.getElementById('entryContinue');
   function renderEntry(){
@@ -2157,7 +2170,7 @@
     if(hasProgress){
       var last=ls('snowgate.lastRoute')||'combat';
       var goPaper=paperDone?(last==='paper'):(combatDone||last==='paper');
-      continueBtn.href=goPaper?'paper-route/index.html':combatUrl;
+      continueBtn.href=goPaper?'paper-route/paper.html':combatUrl;
       continueBtn.textContent=goPaper?'继续纸上山河 →':'继续六境试炼 →';
       continueBtn.dataset.target=goPaper?'paper':'combat';
     }
@@ -2179,5 +2192,6 @@
   renderEntry();
 })();
 </script>
+<script src="assets/music-controller.js" data-track="assets/audio/wangyue_zhishi.mp3" data-music-offset="72"></script>
 </body>
 </html>

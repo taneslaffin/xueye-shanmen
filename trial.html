@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>雪夜山门 · 六境试炼</title>
 <style>
   :root{
@@ -13,7 +13,8 @@
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0;overflow:hidden;background:#040810;color:var(--ink);
-    font-family:var(--sans);-webkit-font-smoothing:antialiased}
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #app{position:fixed;inset:0}
   canvas{display:block;width:100%;height:100%}
   button{font:inherit;color:inherit}
@@ -21,7 +22,7 @@
 
   .topbar{
     position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:flex-start;
-    justify-content:space-between;padding:22px 28px;pointer-events:none;
+    justify-content:space-between;padding:calc(22px + env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) 22px max(28px, env(safe-area-inset-left, 0px));pointer-events:none;
     background:linear-gradient(180deg,rgba(3,7,13,.9),transparent)
   }
   .topbar>*{pointer-events:auto}
@@ -200,7 +201,7 @@
   @media(max-width:780px){
     .topbar{padding:14px}.level-head h1{font-size:18px}.who{display:none}
     .vitals{left:14px;top:72px;width:190px;padding:8px 10px}.objective{top:75px;min-width:220px}
-    #waveInfo{right:14px;top:78px}#skills{bottom:12px;gap:5px}.skill{width:55px;height:64px}
+    #waveInfo{right:14px;top:78px}#skills{bottom:calc(12px + env(safe-area-inset-bottom, 0px));gap:5px}.skill{width:55px;height:64px}
     .skill.basic{width:61px}.skill .nm{font-size:8px}#controls{display:none}
     .intro{justify-content:center;padding:20px;background:rgba(3,7,12,.66)}.intro-card{width:100%}
     #caveGuide{top:152px}
@@ -2873,5 +2874,6 @@ window.G={scene,camera,renderer,player,playerModel,environment,enemies,drops,tre
 
 requestAnimationFrame(tick);
 </script>
+<script src="assets/music-controller.js" data-track="assets/audio/xuejian_luorufanchen.mp3" data-music-offset="154"></script>
 </body>
 </html>

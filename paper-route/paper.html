@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>纸上山河 · 雪夜山门第二条终局路线</title>
 <style>
   :root{
@@ -11,11 +11,11 @@
     --sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#cfc8b7;color:var(--ink);font-family:var(--sans)}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#cfc8b7;color:var(--ink);font-family:var(--sans);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
   canvas:active{cursor:grabbing}
   .paper-ui{position:fixed;inset:0;z-index:8;pointer-events:none}
-  .paper-top{position:absolute;left:20px;right:20px;top:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .paper-top{position:absolute;left:max(20px, env(safe-area-inset-left, 0px));right:max(20px, env(safe-area-inset-right, 0px));top:calc(16px + env(safe-area-inset-top, 0px));display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
   .paper-brand{display:flex;align-items:center;gap:12px;padding:9px 13px 9px 10px;border-radius:6px;
     background:rgba(242,232,210,.86);border:1px solid rgba(65,48,35,.28);
     box-shadow:0 8px 22px rgba(68,48,30,.16);backdrop-filter:blur(8px);pointer-events:auto}
@@ -129,5 +129,6 @@
 </section>
 
 <script type="module" src="./scene.js"></script>
+<script src="../assets/music-controller.js" data-track="../assets/audio/shengsheng_shishi_ai.mp3" data-music-offset="72"></script>
 </body>
 </html>

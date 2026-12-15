@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>雪夜山门 · 3D 资产预览</title>
 <style>
   :root{
@@ -18,13 +18,13 @@
   canvas{display:block}
   .hud{position:absolute;z-index:5;pointer-events:none}
   .top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
-    padding:26px 30px;background:linear-gradient(180deg,rgba(4,7,13,.85),transparent)}
+    padding:calc(26px + env(safe-area-inset-top, 0px)) max(30px, env(safe-area-inset-right, 0px)) 26px max(30px, env(safe-area-inset-left, 0px));background:linear-gradient(180deg,rgba(4,7,13,.85),transparent)}
   .title{font-size:22px;letter-spacing:.24em;font-weight:600}
   .title small{display:block;margin-top:7px;font-size:11px;letter-spacing:.18em;color:var(--dim);font-family:system-ui,sans-serif}
   .tag{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.1em;color:var(--dim);
     border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(10,18,30,.5)}
   .bottom{left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;
-    padding:26px;background:linear-gradient(0deg,rgba(4,7,13,.88),transparent);pointer-events:auto}
+    padding:26px max(26px, env(safe-area-inset-right, 0px)) calc(26px + env(safe-area-inset-bottom, 0px)) max(26px, env(safe-area-inset-left, 0px));background:linear-gradient(0deg,rgba(4,7,13,.88),transparent);pointer-events:auto}
   .btn{pointer-events:auto;cursor:pointer;font-family:system-ui,sans-serif;font-size:12.5px;letter-spacing:.08em;
     color:var(--ink);background:rgba(14,24,38,.72);border:1px solid var(--line);
     border-radius:6px;padding:9px 16px;transition:.18s}

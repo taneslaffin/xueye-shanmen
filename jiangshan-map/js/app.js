@@ -413,7 +413,10 @@
       this.playHoldTicks = 0;
       this.musicPlaying = false;
       this.musicTrackIdx = 0;
-      this.musicAudio = null;
+      this.musicCtx = null;
+      this.musicGain = null;
+      this.musicSource = null;
+      this.musicBufferCache = {};
       this.terrainMode = true;
       this.hydroData = window.HYDRO_DATA || { rivers: [], lakes: [] };
       this.activeTrace = null;
@@ -465,6 +468,7 @@
           ? window.innerWidth
           : undefined;
       this._bindDom();
+      this._bindVisibilityAudio();
       this._runWithDeferredTypography(() => {
         this._applyCamera(true);
         this._buildTerrainRivers();
@@ -490,6 +494,14 @@
           this.dynastyIdx = this._findDynastyIndex(this.year);
         }
         this._bootDone = true;
+        setTimeout(() => {
+          if (this.embed || this.musicPlaying) return;
+          let enabled = true;
+          try {
+            enabled = localStorage.getItem('snowgate.music.enabled') !== '0';
+          } catch (_) {}
+          if (enabled) this._playCurrentMusicTrack();
+        }, 450);
         this._restoreFromQuery({ skipLinkedYearJump: linkedYear !== null && !hasLocateBoot });
         if (!this.grpSettlements.firstChild) {
           this.jumpToYear(this.year);
@@ -515,28 +527,26 @@
       setTimeout(() => this._releaseDeferredLoads(), 6000);
     }
 
-    _activateOptionalWebfonts() {
-      if (typeof window === 'undefined' || typeof document === 'undefined' || !document.querySelectorAll) return;
-      // Activate Google Fonts only after window.load (with media="print" onload="this.media='all'")
-      // so unreachable font hosts never block first paint, DOMContentLoaded, or load.
-      // Mainland China timezones route through the fonts.loli.net mirror since fonts.googleapis.com is TCP-blackholed.
-      let tz = '';
-      try {
-        tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
-      } catch (_) {}
-      const useCnMirror = /^asia\/(shanghai|chongqing|chungking|harbin|urumqi|kashgar)$/.test(tz);
-      const run = () => {
-        document.querySelectorAll('link[data-font-href]').forEach((lnk) => {
-          let url = lnk.getAttribute('data-font-href');
-          if (!url || lnk.getAttribute('href')) return;
-          if (useCnMirror) url = url.replace(/^https:\/\/fonts\.googleapis\.com\//, 'https://fonts.loli.net/');
-          lnk.setAttribute('href', url);
-        });
+    _activateOptionalWebfonts() {}
+
+    _bindVisibilityAudio() {
+      if (this._visibilityAudioBound || typeof document === 'undefined') return;
+      this._visibilityAudioBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (!this.musicCtx) return;
+        if (document.hidden) {
+          this.musicCtx.suspend().catch(() => {});
+        } else if (this.musicPlaying) {
+          this.musicCtx.resume().catch(() => {});
+        }
+      });
+      const wakeMusic = () => {
+        if (!document.hidden && this.musicCtx && this.musicCtx.state === 'suspended') {
+          this.musicCtx.resume().catch(() => {});
+        }
       };
-      if (document.readyState === 'complete') setTimeout(run, 100);
-      else if (typeof window.addEventListener === 'function') {
-        window.addEventListener('load', () => setTimeout(run, 100), { once: true });
-      }
+      document.addEventListener('pointerdown', wakeMusic, { capture: true, passive: true });
+      document.addEventListener('keydown', wakeMusic, { capture: true });
     }
 
     _releaseDeferredLoads() {
@@ -553,13 +563,6 @@
       const startBackgroundWarmup = () => {
         if (backgroundWarmupStarted) return;
         backgroundWarmupStarted = true;
-        this._activateOptionalWebfonts();
-        const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
-        const constrainedLink = Boolean(
-          conn && (conn.saveData || /(^|-)2g$|^3g$/.test(conn.effectiveType || ''))
-        );
-        // On 2G/3G or Data Saver, fetch heavy bundles only on-demand when the user switches eras or opens lore.
-        if (constrainedLink) return;
         const scheduleIdle =
           typeof window.requestIdleCallback === 'function'
             ? (fn) => window.requestIdleCallback(fn, { timeout: 400 })
@@ -676,19 +679,9 @@
       }
     }
 
-    _loadScriptOnce(src) {
-      if (typeof document === 'undefined' || !document.head) return Promise.resolve();
-      return new Promise((resolve) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.async = true;
-        s.onload = () => resolve();
-        s.onerror = () => {
-          if (typeof s.remove === 'function') s.remove();
-          resolve();
-        };
-        document.head.appendChild(s);
-      });
+    _loadScriptOnce() {
+      // All runtime modules are loaded statically in the package.
+      return Promise.resolve();
     }
 
     _lazyAssetUrl(relPath, datasetKey) {
@@ -2093,38 +2086,7 @@
     }
 
     _syncUrlLangParam() {
-      if (this.embed) return;
-      if (this._urlSyncArmed) {
-        this._writeUrlState();
-        return;
-      }
-      if (
-        typeof window === 'undefined' ||
-        typeof location === 'undefined' ||
-        !window.history ||
-        typeof window.history.replaceState !== 'function'
-      ) {
-        return;
-      }
-      try {
-        const params = new URLSearchParams(location.search);
-        if (this.locale === 'en') {
-          params.set('lang', 'en');
-        } else if (this.locale === 'zh-tw') {
-          params.set('lang', 'zh-tw');
-        } else if (this.defaultLocale && this.defaultLocale !== 'zh') {
-          params.set('lang', 'zh');
-        } else {
-          params.delete('lang');
-        }
-        const qs = params.toString();
-        const nextSearch = qs ? `?${qs}` : '';
-        const nextUrl = `${location.pathname || '/'}${nextSearch}${location.hash || ''}`;
-        const curUrl = `${location.pathname || '/'}${location.search || ''}${location.hash || ''}`;
-        if (nextUrl !== curUrl) {
-          window.history.replaceState(window.history.state || null, '', nextUrl);
-        }
-      } catch (_) {}
+      return;
     }
 
     // The URL mirrors what the user is looking at, so refresh and share land on the same view.
@@ -2160,23 +2122,7 @@
     }
 
     _writeUrlState() {
-      if (
-        this.embed ||
-        typeof window === 'undefined' ||
-        typeof location === 'undefined' ||
-        !window.history ||
-        typeof window.history.replaceState !== 'function'
-      ) {
-        return;
-      }
-      try {
-        // Commas are legal in a query string; keep person=a,b / trace=lng,lat readable.
-        const qs = this._urlStateParams().toString().replace(/%2C/gi, ',');
-        const nextUrl = `${location.pathname || '/'}${qs ? `?${qs}` : ''}${location.hash || ''}`;
-        const curUrl = `${location.pathname || '/'}${location.search || ''}${location.hash || ''}`;
-        // replaceState, not pushState: scrubbing the timeline must not flood the Back button.
-        if (nextUrl !== curUrl) window.history.replaceState(window.history.state || null, '', nextUrl);
-      } catch (_) {}
+      return;
     }
 
     _scheduleUrlSync() {
@@ -2338,7 +2284,7 @@
       frame.appendChild(badge);
 
       const open = make('a', 'embed-open', 'embed-chip', en ? 'Open the Final Realm Atlas ↗' : this._zh('打开终局舆图 ↗'));
-      open.target = '_blank';
+      open.target = '_self';
       open.rel = 'noopener';
       const refreshHref = () => {
         open.href = this._embedOpenUrl();
@@ -2401,12 +2347,12 @@
         // Home = a clean URL in the current language; this is the "reset" entry point.
         homeLink.href =
           this.locale === 'en'
-            ? './?lang=en'
+            ? './atlas-map.html?lang=en'
             : this.locale === 'zh-tw'
-              ? './?lang=zh-tw'
+              ? './atlas-map.html?lang=zh-tw'
               : this.defaultLocale && this.defaultLocale !== 'zh'
-                ? './?lang=zh'
-                : './';
+                ? './atlas-map.html?lang=zh'
+                : './atlas-map.html';
         homeLink.title = this.locale === 'en' ? 'Back to Atlas home' : this._zh('回到终局舆图首页');
       }
       this._id('txt-subtitle').textContent =
@@ -9001,77 +8947,98 @@
       return (window.ATLAS_LORE_DATA && window.ATLAS_LORE_DATA.GUQIN_TRACKS) || [];
     }
 
-    _ensureMusicAudio() {
-      if (this.musicAudio) return this.musicAudio;
-      const audio = new Audio();
-      audio.preload = 'auto';
-      audio.playsInline = true;
-      audio.volume = 0.48;
-      audio.addEventListener('ended', () => {
-        if (this.musicPlaying) this.nextMusicTrack();
-      });
-      audio.addEventListener('error', () => {
-        this._handleMusicLoadError(audio._playSeq);
-      });
-      this.musicAudio = audio;
-      return audio;
+    _ensureMusicContext() {
+      const AudioCtor =
+        typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
+      if (!AudioCtor) return null;
+      if (!this.musicCtx) {
+        this.musicCtx = new AudioCtor();
+        this.musicGain = this.musicCtx.createGain();
+        this.musicGain.gain.value = 0.48;
+        this.musicGain.connect(this.musicCtx.destination);
+      }
+      return this.musicCtx;
     }
 
-    _handleMusicLoadError(seq) {
-      if (!this.musicPlaying || seq !== this._musicPlaySeq) return;
-      const tracks = HistoricalAtlasController.GUQIN_TRACKS;
-      const t = tracks.length ? tracks[this.musicTrackIdx % tracks.length] : null;
-      const audio = this.musicAudio;
-      if (audio && t && t.ogg && !audio._triedFallback) {
-        audio._triedFallback = true;
-        const nextSeq = (this._musicPlaySeq = (this._musicPlaySeq || 0) + 1);
-        audio._playSeq = nextSeq;
-        audio.src = t.ogg;
-        audio.play().catch((err) => {
-          if (err && err.name === 'AbortError') return;
-          if (nextSeq !== this._musicPlaySeq) return;
-          this.musicPlaying = false;
-          audio.pause();
-          this._updateMusicUi();
-        });
-      } else {
-        this.musicPlaying = false;
-        if (audio) audio.pause();
-        this._updateMusicUi();
-      }
+    _stopMusicSource() {
+      if (!this.musicSource) return;
+      try {
+        this.musicSource.onended = null;
+        this.musicSource.stop();
+      } catch (_) {}
+      try {
+        this.musicSource.disconnect();
+      } catch (_) {}
+      this.musicSource = null;
     }
 
     _playCurrentMusicTrack() {
       const tracks = HistoricalAtlasController.GUQIN_TRACKS;
-      const t = tracks.length ? tracks[this.musicTrackIdx % tracks.length] : null;
-      if (!t) return;
+      const track = tracks.length ? tracks[this.musicTrackIdx % tracks.length] : null;
+      if (!track || !track.mp3) return;
       const seq = (this._musicPlaySeq = (this._musicPlaySeq || 0) + 1);
-      const audio = this._ensureMusicAudio();
-      audio._triedFallback = false;
-      audio._playSeq = seq;
-      audio.src = t.mp3;
+      const ctx = this._ensureMusicContext();
+      if (!ctx) {
+        this.musicPlaying = false;
+        this._updateMusicUi();
+        return;
+      }
+      this._stopMusicSource();
       this.musicPlaying = true;
       this._updateMusicUi();
-      audio.play().catch((err) => {
-        if (err && err.name === 'AbortError') return;
-        if (err && err.name === 'NotAllowedError') {
-          if (seq === this._musicPlaySeq) {
-            this.musicPlaying = false;
-            this._updateMusicUi();
-          }
-          return;
-        }
-        this._handleMusicLoadError(seq);
-      });
+      ctx.resume().catch(() => {});
+      const cached = this.musicBufferCache[track.mp3];
+      const loadBuffer = cached
+        ? Promise.resolve(cached)
+        : fetch(track.mp3)
+            .then((response) => {
+              if (!response.ok) throw new Error('music-load-failed');
+              return response.arrayBuffer();
+            })
+            .then(
+              (data) =>
+                new Promise((resolve, reject) => {
+                  ctx.decodeAudioData(data, resolve, reject);
+                })
+            )
+            .then((buffer) => {
+              this.musicBufferCache[track.mp3] = buffer;
+              return buffer;
+            });
+      loadBuffer
+        .then((buffer) => {
+          if (seq !== this._musicPlaySeq || !this.musicPlaying) return;
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(this.musicGain);
+          source.onended = () => {
+            if (seq !== this._musicPlaySeq || !this.musicPlaying) return;
+            this._stopMusicSource();
+            this.nextMusicTrack();
+          };
+          this.musicSource = source;
+          source.start();
+        })
+        .catch(() => {
+          if (seq !== this._musicPlaySeq) return;
+          this.musicPlaying = false;
+          this._updateMusicUi();
+        });
     }
 
     toggleMusic() {
       if (this.musicPlaying) {
         this._musicPlaySeq = (this._musicPlaySeq || 0) + 1;
         this.musicPlaying = false;
-        if (this.musicAudio) this.musicAudio.pause();
+        this._stopMusicSource();
+        try {
+          localStorage.setItem('snowgate.music.enabled', '0');
+        } catch (_) {}
         this._updateMusicUi();
       } else {
+        try {
+          localStorage.setItem('snowgate.music.enabled', '1');
+        } catch (_) {}
         this._playCurrentMusicTrack();
       }
     }
@@ -9080,11 +9047,8 @@
       const tracks = HistoricalAtlasController.GUQIN_TRACKS;
       if (!tracks.length) return;
       this.musicTrackIdx = (this.musicTrackIdx + 1) % tracks.length;
-      if (this.musicPlaying) {
-        this._playCurrentMusicTrack();
-      } else {
-        this._updateMusicUi();
-      }
+      if (this.musicPlaying) this._playCurrentMusicTrack();
+      else this._updateMusicUi();
     }
 
     _updateMusicUi() {
@@ -9098,18 +9062,18 @@
       const trackName = this.locale === 'en' ? cur.en : this._zh(cur.zh);
       btn.classList.toggle('is-active', this.musicPlaying);
       if (this.musicPlaying) {
-        lbl.textContent = this.locale === 'en' ? `Guqin · ${trackName}` : this._zh(`雅乐 · ${cur.zh}`);
+        lbl.textContent = this.locale === 'en' ? `Music · ${trackName}` : this._zh(`音乐 · ${cur.zh}`);
       } else {
-        lbl.textContent = this.locale === 'en' ? 'Guqin' : this._zh('雅乐');
+        lbl.textContent = this.locale === 'en' ? 'Music' : this._zh('音乐');
       }
       btn.title =
         this.locale === 'en'
-          ? `Classical Guqin Music (${cur.en})`
-          : this._zh(`古琴雅乐（当前曲目：《${cur.zh}》）`);
+          ? `${this.musicPlaying ? 'Turn music off' : 'Turn music on'} (${cur.en})`
+          : this._zh(this.musicPlaying ? `点击关闭音乐（当前曲目：《${cur.zh}》）` : `点击开启音乐（当前曲目：《${cur.zh}》）`);
       if (nextBtn) {
         nextBtn.classList.toggle('is-hidden', !this.musicPlaying);
         nextBtn.title =
-          this.locale === 'en' ? 'Switch Guqin Track' : this._zh('切换下一首古琴曲');
+          this.locale === 'en' ? 'Switch Music Track' : this._zh('切换下一首音乐');
       }
     }
 
@@ -9318,9 +9282,6 @@
     _terrainTileLevel(cam, pxPerUnit, mode) {
       // Keep the default (reset) view on the base image; detail starts once the user zooms in.
       if (cam.w > this._getDefaultCamera().w * 0.8) return null;
-      // Data Saver or a 2G/slow-3G link: the base relief is enough.
-      const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
-      if (conn && (conn.saveData || /(^|-)2g$|^3g$/.test(conn.effectiveType || ''))) return null;
       // Sized for CSS pixels, not device pixels: the relief is a 48%-opacity backdrop, and
       // matching retina density would quadruple the tiles per screen.
       const need = pxPerUnit * this.projector.scale;
@@ -12195,70 +12156,6 @@
         morePopover.addEventListener('click', () => {
           this._closeMorePopover();
         });
-        const copyLinkBtn = this._id('act-more-copy-link');
-        if (copyLinkBtn) {
-          copyLinkBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const curParams =
-              typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
-            const keepRichQuery = Boolean(
-              this.activeCustomRoute ||
-                (!this._urlSyncTimer &&
-                  !this.playing &&
-                  !this.isScrubbing &&
-                  !this.activePerson &&
-                  !this.activePolity &&
-                  curParams &&
-                  ((curParams.has('hover') && this._hoveredPrefEl) ||
-                    (curParams.has('place') &&
-                      (!curParams.has('year') ||
-                        this._parseYearList(curParams.get('year')).includes(this.year)))))
-            );
-            if (!this.challenge && !keepRichQuery && typeof this._writeUrlState === 'function') {
-              this._writeUrlState();
-            }
-            const shareUrl = typeof window !== 'undefined' && window.location ? window.location.href : '';
-            const copySeq = (this._moreCopySeq = (this._moreCopySeq || 0) + 1);
-            const showResult = (ok) => {
-              if (copySeq !== this._moreCopySeq) return;
-              if (this._moreCopyTimer) clearTimeout(this._moreCopyTimer);
-              const lbl = this._id('lbl-more-copy-link');
-              copyLinkBtn.classList.toggle('is-copied', Boolean(ok));
-              if (lbl) {
-                lbl.textContent = ok
-                  ? (this.locale === 'en' ? 'Link Copied' : this._zh('已复制当前链接'))
-                  : (this.locale === 'en' ? 'Copy Failed' : this._zh('复制失败，请手动复制地址栏'));
-              }
-              this._moreCopyTimer = setTimeout(() => {
-                this._moreCopyTimer = null;
-                if (copySeq !== this._moreCopySeq) return;
-                if (ok) this._closeMorePopover();
-                else this._resetMoreCopyUi();
-              }, ok ? 850 : 1500);
-            };
-            const legacyCopy = () => {
-              if (typeof document === 'undefined' || !document.body || typeof document.execCommand !== 'function') return false;
-              const ta = document.createElement('textarea');
-              ta.value = shareUrl;
-              ta.setAttribute('readonly', '');
-              ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
-              document.body.appendChild(ta);
-              ta.select();
-              try { ta.setSelectionRange(0, shareUrl.length); } catch (_) {}
-              let ok = false;
-              try { ok = document.execCommand('copy'); } catch (_) {}
-              ta.remove();
-              return ok;
-            };
-            if (!shareUrl) { showResult(false); return; }
-            if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-              navigator.clipboard.writeText(shareUrl).then(() => showResult(true)).catch(() => showResult(legacyCopy()));
-            } else {
-              showResult(legacyCopy());
-            }
-          });
-        }
         const contactLink = this._id('lnk-more-contact');
         if (contactLink) {
           contactLink.addEventListener('click', (e) => {
@@ -12625,7 +12522,7 @@
           if (!this.challenge && searchInp) {
             e.preventDefault();
             searchInp.focus();
-            searchInp.select();
+            if (typeof searchInp.select === 'function') searchInp.select();
             return;
           }
         }
@@ -14001,9 +13898,9 @@
             }
             let node = this._id('atlas-inspect-json');
             if (!node) {
-              node = document.createElement('script');
+              node = document.createElement('pre');
               node.id = 'atlas-inspect-json';
-              node.type = 'application/json';
+              node.hidden = true;
               document.body.appendChild(node);
             }
             node.textContent = JSON.stringify(

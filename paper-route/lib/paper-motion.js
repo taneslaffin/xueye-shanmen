@@ -127,8 +127,8 @@ export function checkContinuity(evalFn, { duration = 10, fps = 60, maxPosStep = 
       }
     }
     if (cur?.dist != null && prev?.dist != null) {
-      const dd = Math.abs(cur.dist - prev.dist);
-      if (dd > limDist) jumps.push({ t: at, kind: 'dist', field: 'dist', delta: +dd.toFixed(3), ...extra });
+      const distDelta = Math.abs(cur.dist - prev.dist);
+      if (distDelta > limDist) jumps.push({ t: at, kind: 'dist', field: 'dist', delta: +distDelta.toFixed(3), ...extra });
     }
     if (cur?.pitchDeg != null && prev?.pitchDeg != null) {
       const dq = Math.abs(cur.pitchDeg - prev.pitchDeg);

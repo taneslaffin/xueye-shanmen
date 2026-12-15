@@ -85,7 +85,6 @@
   let modalCtrlRef = null;
   let modalRefs = null;
   let escListenerAttached = false;
-  let copyTimer = null;
 
   function loadTerrainImage() {
     if (terrainCache && terrainCache.complete && terrainCache.naturalWidth > 0) {
@@ -1529,20 +1528,6 @@
     return lastRenderState;
   }
 
-  function canvasToBlob(canvas) {
-    return new Promise((resolve) => {
-      if (!canvas) {
-        resolve(null);
-        return;
-      }
-      if (typeof canvas.toBlob === 'function') {
-        canvas.toBlob((blob) => resolve(blob), 'image/png');
-      } else {
-        resolve(null);
-      }
-    });
-  }
-
   function ensureModalDom() {
     if (modalRefs && modalRefs.root && modalRefs.root.isConnected) return modalRefs;
     if (typeof document === 'undefined' || !document.body) return null;
@@ -1570,10 +1555,6 @@
       '    <img id="quiz-poster-preview" class="quiz-poster-img" alt="" />' +
       '  </div>' +
       '  <div class="quiz-poster-foot">' +
-      '    <div class="quiz-poster-actions">' +
-      '      <button id="act-poster-download" class="action-btn accent" type="button"></button>' +
-      '      <button id="act-poster-copy" class="action-btn subtle is-hidden" type="button"></button>' +
-      '    </div>' +
       '    <div id="quiz-poster-hint" class="quiz-poster-hint"></div>' +
       '  </div>' +
       '</div>';
@@ -1586,8 +1567,6 @@
       title: root.querySelector('#quiz-poster-modal-title'),
       closeBtn: root.querySelector('#act-poster-close'),
       preview: root.querySelector('#quiz-poster-preview'),
-      dlBtn: root.querySelector('#act-poster-download'),
-      copyBtn: root.querySelector('#act-poster-copy'),
       hint: root.querySelector('#quiz-poster-hint'),
     };
 
@@ -1595,40 +1574,6 @@
       if (e.target === root) close();
     });
     modalRefs.closeBtn.addEventListener('click', close);
-
-    modalRefs.dlBtn.addEventListener('click', () => {
-      if (!lastRenderState || !lastRenderState.dataUrl) return;
-      const a = document.createElement('a');
-      a.download =
-        lastRenderState.data && lastRenderState.data.variant === 'era'
-          ? `jiangshan-era-quiz-${lastRenderState.data.total}.png`
-          : `jiangshan-quiz-${lastRenderState.data.total}.png`;
-      a.href = lastRenderState.dataUrl;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    });
-
-    modalRefs.copyBtn.addEventListener('click', () => {
-      if (!lastRenderState || !lastRenderState.canvas) return;
-      if (!navigator.clipboard || typeof window.ClipboardItem !== 'function') return;
-      try {
-        const blobPromise = canvasToBlob(lastRenderState.canvas);
-        navigator.clipboard
-          .write([new window.ClipboardItem({ 'image/png': blobPromise })])
-          .then(() => {
-            if (copyTimer) clearTimeout(copyTimer);
-            const c = modalCtrlRef;
-            modalRefs.copyBtn.textContent = uiLabel(c, 'quiz_poster_copied', '已复制 ✓');
-            copyTimer = setTimeout(() => {
-              if (modalRefs && modalRefs.copyBtn) {
-                modalRefs.copyBtn.textContent = uiLabel(modalCtrlRef, 'quiz_poster_copy', '复制图片');
-              }
-            }, 1800);
-          })
-          .catch(() => {});
-      } catch (_) {}
-    });
 
     if (!escListenerAttached && typeof document.addEventListener === 'function') {
       escListenerAttached = true;
@@ -1654,16 +1599,7 @@
     refs.closeBtn.title = closeLbl;
     refs.closeBtn.setAttribute('aria-label', closeLbl);
     refs.preview.alt = uiLabel(ctrl, 'quiz_poster_title', '舆图寻址战绩图');
-    refs.dlBtn.textContent = uiLabel(ctrl, 'quiz_poster_save', '保存图片');
-    refs.copyBtn.textContent = uiLabel(ctrl, 'quiz_poster_copy', '复制图片');
-    refs.hint.textContent = uiLabel(ctrl, 'quiz_poster_hint', '手机端也可长按图片直接保存');
-
-    const canCopy =
-      typeof navigator !== 'undefined' &&
-      Boolean(navigator.clipboard) &&
-      typeof window !== 'undefined' &&
-      typeof window.ClipboardItem === 'function';
-    refs.copyBtn.classList.toggle('is-hidden', !canCopy);
+    refs.hint.textContent = uiLabel(ctrl, 'quiz_poster_hint', '长按战绩图片可保存到相册');
 
     if (ctrl && ctrl.locale === 'zh-tw' && typeof ctrl._applyZhHantDom === 'function') {
       ctrl._applyZhHantDom(refs.root);
@@ -1690,10 +1626,6 @@
   }
 
   function close() {
-    if (copyTimer) {
-      clearTimeout(copyTimer);
-      copyTimer = null;
-    }
     if (modalRefs && modalRefs.root) {
       modalRefs.root.classList.add('is-hidden');
     }
