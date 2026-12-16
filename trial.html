@@ -218,24 +218,48 @@
     background:radial-gradient(circle at 36% 30%,rgba(209,240,255,.88),rgba(67,128,167,.74));
     box-shadow:0 5px 18px rgba(0,0,0,.34),0 0 18px rgba(111,204,245,.24);transition:transform .12s ease-out}
   #movePad.active #moveKnob{transition:none}
-  #actionPad{position:fixed;right:max(12px, env(safe-area-inset-right, 0px));bottom:calc(88px + env(safe-area-inset-bottom, 0px));
-    display:grid;grid-template-columns:repeat(2,48px);gap:7px;pointer-events:auto}
+  #actionPad{position:fixed;right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+    display:flex;align-items:flex-end;gap:7px;pointer-events:none}
+  #skillPad{display:grid;grid-template-columns:repeat(2,58px);gap:6px;pointer-events:auto}
+  .touch-skill{position:relative;width:58px;height:50px;border:1px solid rgba(162,205,235,.36);border-radius:11px;overflow:hidden;
+    background:rgba(7,15,25,.9);color:#e9f4ff;touch-action:manipulation;user-select:none;box-shadow:0 7px 20px rgba(0,0,0,.28)}
+  .touch-skill img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38}
+  .touch-skill span{position:absolute;left:3px;right:3px;top:5px;z-index:1;font:700 9px/1.15 var(--sans);letter-spacing:.02em;
+    text-shadow:0 1px 4px #000;white-space:normal}
+  .touch-skill em{position:absolute;left:4px;bottom:4px;z-index:1;padding:2px 4px;border-radius:4px;background:rgba(4,12,19,.82);
+    color:#84e3d2;font:600 8px/1 ui-monospace,monospace;font-style:normal}
+  .touch-skill .touch-cd{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:rgba(3,8,14,.78);
+    color:#fff;font:700 17px/1 var(--serif);opacity:0}
+  .touch-skill.cool .touch-cd{opacity:1}
+  .touch-skill.low em{color:#ff907c}
+  .touch-skill:active,.touch-skill.is-fired{transform:scale(.95);border-color:#9ce5ff;box-shadow:0 0 18px rgba(114,214,255,.42)}
+  .touch-skill.is-fired::after{content:"";position:absolute;inset:0;background:rgba(175,236,255,.28);pointer-events:none}
+  .touch-attack{width:68px;height:68px;border-radius:50%;pointer-events:auto;border:2px solid rgba(255,205,134,.72);
+    background:radial-gradient(circle at 38% 30%,#f6d29c,#9b562e 64%,#442619);color:#fff5df;
+    font:700 15px/1 var(--serif);letter-spacing:.12em;box-shadow:0 9px 24px rgba(0,0,0,.36),0 0 20px rgba(255,174,91,.2);
+    touch-action:manipulation;user-select:none}
+  .touch-attack:active,.touch-attack.is-fired{transform:scale(.94);filter:brightness(1.18)}
+  #utilityPad{position:fixed;right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(132px + env(safe-area-inset-bottom, 0px));
+    display:flex;gap:5px;pointer-events:auto}
   .touch-action{width:48px;height:44px;border-radius:12px;border:1px solid rgba(160,202,232,.34);
     background:rgba(7,15,25,.8);color:#d8e9f7;font:600 10px/1 var(--sans);letter-spacing:.05em;
     box-shadow:0 7px 20px rgba(0,0,0,.25);backdrop-filter:blur(10px);touch-action:manipulation;user-select:none}
   .touch-action:active,.touch-action.is-held{background:rgba(83,167,211,.42);border-color:rgba(179,231,255,.86);color:#fff;transform:scale(.96)}
   @media (max-width:780px), (pointer:coarse){
     #touchControls{display:block}
-    body.intro-mode #touchControls,body.intro-mode #skills{display:none}
-    #skills{bottom:calc(8px + env(safe-area-inset-bottom, 0px))}
-    .skill .key{display:none}
+    body.intro-mode #touchControls,body.intro-mode #skills{display:none!important}
+    #skills{display:none!important}
     #pickupPrompt{bottom:calc(214px + env(safe-area-inset-bottom, 0px))}
   }
   @media (max-height:480px) and (pointer:coarse){
     #movePad{width:96px;height:96px;bottom:calc(72px + env(safe-area-inset-bottom, 0px))}
     #moveKnob{width:38px;height:38px}
-    #actionPad{bottom:calc(72px + env(safe-area-inset-bottom, 0px));grid-template-columns:repeat(2,44px)}
-    .touch-action{width:44px;height:38px;font-size:9px}
+    #actionPad{bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+    #skillPad{grid-template-columns:repeat(2,52px);gap:5px}
+    .touch-skill{width:52px;height:47px}.touch-skill span{font-size:8px}
+    .touch-attack{width:64px;height:64px;font-size:14px}
+    #utilityPad{bottom:calc(124px + env(safe-area-inset-bottom, 0px))}
+    .touch-action{width:44px;height:34px;font-size:8.5px}
   }
   @media (orientation:landscape) and (max-width:1024px) and (max-height:520px){
     #touchControls{display:block}body.intro-mode #touchControls{display:none}
@@ -254,12 +278,11 @@
     #waveInfo{right:calc(112px + env(safe-area-inset-right, 0px));top:calc(58px + env(safe-area-inset-top, 0px))}
     #cameraMode{display:none}#controls{display:none}
     #globalMusicToggle{top:calc(54px + env(safe-area-inset-top, 0px))!important;right:max(12px, env(safe-area-inset-right, 0px))!important}
-    #skills{bottom:calc(5px + env(safe-area-inset-bottom, 0px));gap:5px}
-    .skill{width:48px;height:56px}.skill.basic{width:54px}.skill .nm{font-size:7.5px}.skill .cost{bottom:20px;font-size:8px}
+    #skills{display:none!important}
     #movePad{left:max(14px, env(safe-area-inset-left, 0px));bottom:calc(66px + env(safe-area-inset-bottom, 0px))}
-    #actionPad{right:max(10px, env(safe-area-inset-right, 0px));bottom:calc(66px + env(safe-area-inset-bottom, 0px))}
-    .touch-action{height:36px}
-    #pickupPrompt{bottom:calc(170px + env(safe-area-inset-bottom, 0px))}
+    #actionPad{right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+    #utilityPad{right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(124px + env(safe-area-inset-bottom, 0px))}
+    #pickupPrompt{bottom:calc(172px + env(safe-area-inset-bottom, 0px))}
     .intro{padding:12px 5vw;justify-content:center}.intro-card{width:min(460px,76vw);padding:18px 22px}
     .intro-card h2{font-size:32px;margin:8px 0 4px}.intro-card .story{margin:10px 0;font-size:11px;line-height:1.65}
     .entry-skills{margin-bottom:12px}.enter-btn{padding:10px 20px;font-size:13px}.intro-side{display:none}
@@ -286,10 +309,12 @@
     #waveInfo{right:calc(96px + env(safe-area-inset-right, 0px));top:calc(272px + env(safe-area-inset-top, 0px))}
     #globalMusicToggle{top:calc(54px + env(safe-area-inset-top, 0px))!important;right:max(17px, env(safe-area-inset-right, 0px))!important}
     #caveGuide{left:max(17px, env(safe-area-inset-left, 0px));right:max(17px, env(safe-area-inset-right, 0px));top:calc(272px + env(safe-area-inset-top, 0px));white-space:normal;text-align:center}
-    #pickupPrompt{bottom:calc(202px + env(safe-area-inset-bottom, 0px))}
-    #skills{bottom:calc(8px + env(safe-area-inset-bottom, 0px))}
+    #pickupPrompt{bottom:calc(270px + env(safe-area-inset-bottom, 0px))}
+    #skills{display:none!important}
     #movePad{left:max(17px, env(safe-area-inset-left, 0px));bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
-    #actionPad{right:max(17px, env(safe-area-inset-right, 0px));bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
+    #actionPad{right:max(17px, env(safe-area-inset-right, 0px));bottom:calc(22px + env(safe-area-inset-bottom, 0px))}
+    #utilityPad{left:50%;right:auto;bottom:calc(210px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);
+      max-width:calc(100vw - 34px);justify-content:center;flex-wrap:wrap}
   }
 </style>
 </head>
@@ -301,7 +326,7 @@
 <header class="topbar">
   <a class="back" href="world.html" id="backBtn">← 返回云海</a>
   <div class="level-head">
-    <small id="mapKicker">CHAPTER · 01</small>
+    <small id="mapKicker">第二章 · 第一境</small>
     <h1 id="mapName">山门广场</h1>
     <p id="mapSub">雪夜封门 · 试炼开启</p>
   </div>
@@ -333,10 +358,14 @@
 <div id="touchControls" aria-label="触屏操作">
   <div id="movePad" aria-label="移动摇杆"><div id="moveKnob"></div></div>
   <div id="actionPad">
-    <button class="touch-action" type="button" data-touch="interact">交互</button>
+    <div id="skillPad" aria-label="角色技能"></div>
+    <button class="touch-attack" id="basicAttackTouch" type="button" data-touch="attack">普攻</button>
+  </div>
+  <div id="utilityPad" aria-label="动作按钮">
     <button class="touch-action" type="button" data-touch="jump">跳跃</button>
-    <button class="touch-action" type="button" data-touch="block">格挡</button>
     <button class="touch-action" type="button" data-touch="dodge">闪避</button>
+    <button class="touch-action" type="button" data-touch="block">格挡</button>
+    <button class="touch-action" type="button" data-touch="interact">交互</button>
     <button class="touch-action" type="button" data-touch="item">丹药</button>
     <button class="touch-action" type="button" data-touch="camera">视角</button>
   </div>
@@ -467,74 +496,74 @@ const CHARS = {
 };
 
 const MAPS = {
-  gate:{chapter:'CHAPTER · 01',name:'山门广场',sub:'雪夜封门 · 武斗试炼',mode:'combat',story:'沿九重石阶穿过山门，雪院、长街与远处牌楼之间藏着六处敌踪和宝匣。一路前行，击败最后的巡山执事。',objective:'穿过山门雪院'},
-  town:{chapter:'CHAPTER · 02',name:'崖壁小镇',sub:'檐火未熄 · 守街试炼',mode:'combat',story:'从小镇入口一路走向灯市尽头，吊脚楼、木桥、瀑布与长街把六处遭遇分开。开启路侧宝匣，找到镇街匪首。',objective:'穿过崖壁长街'},
-  arena:{chapter:'CHAPTER · 03',name:'宗门比斗场',sub:'演武问心 · 连胜试炼',mode:'combat',story:'演武长道两侧坐满看台与旗阵。不必连续苦战，每段路只会有守擂弟子拦路，保持状态走到首座面前。',objective:'走过演武长道'},
-  sword:{chapter:'CHAPTER · 04',name:'云上剑台',sub:'万剑鸣空 · 心念试炼',mode:'combat',story:'悬浮石台穿过云海与剑碑林，游剑被疏散在长路各处。沿途拾取气机囊，逐步走到古剑有灵面前。',objective:'沿浮空剑道深入'},
-  cave:{chapter:'CHAPTER · 05',name:'洞府',sub:'踏虚越隙 · 跑酷试炼',mode:'parkour',story:'洞府断桥如今延伸得更深，符柱、冰晶与钟乳石之后仍藏着残台。按 K 跳过断隙，沿途开启宝匣，抵达最深处的封印门。',objective:'越过断台抵达洞门'},
-  demon:{chapter:'CHAPTER · 06',name:'魔殿',sub:'赤焰封云 · 终局试炼',mode:'combat',story:'暗金柱廊串联起祭坛、火渠与魔殿长阶。每一段只留少量守卫，穿过整座长廊并击败执剑者，为六境试炼收尾。',objective:'穿过魔殿长廊'}
+  gate:{chapter:'第二章 · 第一境',name:'山门广场',sub:'雪夜封门 · 武斗试炼',mode:'combat',story:'沿九重石阶穿过山门，雪院、长街与远处牌楼之间藏着六处敌踪和宝匣。一路前行，击败最后的巡山执事。',objective:'穿过山门雪院'},
+  town:{chapter:'第二章 · 第二境',name:'崖壁小镇',sub:'檐火未熄 · 守街试炼',mode:'combat',story:'从小镇入口一路走向灯市尽头，吊脚楼、木桥、瀑布与长街把六处遭遇分开。开启路侧宝匣，找到镇街匪首。',objective:'穿过崖壁长街'},
+  arena:{chapter:'第二章 · 第三境',name:'宗门比斗场',sub:'演武问心 · 连胜试炼',mode:'combat',story:'演武长道两侧坐满看台与旗阵。不必连续苦战，每段路只会有守擂弟子拦路，保持状态走到首座面前。',objective:'走过演武长道'},
+  sword:{chapter:'第二章 · 第四境',name:'云上剑台',sub:'万剑鸣空 · 心念试炼',mode:'combat',story:'悬浮石台穿过云海与剑碑林，游剑被疏散在长路各处。沿途拾取气机囊，逐步走到古剑有灵面前。',objective:'沿浮空剑道深入'},
+  cave:{chapter:'第二章 · 第五境',name:'洞府',sub:'踏虚越隙 · 跑酷试炼',mode:'parkour',story:'洞府断桥如今延伸得更深，符柱、冰晶与钟乳石之后仍藏着残台。按 K 跳过断隙，沿途开启宝匣，抵达最深处的封印门。',objective:'越过断台抵达洞门'},
+  demon:{chapter:'第二章 · 第六境',name:'魔殿',sub:'赤焰封云 · 终局试炼',mode:'combat',story:'暗金柱廊串联起祭坛、火渠与魔殿长阶。每一段只留少量守卫，穿过整座长廊并击败执剑者，为六境试炼收尾。',objective:'穿过魔殿长廊'}
 };
 
 const LEVEL_ROUTES = {
   gate:[
     {title:'雪阶巡兽',at:6.5,spawn:[{type:'wolf',x:-1.7,z:1.2}],treasure:{x:4.4,z:-7.5,type:'energy'}},
-    {title:'叛门弟子',at:-8,spawn:[{type:'swordsman',x:-2.2,z:-14},{type:'archer',x:3,z:-15}],treasure:{x:-5,z:-24,type:'remedy'}},
-    {title:'守阶石卫',at:-25,spawn:[{type:'guard',x:0,z:-32}],treasure:{x:5,z:-42,type:'energy'}},
-    {title:'雪门合击',at:-43,spawn:[{type:'wolf',x:-2.4,z:-50},{type:'swordsman',x:2.4,z:-51}],treasure:{x:-4.5,z:-59,type:'remedy'}},
-    {title:'近卫弟子',at:-60,spawn:[{type:'guard',x:0,z:-67}],treasure:null},
-    {title:'巡山执事',at:-69,spawn:[{type:'boss',x:0,z:-77,bossName:'巡山执事'}],treasure:null}
+    {title:'棘背小妖',at:-8,spawn:[{type:'swordsman',x:-2.2,z:-14},{type:'archer',x:3,z:-15}],treasure:{x:-5,z:-24,type:'remedy'}},
+    {title:'岩甲熊崽',at:-25,spawn:[{type:'guard',x:0,z:-32}],treasure:{x:5,z:-42,type:'energy'}},
+    {title:'雪牙双兽',at:-43,spawn:[{type:'wolf',x:-2.4,z:-50},{type:'swordsman',x:2.4,z:-51}],treasure:{x:-4.5,z:-59,type:'remedy'}},
+    {title:'岩甲熊将',at:-60,spawn:[{type:'guard',x:0,z:-67}],treasure:null},
+    {title:'雪门獒王',at:-69,spawn:[{type:'boss',x:0,z:-77,bossName:'雪门獒王'}],treasure:null}
   ],
   town:[
-    {title:'巷口斥候',at:6,spawn:[{type:'archer',x:2.5,z:.5}],treasure:{x:-4,z:-8,type:'energy'}},
-    {title:'夺灯匪徒',at:-9,spawn:[{type:'swordsman',x:-1.8,z:-15},{type:'wolf',x:2.4,z:-16}],treasure:{x:4.5,z:-25,type:'remedy'}},
-    {title:'断桥弩手',at:-26,spawn:[{type:'archer',x:-2.5,z:-33},{type:'archer',x:2.8,z:-34}],treasure:{x:0,z:-43,type:'energy'}},
-    {title:'街市恶客',at:-44,spawn:[{type:'guard',x:0,z:-51}],treasure:{x:-4.5,z:-59,type:'remedy'}},
-    {title:'檐上伏兵',at:-60,spawn:[{type:'swordsman',x:-2.2,z:-67}],treasure:null},
-    {title:'镇街匪首',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'镇街恶客'}],treasure:null}
+    {title:'霜羽斥候',at:6,spawn:[{type:'archer',x:2.5,z:.5}],treasure:{x:-4,z:-8,type:'energy'}},
+    {title:'巷口小妖',at:-9,spawn:[{type:'swordsman',x:-1.8,z:-15},{type:'wolf',x:2.4,z:-16}],treasure:{x:4.5,z:-25,type:'remedy'}},
+    {title:'霜羽双枭',at:-26,spawn:[{type:'archer',x:-2.5,z:-33},{type:'archer',x:2.8,z:-34}],treasure:{x:0,z:-43,type:'energy'}},
+    {title:'岩甲熊霸',at:-44,spawn:[{type:'guard',x:0,z:-51}],treasure:{x:-4.5,z:-59,type:'remedy'}},
+    {title:'檐上棘妖',at:-60,spawn:[{type:'swordsman',x:-2.2,z:-67}],treasure:null},
+    {title:'镇街狸王',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'镇街狸王'}],treasure:null}
   ],
   arena:[
-    {title:'外门试招',at:6,spawn:[{type:'swordsman',x:0,z:.8}],treasure:{x:4.2,z:-8,type:'energy'}},
-    {title:'双人拆招',at:-9,spawn:[{type:'swordsman',x:-2.2,z:-15},{type:'archer',x:2.5,z:-16}],treasure:{x:-4.5,z:-25,type:'remedy'}},
-    {title:'铁壁守擂',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
-    {title:'内门合试',at:-43,spawn:[{type:'guard',x:-2.4,z:-50},{type:'swordsman',x:2.2,z:-51}],treasure:{x:-4,z:-59,type:'remedy'}},
-    {title:'首席候补',at:-60,spawn:[{type:'swordsman',x:0,z:-67}],treasure:null},
-    {title:'首座弟子',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'首座弟子'}],treasure:null}
+    {title:'棘背试招',at:6,spawn:[{type:'swordsman',x:0,z:.8}],treasure:{x:4.2,z:-8,type:'energy'}},
+    {title:'双妖拆招',at:-9,spawn:[{type:'swordsman',x:-2.2,z:-15},{type:'archer',x:2.5,z:-16}],treasure:{x:-4.5,z:-25,type:'remedy'}},
+    {title:'岩甲守擂',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
+    {title:'熊妖合试',at:-43,spawn:[{type:'guard',x:-2.4,z:-50},{type:'swordsman',x:2.2,z:-51}],treasure:{x:-4,z:-59,type:'remedy'}},
+    {title:'棘背妖将',at:-60,spawn:[{type:'swordsman',x:0,z:-67}],treasure:null},
+    {title:'擂台犀王',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'擂台犀王'}],treasure:null}
   ],
   sword:[
-    {title:'孤剑试心',at:6,spawn:[{type:'spirit',x:0,z:.5}],treasure:{x:4,z:-8,type:'energy'}},
-    {title:'双剑拦路',at:-9,spawn:[{type:'spirit',x:-2.2,z:-15},{type:'spirit',x:2.2,z:-16}],treasure:{x:-4.2,z:-25,type:'remedy'}},
-    {title:'古剑守卫',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
-    {title:'游剑成阵',at:-43,spawn:[{type:'spirit',x:-2,z:-50},{type:'spirit',x:2,z:-51}],treasure:{x:0,z:-59,type:'remedy'}},
-    {title:'剑心显化',at:-60,spawn:[{type:'spirit',x:0,z:-67}],treasure:null},
-    {title:'古剑有灵',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'古剑有灵'}],treasure:null}
+    {title:'灵狐试心',at:6,spawn:[{type:'spirit',x:0,z:.5}],treasure:{x:4,z:-8,type:'energy'}},
+    {title:'双狐拦路',at:-9,spawn:[{type:'spirit',x:-2.2,z:-15},{type:'spirit',x:2.2,z:-16}],treasure:{x:-4.2,z:-25,type:'remedy'}},
+    {title:'岩甲兽守台',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
+    {title:'灵狐成阵',at:-43,spawn:[{type:'spirit',x:-2,z:-50},{type:'spirit',x:2,z:-51}],treasure:{x:0,z:-59,type:'remedy'}},
+    {title:'剑尾显形',at:-60,spawn:[{type:'spirit',x:0,z:-67}],treasure:null},
+    {title:'古剑狐灵',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'古剑狐灵'}],treasure:null}
   ],
   cave:[
     {title:'洞顶双蝠',at:11,spawn:[{type:'bat',x:-1.6,z:5.5},{type:'bat',x:1.8,z:5.5}],treasure:{x:0,z:5.5,type:'energy'}},
-    {title:'裂桥残影',at:3,spawn:[{type:'spirit',x:2.2,z:-1}],treasure:{x:-1.5,z:-8,type:'remedy'}},
-    {title:'守洞石傀',at:-9,spawn:[{type:'sentinel',x:-1.5,z:-15}],treasure:{x:1.4,z:-22,type:'energy'}},
-    {title:'断台伏击',at:-23,spawn:[{type:'bat',x:-2,z:-31},{type:'spirit',x:2,z:-31}],treasure:{x:0,z:-45,type:'remedy'}},
-    {title:'封印前哨',at:-47,spawn:[{type:'sentinel',x:0,z:-56}],treasure:null},
-    {title:'封印守者',at:-65,spawn:[{type:'boss',x:0,z:-80,bossName:'封印守者'}],treasure:null}
+    {title:'剑尾狐影',at:3,spawn:[{type:'spirit',x:2.2,z:-1}],treasure:{x:-1.5,z:-8,type:'remedy'}},
+    {title:'石甲山兽',at:-9,spawn:[{type:'sentinel',x:-1.5,z:-15}],treasure:{x:1.4,z:-22,type:'energy'}},
+    {title:'蝠狐伏击',at:-23,spawn:[{type:'bat',x:-2,z:-31},{type:'spirit',x:2,z:-31}],treasure:{x:0,z:-45,type:'remedy'}},
+    {title:'山兽前哨',at:-47,spawn:[{type:'sentinel',x:0,z:-56}],treasure:null},
+    {title:'封印岩王',at:-65,spawn:[{type:'boss',x:0,z:-80,bossName:'封印岩王'}],treasure:null}
   ],
   demon:[
-    {title:'赤焰游魂',at:6,spawn:[{type:'spirit',x:0,z:.5}],treasure:{x:4.2,z:-8,type:'energy'}},
-    {title:'魔殿巡卫',at:-9,spawn:[{type:'bat',x:-2,z:-15},{type:'spirit',x:2,z:-16}],treasure:{x:-4.2,z:-25,type:'remedy'}},
-    {title:'魔殿重甲',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
-    {title:'赤焰双卫',at:-43,spawn:[{type:'sentinel',x:-2.4,z:-50},{type:'archer',x:2.4,z:-51}],treasure:{x:-4,z:-59,type:'remedy'}},
-    {title:'门前执剑者',at:-60,spawn:[{type:'guard',x:0,z:-67}],treasure:null},
-    {title:'魔殿执剑者',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'魔殿执剑者'}],treasure:null}
+    {title:'赤焰狐灵',at:6,spawn:[{type:'spirit',x:0,z:.5}],treasure:{x:4.2,z:-8,type:'energy'}},
+    {title:'魔殿蝠狐',at:-9,spawn:[{type:'bat',x:-2,z:-15},{type:'spirit',x:2,z:-16}],treasure:{x:-4.2,z:-25,type:'remedy'}},
+    {title:'岩甲魔熊',at:-26,spawn:[{type:'guard',x:0,z:-33}],treasure:{x:4,z:-42,type:'energy'}},
+    {title:'赤焰双兽',at:-43,spawn:[{type:'sentinel',x:-2.4,z:-50},{type:'archer',x:2.4,z:-51}],treasure:{x:-4,z:-59,type:'remedy'}},
+    {title:'门前恶兽',at:-60,spawn:[{type:'guard',x:0,z:-67}],treasure:null},
+    {title:'魔殿魔蛟',at:-70,spawn:[{type:'boss',x:0,z:-77,bossName:'魔殿魔蛟'}],treasure:null}
   ]
 };
 
 const ENEMY_DATA = {
-  wolf:{name:'雪牙兽',hp:38,speed:3.1,range:1.8,damage:8,cd:1.85,r:0.78,color:0x53616b},
-  swordsman:{name:'叛门弟子',hp:54,speed:2.45,range:2.2,damage:10,cd:1.95,r:0.62,color:0x3f4a58},
-  archer:{name:'霜弩手',hp:42,speed:2.05,range:8,damage:8,cd:2.25,r:0.58,color:0x465b68},
-  guard:{name:'铁壁守卫',hp:92,speed:1.55,range:2.4,damage:13,cd:2.2,r:0.85,color:0x3c4346},
-  bat:{name:'洞顶血蝠',hp:34,speed:3.35,range:2,damage:8,cd:1.8,r:0.55,color:0x46304b},
-  sentinel:{name:'守洞石傀',hp:108,speed:1.15,range:2.8,damage:15,cd:2.45,r:1.05,color:0x4a575d},
-  spirit:{name:'游剑灵',hp:44,speed:2.9,range:2.3,damage:9,cd:1.9,r:0.5,color:0x8fb4c7},
-  boss:{name:'守境者',hp:190,speed:1.95,range:2.9,damage:16,cd:1.75,r:1.15,color:0x6c3430}
+  wolf:{name:'雪牙兽',hp:28,speed:3.2,range:1.9,damage:6,cd:1.85,r:0.8,color:0x657985},
+  swordsman:{name:'棘背小妖',hp:32,speed:2.5,range:2.3,damage:7,cd:1.95,r:0.65,color:0x3f6a61},
+  archer:{name:'霜羽枭',hp:28,speed:2.15,range:8.2,damage:6,cd:2.25,r:0.6,color:0x60778f},
+  guard:{name:'岩甲熊崽',hp:50,speed:1.7,range:2.5,damage:9,cd:2.2,r:0.9,color:0x5e665e},
+  bat:{name:'洞顶血蝠',hp:24,speed:3.45,range:2,damage:6,cd:1.8,r:0.58,color:0x593654},
+  sentinel:{name:'石甲山兽',hp:58,speed:1.35,range:2.8,damage:10,cd:2.45,r:1.05,color:0x5b6a6d},
+  spirit:{name:'剑尾灵狐',hp:28,speed:3,range:2.3,damage:7,cd:1.9,r:0.58,color:0x89b8cc},
+  boss:{name:'守境凶兽',hp:110,speed:2,range:3,damage:12,cd:1.75,r:1.25,color:0x7b3d34}
 };
 
 const MAP = MAPS[mapKey] || MAPS.gate;
@@ -1961,7 +1990,7 @@ const keys=new Set(),pressed=new Set();
 const snowfalls=environment?.snow?[environment.snow]:[];
 
 /* ---------------- 敌人 ---------------- */
-function buildEnemyModel(type,color){
+function buildEnemyModelLegacy(type,color){
   const root=new THREE.Group();
   const bodyMat=new THREE.MeshStandardMaterial({color,roughness:type==='sentinel'?.86:.72,metalness:type==='sentinel'?.18:.08,flatShading:type==='sentinel'});
   const dark=new THREE.MeshStandardMaterial({color:0x11171c,roughness:.86});
@@ -2151,16 +2180,270 @@ function buildEnemyModel(type,color){
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   return root;
 }
+/* 恶兽敌人：全部采用圆润兽体、头角、眼鼻、四肢与尾巴轮廓，避免方块或板凳感。 */
+function buildEnemyModel(type,color){
+  const root=new THREE.Group();
+  const bodyMat=new THREE.MeshStandardMaterial({color,roughness:.9,metalness:type==='sentinel'?.16:.04,flatShading:type==='sentinel'||type==='wolf'});
+  const furMat=new THREE.MeshStandardMaterial({color:new THREE.Color(color).offsetHSL(0,.03,.09),roughness:.96,flatShading:true});
+  const bellyMat=new THREE.MeshStandardMaterial({color:0xc8d7db,roughness:.95});
+  const darkMat=new THREE.MeshStandardMaterial({color:0x20272e,roughness:.9});
+  const hornMat=new THREE.MeshStandardMaterial({color:0xe1d5bd,roughness:.45,metalness:.12});
+  const rockMat=new THREE.MeshStandardMaterial({color:0x657276,roughness:.98,flatShading:true});
+  const accentMap={wolf:0xaee8ff,swordsman:0x8ee7bb,archer:0xa9ddff,guard:0xffb06f,bat:0xff7088,sentinel:0x76ead6,spirit:0x9be8ff,boss:0xff8057};
+  const accentColor=accentMap[type]||0xffb36f;
+  const eyeMat=new THREE.MeshStandardMaterial({color:accentColor,emissive:accentColor,emissiveIntensity:2.1,roughness:.22});
+  const add=(parent,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{
+    const m=mesh(parent,geo,mat,x,y,z);m.rotation.set(rx,ry,rz);return m;
+  };
+  const ball=(parent,mat,x,y,z,sx,sy,sz,ry=0,rz=0)=>{
+    const m=add(parent,new THREE.SphereGeometry(1,12,9),mat,x,y,z,0,ry,rz);m.scale.set(sx,sy,sz);return m;
+  };
+  const cone=(parent,mat,x,y,z,r,h,seg=7,rx=0,ry=0,rz=0)=>add(parent,new THREE.ConeGeometry(r,h,seg),mat,x,y,z,rx,ry,rz);
+  const eye=(parent,x,y,z,r=.075,slit=false)=>{
+    ball(parent,darkMat,x,y,z+.018,r*1.45,r*1.2,.055);
+    ball(parent,eyeMat,x,y,z+.064,r*(slit?.68:1),r,slit?.035:r*.7);
+  };
+  const leg=(parent,x,z,len=.55,thick=.13,mat=bodyMat,pawMat=darkMat)=>{
+    add(parent,new THREE.CylinderGeometry(thick*.82,thick,len,7),mat,x,len*.5,z);
+    ball(parent,pawMat,x,len*.14,z+.08,thick*1.45,thick*.78,thick*1.7);
+  };
+  const claw=(parent,x,y,z,dir=1,mat=hornMat,size=.13)=>cone(parent,mat,x,y,z,size*.24,size*1.3,5,Math.PI*.44,0,dir*.22);
+  const spike=(parent,mat,x,y,z,r=.12,h=.52,rx=-.38,rz=0)=>cone(parent,mat,x,y,z,r,h,6,rx,0,rz);
+
+  if(type==='wolf'){
+    ball(root,bodyMat,0,.82,0,.72,.5,1.04);
+    ball(root,bellyMat,0,.68,.28,.48,.34,.68);
+    ball(root,bodyMat,0,1.02,.9,.46,.41,.49);
+    ball(root,bellyMat,0,.92,1.31,.3,.24,.36);
+    ball(root,darkMat,0,.88,1.64,.13,.105,.12);
+    for(const s of [-1,1]){
+      cone(root,furMat,s*.23,1.39,.88,.12,.4,6,0,0,-s*.27);
+      eye(root,s*.2,1.08,1.29,.062,true);
+      cone(root,hornMat,s*.11,.79,1.5,.045,.23,5,Math.PI*.42,0,0);
+      leg(root,s*.41,.58,.58,.125,furMat);leg(root,s*.41,-.55,.58,.13,furMat);
+      spike(root,hornMat,s*.37,1.26,.34,.1,.49,-.36,s*.15);
+      spike(root,hornMat,s*.36,1.23,-.1,.1,.48,-.42,s*.15);
+      spike(root,hornMat,s*.34,1.18,-.54,.095,.43,-.48,s*.14);
+    }
+    add(root,new THREE.ConeGeometry(.16,.92,7),furMat,0,1.03,-1.08,-1.05,0,0);
+    ball(root,bellyMat,0,1.3,-1.48,.12,.12,.18);
+    root.userData.tagHeight=2.25;
+  }else if(type==='swordsman'){
+    /* 棘背小妖 */
+    ball(root,bodyMat,0,.76,0,.62,.68,.54);
+    ball(root,bellyMat,0,.69,.34,.41,.45,.28);
+    ball(root,furMat,0,1.38,.2,.47,.42,.44);
+    for(const s of [-1,1]){
+      cone(root,furMat,s*.34,1.73,.08,.15,.48,6,0,0,-s*.34);
+      cone(root,hornMat,s*.16,1.75,.25,.075,.26,6,0,0,-s*.15);
+      eye(root,s*.18,1.42,.6,.07,true);
+      add(root,new THREE.CylinderGeometry(.105,.13,.6,6),furMat,s*.59,.95,.16,-.5,0,s*.22);
+      ball(root,bodyMat,s*.66,.67,.43,.18,.15,.2);
+      claw(root,s*.61,.51,.56,-s);claw(root,s*.72,.51,.53,-s);
+      leg(root,s*.27,.02,.42,.14,bodyMat,darkMat);
+    }
+    ball(root,bellyMat,0,1.25,.57,.22,.16,.25);ball(root,darkMat,0,1.26,.79,.06,.045,.045);
+    for(const [y,z,r] of [[1.08,-.27,.13],[.96,-.46,.12],[.82,-.62,.1]])spike(root,hornMat,0,y,z,r,.5,-.72,0);
+    add(root,new THREE.ConeGeometry(.13,.95,6),bodyMat,0,.7,-.62,-1.02,0,.25);
+    root.userData.tagHeight=2.25;
+  }else if(type==='archer'){
+    /* 霜羽枭 */
+    ball(root,bodyMat,0,1.12,0,.53,.65,.49);
+    ball(root,bellyMat,0,1.02,.35,.36,.48,.2);
+    ball(root,furMat,0,1.67,.05,.49,.43,.45);
+    for(const s of [-1,1]){
+      cone(root,furMat,s*.3,2.02,-.02,.14,.42,6,0,0,-s*.28);
+      ball(root,darkMat,s*.18,1.69,.44,.17,.17,.07);
+      ball(root,eyeMat,s*.18,1.69,.5,.085,.09,.04);
+      const wing=new THREE.Group();wing.position.set(s*.43,1.35,-.04);wing.rotation.z=s*.26;root.add(wing);
+      ball(wing,bodyMat,s*.35,-.05,.03,.26,.58,.42,0,s*.12);
+      for(let k=0;k<3;k++)cone(wing,furMat,s*(.5+k*.05),-.43-k*.07,.05,.11,.42,5,0,0,s*(.55+k*.12));
+      root.userData[s<0?'wingL':'wingR']=wing;
+    }
+    cone(root,hornMat,0,1.56,.51,.105,.28,6,Math.PI/2,0,0);
+    for(let i=-1;i<=1;i++)cone(root,bodyMat,i*.18,.64,-.42,.12,.68,5,-2.15,0,i*.18);
+    for(const s of [-1,1]){add(root,new THREE.CylinderGeometry(.045,.06,.38,6),hornMat,s*.2,.47,.03);for(let k=-1;k<=1;k++)claw(root,s*.2+k*.07,.25,.1,k,.11);}
+    root.userData.tagHeight=2.35;
+  }else if(type==='guard'){
+    /* 岩甲熊崽 */
+    ball(root,bodyMat,0,.92,0,.8,.68,.82);
+    ball(root,bellyMat,0,.76,.49,.53,.47,.35);
+    for(const [x,y,z,s] of [[0,1.36,-.12,.5],[-.42,1.18,.1,.42],[.43,1.15,.14,.42]]){
+      const plate=add(root,new THREE.DodecahedronGeometry(s,0),rockMat,x,y,z);plate.scale.set(1,.72,1.05);
+    }
+    ball(root,furMat,0,1.35,.69,.48,.43,.47);
+    ball(root,bellyMat,0,1.21,1.07,.27,.19,.27);ball(root,darkMat,0,1.2,1.3,.1,.075,.075);
+    for(const s of [-1,1]){
+      ball(root,furMat,s*.31,1.64,.63,.16,.18,.13);
+      eye(root,s*.17,1.41,1.08,.06,true);
+      add(root,new THREE.CylinderGeometry(.16,.21,.56,8),bodyMat,s*.61,.65,.32,0,0,s*.08);
+      ball(root,darkMat,s*.63,.3,.48,.25,.16,.31);
+      claw(root,s*.52,.2,.73,-s);claw(root,s*.65,.2,.75,0);claw(root,s*.78,.2,.73,s);
+      leg(root,s*.5,-.42,.55,.18,bodyMat,rockMat);
+    }
+    cone(root,hornMat,0,1.79,.67,.11,.36,6,0,0,0);
+    ball(root,bodyMat,0,1.05,-.85,.16,.16,.18);
+    root.userData.tagHeight=2.35;
+  }else if(type==='bat'){
+    ball(root,bodyMat,0,1.4,0,.42,.52,.4);
+    ball(root,bellyMat,0,1.32,.32,.26,.34,.14);
+    ball(root,furMat,0,1.82,.14,.31,.29,.31);
+    for(const s of [-1,1]){
+      cone(root,bodyMat,s*.18,2.04,.07,.11,.35,5,0,0,s*.26);
+      eye(root,s*.11,1.86,.4,.052,true);
+      cone(root,hornMat,s*.075,1.69,.37,.04,.16,5,Math.PI,0,0);
+      const wing=new THREE.Group();wing.position.set(s*.28,1.56,-.02);root.add(wing);
+      ball(wing,bodyMat,s*.48,0,-.02,.54,.075,.34,0,s*.08);
+      for(let k=0;k<3;k++)cone(wing,furMat,s*(.22+k*.32),-.13-k*.025,-.02,.09,.55,4,Math.PI,0,s*.65+k*.1);
+      add(wing,new THREE.CylinderGeometry(.022,.03,.96,5),darkMat,s*.42,0,0,0,0,s*1.2);
+      root.userData[s<0?'wingL':'wingR']=wing;
+    }
+    add(root,new THREE.ConeGeometry(.1,.62,6),bodyMat,0,1.02,-.22,-.28,0,0);
+    ball(root,eyeMat,0,.81,-.38,.075,.075,.075);
+    for(const s of [-1,1]){add(root,new THREE.CylinderGeometry(.025,.03,.28,5),darkMat,s*.13,.87,.08);claw(root,s*.13,.72,.16,0,hornMat,.075);}
+    root.userData.tagHeight=2.25;
+  }else if(type==='sentinel'){
+    /* 石甲山兽 */
+    const shell=new THREE.MeshStandardMaterial({color:0x788487,roughness:.98,flatShading:true});
+    const core=add(root,new THREE.IcosahedronGeometry(.22,0),eyeMat,0,1.02,.78);core.rotation.z=.4;
+    add(root,new THREE.DodecahedronGeometry(.72,0),bodyMat,0,.95,0).scale.set(1.04,.82,1.15);
+    add(root,new THREE.DodecahedronGeometry(.54,0),rockMat,0,1.13,.82).scale.set(1,.86,1.03);
+    ball(root,rockMat,0,.94,1.34,.47,.37,.46);
+    cone(root,hornMat,0,1.27,1.57,.18,.72,7,Math.PI/2,0,0);
+    for(const s of [-1,1]){
+      eye(root,s*.22,1.12,1.43,.06,true);
+      cone(root,hornMat,s*.25,.78,1.48,.075,.38,5,Math.PI*.39,0,-s*.12);
+      add(root,new THREE.CylinderGeometry(.18,.23,.62,7),rockMat,s*.58,.53,.52);
+      add(root,new THREE.DodecahedronGeometry(.24,0),darkMat,s*.6,.2,.61);
+      add(root,new THREE.CylinderGeometry(.19,.24,.66,7),rockMat,s*.58,.55,-.55);
+      cone(root,shell,s*.43,1.38,-.12,.26,.65,5,-.25,0,s*.25);
+      cone(root,shell,s*.35,1.42,-.55,.22,.56,5,-.38,0,s*.22);
+    }
+    add(root,new THREE.DodecahedronGeometry(.24,0),rockMat,0,1.08,1.02).scale.set(1.1,.72,.55);
+    root.userData.tagHeight=2.35;
+  }else if(type==='spirit'){
+    /* 剑尾灵狐 */
+    ball(root,bodyMat,0,1.08,0,.48,.4,.7);
+    ball(root,bellyMat,0,1.01,.3,.28,.25,.44);
+    ball(root,furMat,0,1.37,.66,.39,.35,.38);
+    ball(root,bellyMat,0,1.29,.95,.22,.18,.28);ball(root,darkMat,0,1.29,1.19,.055,.045,.05);
+    for(const s of [-1,1]){
+      cone(root,bodyMat,s*.24,1.76,.59,.15,.44,6,0,0,-s*.18);
+      cone(root,eyeMat,s*.24,1.91,.59,.07,.18,5,0,0,-s*.18);
+      eye(root,s*.17,1.4,.99,.06,true);
+      add(root,new THREE.CylinderGeometry(.06,.075,.48,6),bodyMat,s*.24,.72,.43);
+      add(root,new THREE.CylinderGeometry(.065,.08,.48,6),bodyMat,s*.24,.72,-.38);
+    }
+    for(let i=-1;i<=1;i++){
+      const tx=i*.25,rz=i*.32;
+      add(root,new THREE.CylinderGeometry(.11,.18,.8,7),bodyMat,tx,1.17,-.68,-1.0,0,rz);
+      add(root,new THREE.ConeGeometry(.12,.75,7),i===0?eyeMat:bodyMat,tx+i*.16,1.55,-1.13,-.75,0,rz+i*.18);
+    }
+    const halo=add(root,new THREE.TorusGeometry(.64,.022,6,34),eyeMat,0,1.14,0,Math.PI/2,0,0);
+    halo.userData.halo=true;
+    root.userData.tagHeight=2.25;
+  }else if(type==='boss'){
+    buildBossBeast(root,mapKey,add,ball,cone,eye,leg,claw,spike,bodyMat,furMat,bellyMat,darkMat,hornMat,rockMat,eyeMat,accentColor);
+    root.userData.tagHeight=3.35;
+  }
+
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  return root;
+}
+function buildBossBeast(root,kind,add,ball,cone,eye,leg,claw,spike,bodyMat,furMat,bellyMat,darkMat,hornMat,rockMat,eyeMat,accentColor){
+  const addTail=(rx=-.7,rz=0)=>add(root,new THREE.ConeGeometry(.2,1.55,7),furMat,0,1.45,-1.55,rx,0,rz);
+  if(kind==='cave'){
+    add(root,new THREE.DodecahedronGeometry(1.05,0),bodyMat,0,1.25,0).scale.set(1.08,.9,1.28);
+    add(root,new THREE.DodecahedronGeometry(.78,0),rockMat,0,1.55,1.06).scale.set(1,.88,1.02);
+    ball(root,rockMat,0,1.25,1.74,.62,.46,.6);
+    add(root,new THREE.IcosahedronGeometry(.28,0),eyeMat,0,1.3,1.08);
+    cone(root,hornMat,0,1.74,1.93,.26,.9,7,Math.PI/2,0,0);
+    for(const s of [-1,1]){
+      eye(root,s*.28,1.48,2.13,.085,true);
+      cone(root,hornMat,s*.34,1.04,2.06,.12,.52,6,Math.PI*.4,0,-s*.14);
+      add(root,new THREE.DodecahedronGeometry(.42,0),rockMat,s*.82,1.22,.72).scale.set(1,.78,1.1);
+      add(root,new THREE.CylinderGeometry(.27,.34,.95,8),bodyMat,s*.8,.62,.62);
+      add(root,new THREE.DodecahedronGeometry(.34,0),darkMat,s*.82,.25,.72);
+      add(root,new THREE.CylinderGeometry(.28,.35,1.0,8),bodyMat,s*.8,.66,-.68);
+      for(let k=0;k<3;k++)cone(root,eyeMat,s*(.48+k*.3),1.72-k*.2,-.42-k*.28,.2,1.05-k*.12,5,-.2,0,s*(.28+k*.1));
+    }
+    addTail(-.25,.15);
+    return;
+  }
+  add(root,new THREE.SphereGeometry(1,14,10),bodyMat,0,1.18,0).scale.set(1.12,.88,1.36);
+  ball(root,bellyMat,0,1.08,.42,.73,.62,.86);
+  ball(root,furMat,0,1.62,1.16,.77,.63,.72);
+  ball(root,bellyMat,0,1.42,1.74,.48,.34,.5);
+  for(const s of [-1,1]){
+    eye(root,s*.3,1.72,1.76,.09,true);
+    add(root,new THREE.CylinderGeometry(.23,.3,.88,8),bodyMat,s*.75,.64,.62);
+    add(root,new THREE.CylinderGeometry(.24,.31,.92,8),bodyMat,s*.75,.66,-.64);
+  }
+  if(kind==='gate'){
+    for(let i=0;i<9;i++){const a=i/9*Math.PI*2;cone(root,i%2?hornMat:furMat,Math.cos(a)*.78,1.63+Math.sin(a)*.72,.7,Math.cos(a)*.24,.5,6,0,0,-a+Math.PI/2);}
+    for(const s of [-1,1]){cone(root,hornMat,s*.38,2.18,1.1,.15,.64,6,0,0,-s*.36);ball(root,furMat,s*.46,1.05,-.9,.34,.38,.42);}
+    add(root,new THREE.ConeGeometry(.24,1.5,8),furMat,0,1.48,-1.55,-.72,0,0);
+    ball(root,bellyMat,0,1.86,-2.18,.32,.32,.42);
+  }else if(kind==='town'){
+    for(const s of [-1,1]){
+      cone(root,furMat,s*.31,2.16,1.05,.2,.68,6,0,0,-s*.22);
+      ball(root,darkMat,s*.29,1.7,1.77,.24,.17,.09);
+      claw(root,s*.62,.2,1.15,s,hornMat,.25);
+    }
+    cone(root,hornMat,0,1.5,2.14,.1,.26,6,Math.PI/2,0,0);
+    for(let i=0;i<3;i++){const t=add(root,new THREE.TorusGeometry(.46-i*.07,.14,7,18),i%2?darkMat:bodyMat,0,1.55,-1.62-i*.47,-1.05,0,0);t.scale.set(1,.8,1);}
+  }else if(kind==='arena'){
+    cone(root,hornMat,0,1.66,2.2,.21,1.05,8,Math.PI*.46,0,0);
+    cone(root,hornMat,0,2.13,1.68,.12,.48,6,Math.PI*.34,0,0);
+    for(const s of [-1,1]){
+      add(root,new THREE.DodecahedronGeometry(.52,0),rockMat,s*.78,1.72,.72).scale.set(1.1,.72,1.05);
+      add(root,new THREE.DodecahedronGeometry(.2,0),darkMat,s*.77,.26,.7);
+    }
+    addTail(-.75,.12);
+  }else if(kind==='sword'){
+    for(const s of [-1,1]){
+      cone(root,furMat,s*.36,2.28,1.02,.21,.78,6,0,0,-s*.16);
+      cone(root,eyeMat,s*.36,2.5,1.02,.09,.34,5,0,0,-s*.16);
+    }
+    for(let i=-2;i<=2;i++){
+      add(root,new THREE.CylinderGeometry(.1,.2,1.45,7),furMat,i*.3,1.52,-1.72,-.72,0,i*.18);
+      add(root,new THREE.ConeGeometry(.12,.92,7),i===0?eyeMat:hornMat,i*.38,2.05,-2.16,-.55,0,i*.22);
+    }
+    add(root,new THREE.TorusGeometry(1.15,.035,7,40),eyeMat,0,1.55,.35,Math.PI/2,0,0);
+    ball(root,eyeMat,0,1.92,1.52,.13,.13,.13);
+  }else{
+    /* 魔殿赤焰魔蛟 */
+    add(root,new THREE.CylinderGeometry(.5,.67,1.2,9),bodyMat,0,1.85,.35,-.25,0,0);
+    ball(root,furMat,0,2.46,1.02,.68,.56,.73);
+    ball(root,bellyMat,0,2.22,1.66,.42,.3,.52);
+    for(const s of [-1,1]){
+      cone(root,hornMat,s*.34,2.95,.96,.14,.78,7,0,0,-s*.3);
+      eye(root,s*.27,2.55,1.6,.09,true);
+      const wing=new THREE.Group();wing.position.set(s*.72,1.85,-.12);root.add(wing);
+      ball(wing,bodyMat,s*.72,-.05,.05,.72,.13,.72,0,s*.05);
+      for(let k=0;k<3;k++)cone(wing,darkMat,s*(.3+k*.45),-.42-k*.08,.05,.18,.86,5,Math.PI,0,s*.75+k*.12);
+      root.userData[s<0?'wingL':'wingR']=wing;
+      cone(root,hornMat,s*.36,2.2,2.02,.08,.4,6,Math.PI*.42,0,0);
+    }
+    ball(root,eyeMat,0,1.45,1.18,.3,.34,.25);
+    for(let i=0;i<4;i++){
+      const z=-.8-i*.48;
+      add(root,new THREE.CylinderGeometry(.34-i*.045,.43-i*.045,.62,8),bodyMat,Math.sin(i*1.2)*.22,1.22-i*.12,z,-.52,0,0);
+      cone(root,eyeMat,Math.sin(i*1.2)*.22,1.58-i*.12,z,.15,.55,5,-.35,0,0);
+    }
+    add(root,new THREE.ConeGeometry(.25,1.35,7),bodyMat,.18,1.12,-3.0,-1.1,0,.35);
+  }
+}
 function spawnEnemy(type,pos,waveBoss=false){
   const data=ENEMY_DATA[type]||ENEMY_DATA.swordsman;
   const model=buildEnemyModel(type,data.color);
-  const baseScale=waveBoss?1.12:1;model.scale.setScalar(baseScale);
+  const baseScale=waveBoss?1.18:1;model.scale.setScalar(baseScale);
   model.position.set(pos.x,pos.y||0,pos.z);scene.add(model);
-  const hp=waveBoss?data.hp*1.6:data.hp;
+  const hp=waveBoss?data.hp*1.2:data.hp;
   const enemy={type,model,pos:model.position,hp,maxHp:hp,speed:data.speed,range:data.range,
     damage:waveBoss?data.damage*1.3:data.damage,cd:0,attackCD:.9+Math.random()*.6,baseScale,
     radius:data.r,dead:false,stun:0,hitT:0,baseY:pos.y||0,name:waveBoss?currentBossName:data.name,
-    slow:0,walk:Math.random()*4,windup:0};
+    slow:0,walk:Math.random()*4,windup:0,tagHeight:model.userData.tagHeight||2};
   enemies.push(enemy);
   const tag=document.createElement('div');tag.className='foe-tag';
   tag.innerHTML='<span>'+enemy.name+'</span><i><b></b></i>';document.getElementById('foeLayer').appendChild(tag);
@@ -2168,7 +2451,7 @@ function spawnEnemy(type,pos,waveBoss=false){
   enemy.tag=tag;
   return enemy;
 }
-let currentBossName='守境者';
+let currentBossName='守境凶兽';
 
 /* ---------------- 技能 UI ---------------- */
 function skillCost(index){return [12,18,24,36][index]||18;}
@@ -2178,6 +2461,9 @@ CHAR.skills.map((s,i)=>'<button class="skill" data-skill="'+i+'"><img src="'+s.i
 const skillButtons=[...skillsEl.querySelectorAll('.skill')];
 document.querySelector('.skill.basic .nm').textContent='普通攻击';
 skillsEl.addEventListener('click',e=>{const b=e.target.closest('[data-skill]');if(!b)return;if(b.dataset.skill==='basic')basicAttack();else castSkill(Number(b.dataset.skill));});
+const skillPadEl=document.getElementById('skillPad');
+skillPadEl.innerHTML=CHAR.skills.map((s,i)=>'<button class="touch-skill" type="button" data-touch="skill" data-skill-index="'+i+'" aria-label="'+s.name+'，消耗'+skillCost(i)+'气机"><img src="'+s.icon+'" alt=""><span>'+s.name+'</span><em>'+skillCost(i)+'气</em><b class="touch-cd"></b></button>').join('');
+const touchSkillButtons=[...skillPadEl.querySelectorAll('.touch-skill')];
 
 /* ---------------- 初始化界面 ---------------- */
 document.getElementById('mapKicker').textContent=MAP.chapter;
@@ -2255,6 +2541,8 @@ addEventListener('dblclick',()=>{
 const movePad=document.getElementById('movePad');
 const moveKnob=document.getElementById('moveKnob');
 const actionPad=document.getElementById('actionPad');
+const utilityPad=document.getElementById('utilityPad');
+const touchControls=document.getElementById('touchControls');
 const touchHeld=new Set();
 let movePointerId=null;
 function setTouchMove(code,on){
@@ -2290,18 +2578,23 @@ for(const evt of ['pointerup','pointercancel','lostpointercapture'])movePad.addE
   if(movePointerId!==null&&e.pointerId!==movePointerId)return;
   e.preventDefault();e.stopPropagation();clearTouchMove();
 });
-actionPad.addEventListener('pointerdown',e=>{
+touchControls.addEventListener('pointerdown',e=>{
   const btn=e.target.closest('[data-touch]');if(!btn)return;
   e.preventDefault();e.stopPropagation();if(state.mode!=='playing')return;
   const action=btn.dataset.touch;
-  if(action==='interact')interact();
+  const pulse=()=>{btn.classList.remove('is-fired');void btn.offsetWidth;btn.classList.add('is-fired');setTimeout(()=>btn.classList.remove('is-fired'),140);};
+  if(action==='attack'){if(basicAttack())pulse();}
+  else if(action==='skill'){
+    if(castSkill(Number(btn.dataset.skillIndex)))pulse();
+  }
+  else if(action==='interact')interact();
   else if(action==='jump'){pressed.add('KeyK');}
   else if(action==='block'){player.blocking=true;btn.classList.add('is-held');}
   else if(action==='dodge')dodgeRoll();
   else if(action==='item')useItem();
   else if(action==='camera')toggleCameraMode();
 });
-for(const evt of ['pointerup','pointercancel','pointerleave'])actionPad.addEventListener(evt,e=>{
+for(const evt of ['pointerup','pointercancel','pointerleave'])touchControls.addEventListener(evt,e=>{
   const btn=e.target.closest&&e.target.closest('[data-touch="block"]');if(!btn)return;
   e.preventDefault();e.stopPropagation();btn.classList.remove('is-held');player.blocking=false;
 });
@@ -2390,17 +2683,18 @@ function spawnHitSpark(pos,color,count=18){
 
 /* ---------------- 玩家 ---------------- */
 function basicAttack(){
-  if(player.dead||state.mode!=='playing'||player.attackCD>0||player.dash>0||player.blocking)return;
+  if(player.dead||state.mode!=='playing'||player.attackCD>0||player.dash>0||player.blocking)return false;
   faceEnemy();player.attack=.28;player.attackCD=.22;player.combo=player.comboTimer>0?Math.min(3,player.combo+1):1;player.comboTimer=.85;
   if(CHAR.type==='bow'){firePlayerProjectile(21,0xffc87b);}
   else{
     const origin=player.root.position.clone();const dmg=15+player.combo*6;
-    for(const e of enemies){if(e.dead)continue;const d=e.pos.clone().sub(origin);if(d.length()<2.8+e.radius&&d.clone().normalize().dot(new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing)))>.22)damageEnemy(e,dmg,0xffd18b);}
+    for(const e of enemies){if(e.dead)continue;const d=e.pos.clone().sub(origin);if(d.length()<3.5+e.radius&&d.clone().normalize().dot(new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing)))>-.12)damageEnemy(e,dmg,0xffd18b);}
     spawnSlash(origin,CHAR_FX[charId]||0xffd39b,.82,2.6+player.combo*.15);
     spawnSkillGlyph(origin.clone().addScaledVector(new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing)),1.15),
       CHAR_FX[charId]||0xffd39b,1.1);
   }
   player.energy=Math.min(100,player.energy+4);
+  return true;
 }
 function dodgeRoll(){
   if(state.mode!=='playing'||player.dead||player.dodgeCD>0||player.energy<6)return;
@@ -2518,6 +2812,8 @@ function damageEnemy(e,amount,color=0xffd28b){
   damageNumber(e.pos.clone().setY(e.pos.y+1.8),Math.round(amount));
   if(e.hp<=0){
     e.hp=0;e.dead=true;e.model.visible=false;e.tag?.remove();
+    spawnBurst(e.pos.clone().setY(e.pos.y+.6),e.type==='boss'?0xffb078:0xffdca6,e.type==='boss'?36:18);
+    spawnRing(e.pos,0xffd49a,e.type==='boss'?4.4:2.3,.42,e.pos.y+.05);
     spawnDrop(e.pos,'energy');
     if(e.type==='boss'||e.type==='guard')spawnDrop(e.pos.clone().add(new THREE.Vector3(.7,0,.35)),'remedy');
     checkWave();
@@ -2534,10 +2830,11 @@ function damagePlayer(amount){
   if(player.hp<=0){player.dead=true;state.mode='dead';showResult(false);}
 }
 function castSkill(index){
-  if(state.mode!=='playing'||player.dead||player.blocking)return;
-  const sk=CHAR.skills[index];if(!sk||player.cooldowns[index]>0)return;
+  if(state.mode!=='playing'||player.dead||player.blocking)return false;
+  const sk=CHAR.skills[index];if(!sk)return false;
+  if(player.cooldowns[index]>0){toast('招式冷却中','还需 '+Math.ceil(player.cooldowns[index])+' 秒',.55);return false;}
   const cost=skillCost(index);
-  if(player.energy<cost){toast('气机不足','拾取气机囊或按 Q 服用雪参丹',.9);return;}
+  if(player.energy<cost){toast('气机不足','拾取气机囊或点击「丹药」',.9);return false;}
   player.energy=Math.max(0,player.energy-cost);
   player.cooldowns[index]=sk.cd;faceEnemy();
   const forward=new THREE.Vector3(Math.sin(player.facing),0,Math.cos(player.facing));
@@ -2567,6 +2864,7 @@ function castSkill(index){
     case 'storm':enemies.filter(e=>!e.dead&&e.pos.distanceTo(player.root.position)<8).forEach(e=>{e.stun=1.4;damageEnemy(e,sk.damage,0xe0d3ff);});spawnRing(player.root.position,0xc7d8ff,8,.9);spawnSkillGlyph(player.root.position,0xe0d3ff,5);state.shake=Math.max(state.shake,.1);break;
   }
   toast(sk.name,'气机 -'+cost,.7);
+  return true;
 }
 
 /* ---------------- 长线探索遭遇 ---------------- */
@@ -2575,7 +2873,7 @@ function startWave(index){
   if(index>=route.length){completeLevel();return;}
   const stage=route[index];
   state.waveIndex=index;state.encounterIndex=index;state.waitingForAdvance=false;
-  currentBossName=(stage.spawn.find(s=>s.bossName)?.bossName)||'守境者';
+  currentBossName=(stage.spawn.find(s=>s.bossName)?.bossName)||'守境凶兽';
   document.getElementById('objective').textContent=stage.title;
   document.getElementById('objectiveSub').textContent='探索 '+(index+1)+' / '+route.length+(index===0?' · 沿道路前行':' · 新的遭遇');
   toast(stage.title,index===0?'雪路深处仍有宝物':'前路出现敌踪',1.1);
@@ -2792,6 +3090,12 @@ function updateEnemies(dt){
   for(const e of enemies){
     if(e.dead)continue;e.cd=Math.max(0,e.cd-dt);e.stun=Math.max(0,e.stun-dt);e.hitT=Math.max(0,e.hitT-dt);e.windup=Math.max(0,e.windup-dt);
     if(e.hitT>0)e.model.scale.setScalar(e.baseScale*(1+Math.sin(e.hitT*70)*.05));else e.model.scale.setScalar(e.baseScale);
+    const ud=e.model.userData;
+    if(ud.wingL&&ud.wingR){
+      if(ud.wingBaseL===undefined){ud.wingBaseL=ud.wingL.rotation.z;ud.wingBaseR=ud.wingR.rotation.z;}
+      const flap=Math.sin(state.time*(e.type==='bat'?13:7.5)+e.walk)*.16;
+      ud.wingL.rotation.z=ud.wingBaseL+flap;ud.wingR.rotation.z=ud.wingBaseR-flap;
+    }
     if(e.stun>0)continue;
     const to=player.root.position.clone().sub(e.pos);const dist=to.length();to.y=0;
     if(e.windup>0){
@@ -2804,8 +3108,8 @@ function updateEnemies(dt){
     e.model.rotation.z=0;
     if(ARENA&&dist>e.range){const dir=to.normalize();e.pos.addScaledVector(dir,e.speed*dt);e.model.rotation.y=Math.atan2(dir.x,dir.z);e.walk+=dt*7;}
     if(e.type==='archer'&&dist>6.8){const dir=to.normalize();e.pos.addScaledVector(dir,-e.speed*.65*dt);}
-    if(e.type==='bat'){e.pos.y=e.baseY+1.1+Math.sin(state.time*3+e.walk)*.5;e.walk+=dt*2;}
-    if(e.type==='spirit'){e.pos.y=e.baseY+1.2+Math.sin(state.time*2.5+e.walk)*.35;e.walk+=dt*2;}
+    if(e.type==='bat'){e.pos.y=e.baseY+.55+Math.sin(state.time*3+e.walk)*.28;e.walk+=dt*2;}
+    if(e.type==='spirit'){e.pos.y=e.baseY+.18+Math.sin(state.time*2.5+e.walk)*.18;e.walk+=dt*2;}
     if(!['bat','spirit'].includes(e.type)){
       const gy=groundAt(e.pos.x,e.pos.z);if(gy>-10)e.pos.y=gy;
     }
@@ -2833,7 +3137,12 @@ function updateProjectiles(dt){
     if(p.homing&&p.target&&!p.target.dead){const dir=p.target.pos.clone().setY(p.target.pos.y+.9).sub(p.mesh.position).normalize();p.vel.lerp(dir.multiplyScalar(11),.34);}
     p.mesh.position.addScaledVector(p.vel,dt);
     if(p.owner==='player'){
-      const hit=enemies.find(e=>!e.dead&&e.pos.distanceTo(p.mesh.position)<e.radius+.25);
+      const hit=enemies.find(e=>{
+        if(e.dead)return false;
+        const dx=p.mesh.position.x-e.pos.x,dz=p.mesh.position.z-e.pos.z;
+        const chestY=e.pos.y+(e.type==='boss'?1.45:.9);
+        return Math.hypot(dx,dz)<e.radius+.34&&Math.abs(p.mesh.position.y-chestY)<1.45;
+      });
       if(hit){damageEnemy(hit,p.damage,p.color);p.life=0;}
     }else if(p.mesh.position.distanceTo(player.root.position.clone().setY(player.root.position.y+1))<.55){damagePlayer(p.damage);p.life=0;}
     if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();projectiles.splice(i,1);}
@@ -2860,7 +3169,7 @@ function updateSnow(dt){
 }
 function updateFoeTags(){
   for(let i=0;i<enemies.length;i++){const e=enemies[i],tag=foeTags[i];if(!tag)continue;if(e.dead){tag.style.opacity=0;continue;}
-    const p=e.pos.clone().setY(e.pos.y+1.9).project(camera);const vis=p.z<1&&p.x>-1.2&&p.x<1.2&&p.y>-1.2&&p.y<1.2;
+    const p=e.pos.clone().setY(e.pos.y+(e.tagHeight||2)).project(camera);const vis=p.z<1&&p.x>-1.2&&p.x<1.2&&p.y>-1.2&&p.y<1.2;
     tag.style.opacity=vis?.9:0;tag.style.left=((p.x*.5+.5)*innerWidth)+'px';tag.style.top=((-p.y*.5+.5)*innerHeight)+'px';const bar=tag.querySelector('b');if(bar)bar.style.transform='scaleX('+Math.max(0,e.hp/e.maxHp)+')';}
 }
 function updateDrops(dt){
@@ -2977,6 +3286,13 @@ function updateUI(){
     b.classList.toggle('low',player.energy<skillCost(i-1));
     b.querySelector('.cd').textContent=cd>0?Math.ceil(cd):'';
   });
+  touchSkillButtons.forEach((b,i)=>{
+    const cd=player.cooldowns[i];
+    b.classList.toggle('cool',cd>0);
+    b.classList.toggle('low',player.energy<skillCost(i));
+    const overlay=b.querySelector('.touch-cd');
+    if(overlay)overlay.textContent=cd>0?Math.ceil(cd):'';
+  });
   if(toastTimer>0){toastTimer-=1/60;if(toastTimer<=0)document.getElementById('toast').classList.remove('on');}
 }
 function tick(){
@@ -3026,7 +3342,7 @@ window.G={scene,camera,renderer,player,playerModel,environment,enemies,drops,tre
 
 requestAnimationFrame(tick);
 </script>
-<script src="assets/music-controller.js" data-track="assets/audio/xuejian_luorufanchen.mp3" data-music-offset="188"></script>
+<script src="assets/music-controller.js?v=2" data-track="assets/audio/xuejian_luorufanchen.mp3" data-music-offset="188"></script>
 <script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

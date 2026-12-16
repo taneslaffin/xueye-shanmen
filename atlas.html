@@ -138,16 +138,16 @@
 
 <section id="locked">
   <article class="reward-card">
-    <small>FINAL REWARD · 六境全通解锁</small>
+    <small>FINAL REWARD · 第一 / 第二章任择其一</small>
     <h1>中国历史地图<br>《江山时序》</h1>
-    <p class="lead">从公元前 403 年三家分晋至今，一幅可以拖动时间、点城读史、追随古人足迹的中国历史交互舆图。完成六境试炼，或走完纸上山河集齐四枚山河印，任意一条路线都可在下方开启地图。</p>
-    <div class="route-row"><div><b>路线 A · 六境试炼</b><span>依次击败六座岛屿的首领</span></div></div>
-    <div class="seal-line" id="progressText">当前进度 0 / 6</div>
-    <div class="realm-grid" id="realmGrid"></div>
+    <p class="lead">从公元前 403 年三家分晋至今，一幅可以拖动时间、点城读史、追随古人足迹的中国历史交互舆图。走完第一章《江山图卷》集齐四枚山河印，或通关第二章六境试炼，任意一条路线都可在下方开启地图。</p>
     <div class="route-row">
-      <div><b>路线 B · 纸上山河</b><span id="paperProgress">山河印 0 / 4 · 折纸探索路线</span></div>
+      <div><b>第一章 · 江山图卷 · 纸上山河</b><span id="paperProgress">山河印 0 / 4 · 折纸探索路线</span></div>
       <a class="btn gold" href="paper-route/paper.html">进入纸上山河</a>
     </div>
+    <div class="route-row"><div><b>第二章 · 六境试炼</b><span>依次击败六座岛屿的首领</span></div></div>
+    <div class="seal-line" id="progressText">当前进度 0 / 6</div>
+    <div class="realm-grid" id="realmGrid"></div>
     <div class="reward-actions">
       <a class="btn gold" href="world.html" id="backWorld">继续六境试炼</a>
       <a class="btn" href="index.html#characters">返回角色库</a>
@@ -197,6 +197,7 @@
     location.replace('./jiangshan-map/atlas-map.html?lang=zh');
   }
 </script>
+<script src="assets/music-controller.js?v=2" data-track="assets/audio/wangyue_zhishi.mp3" data-music-offset="72"></script>
 <script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

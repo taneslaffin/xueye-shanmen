@@ -1061,12 +1061,12 @@
         <div class="launch-heading">
           <p class="launch-kicker">TWO PATHS · ONE REALM · 双途启卷</p>
           <h1 class="launch-title">双途证道 <i>·</i> 一卷江山</h1>
-          <p class="launch-sub">入六境斩守关，折纸上集四印。任择一途走到终章，即可展开中国历史地图《江山时序》。</p>
+          <p class="launch-sub">第一章《江山图卷》折纸集四印，第二章六境试炼闯关斩守关。任择一途走到终章，即可展开中国历史地图《江山时序》。</p>
         </div>
 
         <div class="launch-grid">
           <article class="route-card combat">
-            <div class="route-top"><span>路线 A · COMBAT</span><em class="route-state" id="entryCombatState">未开始</em></div>
+            <div class="route-top"><span>第二章 · 六境试炼</span><em class="route-state" id="entryCombatState">未开始</em></div>
             <div class="route-icon">剑</div>
             <h2>六境试炼</h2>
             <div class="route-tag">3D 动作闯关</div>
@@ -1094,7 +1094,7 @@
           </article>
 
           <article class="route-card paper">
-            <div class="route-top"><span>路线 B · PAPERCRAFT</span><em class="route-state" id="entryPaperState">未开始</em></div>
+            <div class="route-top"><span>第一章 · 江山图卷</span><em class="route-state" id="entryPaperState">未开始</em></div>
             <div class="route-icon">纸</div>
             <h2>纸上山河</h2>
             <div class="route-tag">纸艺探索路线</div>
@@ -1133,8 +1133,8 @@
         </div>
 
         <div class="flow-strip" aria-label="玩法总览">
-          <span><b>01</b> 选择六境或纸上路线</span><i>→</i>
-          <span><b>02</b> 完成 6/6 境或 4/4 印</span><i>→</i>
+          <span><b>01</b> 任选第一章江山图卷或第二章六境试炼</span><i>→</i>
+          <span><b>02</b> 集齐山河印或通关六境</span><i>→</i>
           <span><b>03</b> 展开《江山时序》完整地图</span>
         </div>
       </div>
@@ -1967,13 +1967,13 @@
 
   var ENEMIES = [
     { name:"雪牙兽", role:"突进 · 撕咬", desc:"成群贴近后交替扑咬，转身慢。", break:"横向冲刺穿身，回身用范围技。" },
-    { name:"叛门弟子", role:"近战 · 连斩", desc:"举刀后连续两段追砍，中距离开始加速。", break:"第一刀后短硬直，K 闪身后接 J 反打。" },
-    { name:"霜弩手", role:"远程 · 冰矢", desc:"维持距离发射直线冰矢，靠近会后撤。", break:"用剑气或突进贴脸，冰矢可被范围技截断。" },
-    { name:"铁壁守卫", role:"重装 · 正面减伤", desc:"举盾缓慢推进，正面轻击很难破防。", break:"绕背、定身或霸体破阵后接大招。" },
+    { name:"棘背小妖", role:"近战 · 连抓", desc:"背生晶棘的小妖，贴近后连续挥爪，中距离开始加速。", break:"第一爪后短硬直，闪身后接普攻或范围技。" },
+    { name:"霜羽枭", role:"远程 · 冰羽", desc:"圆身展翼的霜羽妖枭，维持距离发射追踪冰羽。", break:"用剑气或突进贴脸，冰羽可被范围技截断。" },
+    { name:"岩甲熊崽", role:"重装 · 冲撞", desc:"背覆岩甲的熊崽，蓄力冲撞前摇明显，正面耐打。", break:"绕背、定身或霸体破阵后接终结技。" },
     { name:"洞顶血蝠", role:"飞行 · 俯冲", desc:"绕着平台高低游走，寻找落脚空档突袭。", break:"原地等它俯冲，落地瞬间用旋身剑舞。" },
-    { name:"守洞石傀", role:"重击 · 封路", desc:"守在断台中央，砸地前摇长但伤害高。", break:"先拉出平台边缘，跳跃越过冲击再反打。" },
-    { name:"游剑灵", role:"高速 · 追击", desc:"以剑形悬浮追踪，受击后会短暂散形。", break:"用远程弹道或直线剑气穿杀，别在窄台纠缠。" },
-    { name:"守境者", role:"精英 · 多段", desc:"每岛最终守卫，血量高且攻击间隔更短。", break:"保留 4 号技能，护体或定身后集中爆发。" }
+    { name:"石甲山兽", role:"重击 · 封路", desc:"披着岩甲的四足山兽，撞击前摇长但伤害高。", break:"拉出平台边缘，跳跃越过冲击后反打。" },
+    { name:"剑尾灵狐", role:"高速 · 追击", desc:"三尾如剑的灵狐，贴近时高速绕行并释放狐火。", break:"用远程弹道或直线剑气穿杀，别在窄台纠缠。" },
+    { name:"守境凶兽", role:"精英 · 多形态", desc:"六境各自拥有不同恶兽首领：獒王、狸王、犀王、狐灵、岩王与魔蛟。", break:"保留 4 号技能，护体或定身后集中爆发。" }
   ];
 
   var enemyGrid = document.getElementById("enemyGrid");
@@ -2229,7 +2229,7 @@
   renderEntry();
 })();
 </script>
-<script src="assets/music-controller.js" data-track="assets/audio/wangyue_zhishi.mp3" data-music-offset="72"></script>
+<script src="assets/music-controller.js?v=2" data-track="assets/audio/wangyue_zhishi.mp3" data-music-offset="72"></script>
 <script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

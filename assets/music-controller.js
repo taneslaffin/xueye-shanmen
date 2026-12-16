@@ -6,7 +6,6 @@
   if (!trackPath) return;
   var trackUrl = new URL(trackPath, document.baseURI).href;
   var topOffset = Number(script.getAttribute('data-music-offset')) || 74;
-  var STORAGE_KEY = 'snowgate.music.enabled';
   var button = null;
   var ctx = null;
   var gain = null;
@@ -16,22 +15,6 @@
   var playing = false;
   var sequence = 0;
   var userEnabled = true;
-
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (_) {}
-  try {
-    var sessionValue = sessionStorage.getItem(STORAGE_KEY);
-    userEnabled = sessionValue === null ? true : sessionValue !== '0';
-  } catch (_) {
-    userEnabled = true;
-  }
-
-  function persistPreference() {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, userEnabled ? '1' : '0');
-    } catch (_) {}
-  }
 
   function ensureUi() {
     if (document.getElementById('globalMusicToggle')) {
@@ -181,7 +164,6 @@
 
   function toggle() {
     userEnabled = !userEnabled;
-    persistPreference();
     if (userEnabled) start();
     else stop();
   }
@@ -211,6 +193,12 @@
 
   window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
   window.addEventListener('keydown', unlockAudio, { capture: true });
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    userEnabled = true;
+    updateUi();
+    start();
+  });
 
   function init() {
     ensureUi();

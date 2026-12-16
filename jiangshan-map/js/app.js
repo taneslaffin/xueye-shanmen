@@ -496,13 +496,7 @@
         this._bootDone = true;
         setTimeout(() => {
           if (this.embed || this.musicPlaying) return;
-          let enabled = true;
-          try {
-            localStorage.removeItem('snowgate.music.enabled');
-            const sessionValue = sessionStorage.getItem('snowgate.music.enabled');
-            enabled = sessionValue === null ? true : sessionValue !== '0';
-          } catch (_) {}
-          if (enabled) this._playCurrentMusicTrack();
+          this._playCurrentMusicTrack();
         }, 450);
         this._restoreFromQuery({ skipLinkedYearJump: linkedYear !== null && !hasLocateBoot });
         if (!this.grpSettlements.firstChild) {
@@ -9033,14 +9027,8 @@
         this._musicPlaySeq = (this._musicPlaySeq || 0) + 1;
         this.musicPlaying = false;
         this._stopMusicSource();
-        try {
-          sessionStorage.setItem('snowgate.music.enabled', '0');
-        } catch (_) {}
         this._updateMusicUi();
       } else {
-        try {
-          sessionStorage.setItem('snowgate.music.enabled', '1');
-        } catch (_) {}
         this._playCurrentMusicTrack();
       }
     }
@@ -14130,6 +14118,9 @@
     if (window.atlasApp) return;
     const app = new HistoricalAtlasController();
     window.atlasApp = app;
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && !app.embed && !app.musicPlaying) app._playCurrentMusicTrack();
+    });
     const callApi = (method, ...args) => {
       if (app._isApiLoaded()) return app[method](...args);
       return app._ensureApi().then((ok) => {
