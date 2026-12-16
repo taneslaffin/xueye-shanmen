@@ -1660,7 +1660,8 @@
   document.getElementById("btnEnterGame").addEventListener("click", function(){
     if(!cur) return;
     try{ localStorage.setItem("snowgate.char", cur.id); }catch(e){}
-    location.href = "world.html?char=" + encodeURIComponent(cur.id);
+    var target = "world.html?char=" + encodeURIComponent(cur.id);
+    if(window.SnowgateNav) window.SnowgateNav.go(target); else location.href = target;
   });
 
   /* 立绘视差 */
@@ -2230,6 +2231,8 @@
 })();
 </script>
 <script src="assets/music-controller.js?v=2" data-track="assets/audio/wangyue_zhishi.mp3" data-music-offset="72"></script>
+<script src="assets/navigation-transition.js?v=1"></script>
+<script src="assets/module-prefetch.js?v=1"></script>
 <script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

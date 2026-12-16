@@ -9260,12 +9260,19 @@
             const levels = new Map();
             for (const [z, list] of Object.entries(idx.levels)) levels.set(Number(z), new Set(list));
             this._terrainTileSize = idx.tileSize || 256;
+            this._terrainTileExt = idx.ext || {};
             this._terrainIndex = levels.size ? levels : null;
             return this._terrainIndex;
           })
           .catch(() => null);
       }
       return this._terrainIndexPromise;
+    }
+
+    _terrainTileUrl(t) {
+      const base = `${t.z}/${t.x}/${t.y}`;
+      const ext = (this._terrainTileExt && this._terrainTileExt[base]) || 'webp';
+      return `assets/terrain/${base}.${ext}`;
     }
 
     // mode: 'commit' applies and stores level hysteresis (the rendered view), 'peek' applies it
@@ -9359,7 +9366,7 @@
         const img = new Image();
         img.decoding = 'async';
         if ('fetchPriority' in img) img.fetchPriority = 'low';
-        img.src = `assets/terrain/${t.z}/${t.x}/${t.y}.png`;
+        img.src = this._terrainTileUrl(t);
         sent++;
       }
     }
@@ -9463,7 +9470,7 @@
           settle();
         });
         img.addEventListener('error', settle);
-        img.setAttribute('href', `assets/terrain/${t.z}/${t.x}/${t.y}.png`);
+        img.setAttribute('href', this._terrainTileUrl(t));
         // Coarser fallback tiles sit beneath finer neighbours they overlap.
         if (t.top) layer.appendChild(img);
         else layer.insertBefore(img, layer.firstChild);

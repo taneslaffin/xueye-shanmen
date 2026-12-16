@@ -430,6 +430,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCharacterModel } from './character-models.js';
+const __yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));
 
 const params = new URLSearchParams(location.search);
 const mapKey = params.get('map') || 'gate';
@@ -1207,6 +1208,7 @@ function buildDemon(){
 }
 const builders={gate:buildGate,cave:buildCave,town:buildTown,arena:buildArena,sword:buildSword,demon:buildDemon};
 builders[mapKey]?.();
+await __yieldFrame();
 
 /* ---------------- 六境长线场景：后半程道路、建筑、灯火与探索节点 ---------------- */
 function buildLongRoutes(){
@@ -1708,7 +1710,9 @@ function buildSceneSignatures(){
   function accentMaterial(){return new THREE.MeshStandardMaterial({color:0x9c3fbf,emissive:0x6f2cff,emissiveIntensity:.95,roughness:.4});}
 }
 buildLongRoutes();
+await __yieldFrame();
 buildSceneSignatures();
+await __yieldFrame();
 scene.traverse(o=>{
   if(!o.isMesh||!o.geometry)return;
   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
@@ -1957,6 +1961,7 @@ function buildPlayerModel(){
   return buildCharacterModel(THREE, charId);
 }
 
+await __yieldFrame();
 const playerModel=buildPlayerModel();
 scene.add(playerModel.root);
 /* 入场展示姿态：双臂张开，宽袖与兵器离开身体轮廓 */
@@ -2483,6 +2488,11 @@ document.body.classList.add('intro-mode');
 player.root.position.set(0,0,8.6);player.root.rotation.y=0;player.facing=0;playerModel.root.visible=true;
 playerModel.root.scale.setScalar(1.18*playerModel.restScale);
 updateRewardNote();
+try{
+  if(typeof renderer.compileAsync==='function')await renderer.compileAsync(scene,camera);
+  else renderer.compile(scene,camera);
+}catch(e){renderer.compile(scene,camera);}
+await __yieldFrame();
 document.getElementById('loading').classList.add('ready');
 
 /* ---------------- 输入 ---------------- */
@@ -2490,7 +2500,7 @@ addEventListener('keydown',e=>{
   if(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(e.code==='Escape'){
     if(!document.getElementById('bag').classList.contains('hidden')){toggleBag(false);return;}
-    location.href='world.html';return;
+    if(window.SnowgateNav) window.SnowgateNav.go('world.html'); else location.href='world.html';return;
   }
   if(e.code==='Tab'&&!e.repeat){toggleBag();return;}
   if(!e.repeat)pressed.add(e.code);keys.add(e.code);
@@ -3343,6 +3353,7 @@ window.G={scene,camera,renderer,player,playerModel,environment,enemies,drops,tre
 requestAnimationFrame(tick);
 </script>
 <script src="assets/music-controller.js?v=2" data-track="assets/audio/xuejian_luorufanchen.mp3" data-music-offset="188"></script>
+<script src="assets/navigation-transition.js?v=1"></script>
 <script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

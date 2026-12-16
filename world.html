@@ -265,6 +265,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/three/addons/loaders/GLTFLoader.js';
 import { buildCharacterModel } from './character-models.js';
+const __yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));
 
 /* ------------------------------------------------ 当前角色 ------------------------------------------------ */
 const CHARS_W = {
@@ -315,8 +316,8 @@ function refreshAtlasReward(){
   }
 }
 refreshAtlasReward();
-atlasRewardBtn?.addEventListener('click',()=>{ location.href='atlas.html'; });
-document.getElementById('btnPaperRoute')?.addEventListener('click',()=>{ location.href='paper-route/paper.html'; });
+atlasRewardBtn?.addEventListener('click',()=>{ if(window.SnowgateNav) window.SnowgateNav.go('atlas.html'); else location.href='atlas.html'; });
+document.getElementById('btnPaperRoute')?.addEventListener('click',()=>{ if(window.SnowgateNav) window.SnowgateNav.go('paper-route/paper.html'); else location.href='paper-route/paper.html'; });
 
 document.title = '雪夜山门 · ' + HERO.name;
 (function(){
@@ -347,7 +348,7 @@ const ISLANDS = [
 
 /* ------------------------------------------------ 基础三件套 ------------------------------------------------ */
 const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.06;
@@ -602,10 +603,12 @@ function addMist(center, radius){
 }
 
 const islandMeshes = {};
-ISLANDS.forEach((def, i) => {
+for (let i = 0; i < ISLANDS.length; i += 1) {
+  const def = ISLANDS[i];
   islandMeshes[def.key] = buildIsland(def, i*13.7 + 4.2);
   addMist(def.pos, def.r);
-});
+  if (i % 2 === 1) await __yieldFrame();
+}
 
 /* 山门模型放置在主岛 */
 new GLTFLoader().load('models/SM_SnowGate.glb', gltf => {
@@ -1292,7 +1295,8 @@ function closePanel(){ panel.classList.remove('on'); }
 document.getElementById('panelClose').addEventListener('click', closePanel);
 document.getElementById('panelPlay').addEventListener('click', e => {
   const key = e.currentTarget.dataset.map || 'gate';
-  location.href = 'trial.html?map=' + encodeURIComponent(key) + '&char=' + encodeURIComponent(curChar);
+  const target = 'trial.html?map=' + encodeURIComponent(key) + '&char=' + encodeURIComponent(curChar);
+  if(window.SnowgateNav) window.SnowgateNav.go(target); else location.href = target;
 });
 panel.addEventListener('click', e => { if(e.target === panel) closePanel(); });
 
@@ -1360,7 +1364,11 @@ addEventListener('resize', () => {
 });
 
 /* ------------------------------------------------ 启动 ------------------------------------------------ */
-renderer.compile(scene, camera);
+try{
+  if(typeof renderer.compileAsync==='function')await renderer.compileAsync(scene, camera);
+  else renderer.compile(scene, camera);
+}catch(e){renderer.compile(scene, camera);}
+await __yieldFrame();
 requestAnimationFrame(() => {
   tick();
   setTimeout(() => document.getElementById('boot').classList.add('gone'), 300);
@@ -1368,6 +1376,7 @@ requestAnimationFrame(() => {
 });
 </script>
 <script src="assets/music-controller.js?v=2" data-track="assets/audio/xuejian_luorufanchen.mp3" data-music-offset="94"></script>
+<script src="assets/navigation-transition.js?v=1"></script>
 <script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

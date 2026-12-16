@@ -24,6 +24,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { makeCard, boxFold } from 'papercraft/lib/paperkit-3d.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { createHarness, MOODS } from './harness.js';
+const __yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));
 
 const C = {
   ground:'#d8d0bc', wash:'#bcc5bd', washBlue:'#becbd0', washWarm:'#d6c8ad',
@@ -179,6 +180,7 @@ H.printGround(({ g, ppu, X, Z, rnd:gr, washes, torn, bandOf, line, drifts }) => 
   }
 });
 
+await __yieldFrame();
 /* ---------------- 轮廓与印刷：全部由本世界自己设计 ---------------- */
 const peakPts = (w, h, lean=.12) => {
   const p = [[-w / 2, 0], [w / 2, 0]];
@@ -574,6 +576,7 @@ const GATE = new H.THREE.Group();
   for (const [x,z,s,yaw] of [[-43,-31,1.25,0],[-31,-37,1.1,.1],[-18,-51,.8,-.1],[-44,2,1.45,-.1],[-38,-16,1.1,.08]]) placePeak(x,z,s,yaw);
 }
 
+await __yieldFrame();
 /* ---------------- 第二段：古都街坊 ---------------- */
 {
   addHouse(10.2, -18.0, { w:5.3, d:4.1, h:3.55, roofH:2.2, yaw:.14, style:'city', seed:101 });
@@ -592,6 +595,7 @@ const GATE = new H.THREE.Group();
   for (const [x,z,s] of [[8.5,-24.6,.82],[25.6,-27.2,.8],[33.4,-21.5,.9],[7.2,-9.8,.76]]) placeBush(x,z,s);
 }
 
+await __yieldFrame();
 /* ---------------- 第三段：江河水脉 ---------------- */
 {
   const riverPoly = RIVER;
@@ -618,6 +622,7 @@ const GATE = new H.THREE.Group();
   for (const [x,z,s] of [[-40,-45,1.05],[-5,-58,1.12],[36,-53,1.2]]) placeCloud(x,z,s);
 }
 
+await __yieldFrame();
 /* ---------------- 第四段：边关书阁 ---------------- */
 let bookPavilion = null;
 {
@@ -639,6 +644,7 @@ let bookPavilion = null;
   for (const [x,z] of [[-6.0,-53.5],[4.0,-56.2]]) placeLantern(x,z,.98);
 }
 
+await __yieldFrame();
 /* 通用远景山峰与底边大构件：把镜头四周补满 */
 for (const [x,z,s,yaw] of [[-49,-58,1.55,0],[-36,-61,1.45,.05],[-21,-63,1.25,0],[-5,-64,1.3,-.04],[12,-63,1.35,.04],[29,-62,1.45,0],[45,-58,1.55,-.05],[52,-43,1.25,.08],[-52,-37,1.25,-.06]]) placePeak(x,z,s,yaw);
 for (const [x,z,s,yaw] of [[-50,-47,1.2,0],[-43,-56,1.25,0],[-27,-60,1.05,0],[20,-62,1.15,0],[38,-57,1.35,0],[50,-50,1.35,0]]) placeCloud(x,z,s,yaw);
@@ -756,6 +762,7 @@ for (const s of SEAL_DEFS) {
   H.popup(stelePts(2.2,2.4),paintStele,{x:s.x,z:s.z-.2,scale:.78,yaw:(rnd()-.5)*.18,sway:0,solid:.25,order:.9});
 }
 
+await __yieldFrame();
 /* ---------------- 纸上生命 ---------------- */
 const life=createLife({scene:H.scene,camera:H.camera,heroHeight:H.heroHeight,seed:73,wind:[.58,.18]});
 life.fallers({ count:64, cut:'flake', colors:['#f8f3e8','#e8edf0','#cfdbe3'], size:[.17,.32], fall:[.52,1.0], wind:.42, land:7 });
@@ -875,7 +882,8 @@ function openAtlas(){
     localStorage.setItem('snowgate.atlas.unlocked','1');
     sessionStorage.setItem('snowgate.atlas.from','paper');
   }catch(e){}
-  location.href='../atlas.html?from=paper';
+  if(window.SnowgateNav) window.SnowgateNav.go('../atlas.html?from=paper');
+  else location.href='../atlas.html?from=paper';
 }
 document.getElementById('btnFoldPaper').addEventListener('click',()=>window.__papercraft?.toggle?.());
 promptEl.addEventListener('click',collectNearest);
@@ -935,6 +943,7 @@ life.reset(H.target);
 if(flags.TEST){
   placePine(-16.5,-.2,1.05);placeLantern(-19.2,1.2,1.05);placeStele(-22.4,-.2,.9);
 }
+await __yieldFrame();
 H.start();
 for(const s of SEAL_DEFS){if(collected.has(s.id)){try{H.fold(s.handle,false,0);}catch(e){}}}
 syncHud();lastPrompt=-1;updatePrompt();
