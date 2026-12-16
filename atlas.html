@@ -74,6 +74,37 @@
     .realm-grid{grid-template-columns:repeat(2,1fr)}
     #frameWrap,#locked{height:calc(100vh - 54px)}
   }
+  @media (orientation:landscape) and (max-width:1024px) and (max-height:520px){
+    .topbar{
+      height:calc(46px + env(safe-area-inset-top, 0px));
+      gap:8px;
+      padding:env(safe-area-inset-top, 0px) calc(112px + env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+    }
+    .brand{gap:8px}.brand .seal{display:grid;width:30px;height:30px;font-size:16px}.brand b{font-size:13px}.brand>div>span{display:none}
+    .tools{gap:6px;min-width:0}.tools .btn{padding:5px 9px;font-size:9.5px;white-space:nowrap}
+    #atlasFrame,#frameWrap,#locked{height:calc(100vh - 46px - env(safe-area-inset-top, 0px))}
+    #frameWrap,#locked{height:calc(100dvh - 46px - env(safe-area-inset-top, 0px))}
+    #locked{
+      place-items:start center;
+      padding:8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      overflow-y:auto;
+      overscroll-behavior:contain;
+    }
+    .reward-card{width:min(820px,calc(100vw - 24px));padding:12px 18px 10px;margin:0 auto}
+    .reward-card small{font-size:8px;letter-spacing:.28em}
+    .reward-card h1{margin:4px 0 2px;font-size:27px;line-height:1.12;letter-spacing:.12em}
+    .reward-card h1 br{display:none}
+    .reward-card .lead{font-size:10.5px;line-height:1.55;max-width:none;margin:0}
+    .seal-line{margin:7px 0;font-size:10px}
+    .realm-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:6px 0}
+    .realm{padding:5px 7px;font-size:9px;line-height:1.2;gap:4px}.realm em{font-size:8px}
+    .route-row{padding:6px 9px;margin-top:4px;gap:10px}
+    .route-row b{font-size:11px}.route-row span{font-size:8.5px;margin-top:2px}
+    .route-row .btn{padding:6px 9px;font-size:9px;white-space:nowrap}
+    .reward-actions{margin-top:7px;gap:6px}
+    .reward-actions .btn{padding:7px 11px;font-size:9.5px}
+    .footnote{margin-top:6px;font-size:8.5px;line-height:1.5}
+  }
 </style>
 </head>
 <body>

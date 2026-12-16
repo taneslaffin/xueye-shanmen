@@ -9185,3 +9185,27 @@ html.has-mirror-banner #atlas-shell {
   pointer-events: none;
 }
 
+/* Mobile landscape: keep game UI outside the host capsule notch. */
+@media (orientation: landscape) and (max-width: 1024px) and (max-height: 520px) {
+  #nav-bar {
+    gap: 6px;
+    padding: calc(4px + env(safe-area-inset-top, 0px)) calc(112px + env(safe-area-inset-right, 0px)) 4px max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  .brand-group {
+    flex: 0 0 auto;
+  }
+
+  .brand-group .seal-mark {
+    font-size: 20px;
+  }
+
+  .control-strip {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
