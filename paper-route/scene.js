@@ -768,6 +768,18 @@ const loadingEl=document.getElementById('paperLoading');
 const promptEl=document.getElementById('paperPrompt');
 const toastEl=document.getElementById('paperToast');
 const completeEl=document.getElementById('paperComplete');
+const hintBtn=document.getElementById('paperHint');
+const hintPanel=document.getElementById('paperHintPanel');
+const hintList=document.getElementById('paperHintList');
+const HINT_KEY='snowgate.paper.hint.used';
+const SEAL_HINTS={
+  山:'藏在雪山门阙左侧的折纸门楼与石灯旁。',
+  城:'在古都街坊东侧，红墙屋檐与市集纸旗之间。',
+  水:'位于江河水脉西岸，跨过纸桥后靠左寻找。',
+  卷:'藏在边关书阁最深处，烽台与旗幡附近。',
+};
+let hintUsed=false;
+try{hintUsed=localStorage.getItem(HINT_KEY)==='1';}catch(e){hintUsed=false;}
 let toastTimer=0, lastPrompt=-1;
 function toast(text){
   toastEl.textContent=text;toastEl.classList.add('on');
@@ -780,6 +792,50 @@ function syncHud(){
   document.querySelectorAll('.seal-slot[data-seal]').forEach(el=>el.classList.toggle('on',collected.has(el.dataset.seal)));
   const done=collected.size===SEAL_DEFS.length;
   completeEl.classList.toggle('on',done && !sessionStorage.getItem('snowgate.paper.stay'));
+  syncHintButton();
+}
+function syncHintButton(){
+  if(!hintBtn)return;
+  const done=collected.size===SEAL_DEFS.length;
+  hintBtn.disabled=done||hintUsed;
+  hintBtn.textContent=done?'已集齐':(hintUsed?'已提示':'提示');
+  hintBtn.title=done?'四枚山河印已全部集齐':(hintUsed?'本次提示机会已使用':'查看山河印位置指引（每位玩家一次）');
+}
+function compassWord(dx,dz){
+  const angle=Math.atan2(dx,-dz)*180/Math.PI;
+  const index=((Math.round(angle/45)%8)+8)%8;
+  return ['北','东北','东','东南','南','西南','西','西北'][index];
+}
+function buildHintMarkup(){
+  const p=hero.group.position;
+  return SEAL_DEFS.map(s=>{
+    const done=collected.has(s.id);
+    let detail;
+    if(done){
+      detail=s.place+' · 已经取得';
+    }else{
+      const dx=s.x-p.x,dz=s.z-p.z;
+      const distance=Math.max(1,Math.round(Math.hypot(dx,dz)));
+      detail=s.place+' · 从当前位置向'+compassWord(dx,dz)+'约 '+distance+' 米。'+SEAL_HINTS[s.id];
+    }
+    return '<div class="paper-hint-row'+(done?' done':'')+'">'+
+      '<span class="hint-seal">'+s.id+'</span>'+
+      '<div><b>'+s.name+' · '+s.place+'</b><span>'+detail+'</span></div></div>';
+  }).join('');
+}
+function useHint(){
+  if(hintUsed||collected.size===SEAL_DEFS.length)return false;
+  hintUsed=true;
+  try{localStorage.setItem(HINT_KEY,'1');}catch(e){}
+  hintList.innerHTML=buildHintMarkup();
+  hintPanel.classList.add('on');
+  hintPanel.setAttribute('aria-hidden','false');
+  syncHintButton();
+  return true;
+}
+function closeHint(){
+  hintPanel.classList.remove('on');
+  hintPanel.setAttribute('aria-hidden','true');
 }
 function nearestSeal(max=5.2){
   const p=hero.group.position;let best=null,bd=max;
@@ -823,6 +879,10 @@ function openAtlas(){
 }
 document.getElementById('btnFoldPaper').addEventListener('click',()=>window.__papercraft?.toggle?.());
 promptEl.addEventListener('click',collectNearest);
+hintBtn.addEventListener('click',useHint);
+document.getElementById('paperHintClose').addEventListener('click',closeHint);
+document.getElementById('paperHintConfirm').addEventListener('click',closeHint);
+hintPanel.addEventListener('click',e=>{if(e.target===hintPanel)closeHint();});
 /* 手机触控：虚拟摇杆 + 盖印按钮 */
 const paperStick=document.getElementById('paperStick');
 const paperKnob=document.getElementById('paperKnob');
@@ -859,7 +919,10 @@ document.getElementById('btnStayPaper').addEventListener('click',()=>{
   try{sessionStorage.setItem('snowgate.paper.stay','1');}catch(e){}
   completeEl.classList.remove('on');
 });
-addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat)collectNearest();});
+addEventListener('keydown',e=>{
+  if(e.code==='Escape'&&hintPanel.classList.contains('on')){closeHint();return;}
+  if(e.code==='KeyE'&&!e.repeat)collectNearest();
+});
 
 H.onStep((time,dt)=>{
   life.update(dt,H.target);
@@ -882,6 +945,7 @@ requestAnimationFrame(()=>{
 
 window.__paperRoute={
   seals:SEAL_DEFS, collected, collectNearest, openAtlas,
+  useHint, closeHint, get hintUsed(){return hintUsed;},
   get hero(){return hero.group.position;},
   completeAll(){
     for(const s of SEAL_DEFS)if(!collected.has(s.id))collected.add(s.id);
