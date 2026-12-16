@@ -4804,6 +4804,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
           this.dynastyIdx = this._findDynastyIndex(this.year);
         }
         this._bootDone = true;
+        document.documentElement.classList.add('atlas-ready');
         setTimeout(() => {
           if (this.embed || this.musicPlaying) return;
           this._playCurrentMusicTrack();
@@ -13539,7 +13540,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
     }
 
     // ---------------- High-Resolution Terrain Tiles ----------------
-    // The base relief (assets/terrain_relief.webp, 2 px per SVG unit) covers the
+    // The base relief (assets/terrain_relief.jpg, 2 px per SVG unit) covers the
     // default view. Once the camera magnifies it past ~1 CSS px per image px,
     // Web Mercator hillshade tiles from assets/terrain/ fade in on top; the
     // base stays underneath so a slow tile never leaves a hole.
@@ -13668,7 +13669,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
         const img = new Image();
         img.decoding = 'async';
         if ('fetchPriority' in img) img.fetchPriority = 'low';
-        img.src = `assets/terrain/${t.z}/${t.x}/${t.y}.webp`;
+        img.src = `assets/terrain/${t.z}/${t.x}/${t.y}.png`;
         sent++;
       }
     }
@@ -13772,7 +13773,7 @@ window.ATLAS_LORE_DATA = Object.assign(window.ATLAS_LORE_DATA || {}, {
           settle();
         });
         img.addEventListener('error', settle);
-        img.setAttribute('href', `assets/terrain/${t.z}/${t.x}/${t.y}.webp`);
+        img.setAttribute('href', `assets/terrain/${t.z}/${t.x}/${t.y}.png`);
         // Coarser fallback tiles sit beneath finer neighbours they overlap.
         if (t.top) layer.appendChild(img);
         else layer.insertBefore(img, layer.firstChild);

@@ -494,6 +494,7 @@
           this.dynastyIdx = this._findDynastyIndex(this.year);
         }
         this._bootDone = true;
+        document.documentElement.classList.add('atlas-ready');
         setTimeout(() => {
           if (this.embed || this.musicPlaying) return;
           this._playCurrentMusicTrack();
