@@ -218,7 +218,7 @@
     background:radial-gradient(circle at 36% 30%,rgba(209,240,255,.88),rgba(67,128,167,.74));
     box-shadow:0 5px 18px rgba(0,0,0,.34),0 0 18px rgba(111,204,245,.24);transition:transform .12s ease-out}
   #movePad.active #moveKnob{transition:none}
-  #actionPad{position:fixed;right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  #actionPad{position:fixed;right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(52px + env(safe-area-inset-bottom, 0px));
     display:flex;align-items:flex-end;gap:7px;pointer-events:none}
   #skillPad{display:grid;grid-template-columns:repeat(2,58px);gap:6px;pointer-events:auto}
   .touch-skill{position:relative;width:58px;height:50px;border:1px solid rgba(162,205,235,.36);border-radius:11px;overflow:hidden;
@@ -239,8 +239,8 @@
     font:700 15px/1 var(--serif);letter-spacing:.12em;box-shadow:0 9px 24px rgba(0,0,0,.36),0 0 20px rgba(255,174,91,.2);
     touch-action:manipulation;user-select:none}
   .touch-attack:active,.touch-attack.is-fired{transform:scale(.94);filter:brightness(1.18)}
-  #utilityPad{position:fixed;right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(132px + env(safe-area-inset-bottom, 0px));
-    display:flex;gap:5px;pointer-events:auto}
+  #utilityPad{position:fixed;left:50%;right:auto;bottom:calc(8px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);
+    display:flex;justify-content:center;gap:5px;max-width:calc(100vw - 28px);pointer-events:auto}
   .touch-action{width:48px;height:44px;border-radius:12px;border:1px solid rgba(160,202,232,.34);
     background:rgba(7,15,25,.8);color:#d8e9f7;font:600 10px/1 var(--sans);letter-spacing:.05em;
     box-shadow:0 7px 20px rgba(0,0,0,.25);backdrop-filter:blur(10px);touch-action:manipulation;user-select:none}
@@ -254,11 +254,11 @@
   @media (max-height:480px) and (pointer:coarse){
     #movePad{width:96px;height:96px;bottom:calc(72px + env(safe-area-inset-bottom, 0px))}
     #moveKnob{width:38px;height:38px}
-    #actionPad{bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+    #actionPad{bottom:calc(52px + env(safe-area-inset-bottom, 0px))}
     #skillPad{grid-template-columns:repeat(2,52px);gap:5px}
     .touch-skill{width:52px;height:47px}.touch-skill span{font-size:8px}
     .touch-attack{width:64px;height:64px;font-size:14px}
-    #utilityPad{bottom:calc(124px + env(safe-area-inset-bottom, 0px))}
+    #utilityPad{bottom:calc(8px + env(safe-area-inset-bottom, 0px))}
     .touch-action{width:44px;height:34px;font-size:8.5px}
   }
   @media (orientation:landscape) and (max-width:1024px) and (max-height:520px){
@@ -280,8 +280,8 @@
     #globalMusicToggle{top:calc(54px + env(safe-area-inset-top, 0px))!important;right:max(12px, env(safe-area-inset-right, 0px))!important}
     #skills{display:none!important}
     #movePad{left:max(14px, env(safe-area-inset-left, 0px));bottom:calc(66px + env(safe-area-inset-bottom, 0px))}
-    #actionPad{right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
-    #utilityPad{right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(124px + env(safe-area-inset-bottom, 0px))}
+    #actionPad{right:max(14px, env(safe-area-inset-right, 0px));bottom:calc(52px + env(safe-area-inset-bottom, 0px))}
+    #utilityPad{left:50%;right:auto;bottom:calc(8px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%)}
     #pickupPrompt{bottom:calc(172px + env(safe-area-inset-bottom, 0px))}
     .intro{padding:12px 5vw;justify-content:center}.intro-card{width:min(460px,76vw);padding:18px 22px}
     .intro-card h2{font-size:32px;margin:8px 0 4px}.intro-card .story{margin:10px 0;font-size:11px;line-height:1.65}
@@ -312,8 +312,8 @@
     #pickupPrompt{bottom:calc(270px + env(safe-area-inset-bottom, 0px))}
     #skills{display:none!important}
     #movePad{left:max(17px, env(safe-area-inset-left, 0px));bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
-    #actionPad{right:max(17px, env(safe-area-inset-right, 0px));bottom:calc(22px + env(safe-area-inset-bottom, 0px))}
-    #utilityPad{left:50%;right:auto;bottom:calc(210px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);
+    #actionPad{right:max(17px, env(safe-area-inset-right, 0px));bottom:calc(54px + env(safe-area-inset-bottom, 0px))}
+    #utilityPad{left:50%;right:auto;bottom:calc(8px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);
       max-width:calc(100vw - 34px);justify-content:center;flex-wrap:wrap}
   }
 </style>
@@ -573,14 +573,15 @@ const app = document.getElementById('app');
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(mapKey==='cave'?0x09131c:0x8192a5, mapKey==='cave'?0.022:0.012);
 scene.background = new THREE.Color(mapKey==='cave'?0x07101a:0x0b1521);
+const LOW_POWER=(()=>{try{return window.matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints||0)>0}catch(e){return false}})()||innerWidth<=1024;
 
 const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setPixelRatio(Math.min(devicePixelRatio,LOW_POWER?1.15:1.6));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = mapKey==='cave'?0.98:1.08;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !LOW_POWER;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 app.appendChild(renderer.domElement);
 
@@ -591,8 +592,8 @@ const hemi = new THREE.HemisphereLight(mapKey==='cave'?0x6d9bb9:0xbfd8ed,0x1b232
 scene.add(hemi);
 const moon = new THREE.DirectionalLight(mapKey==='cave'?0x8ecdf1:0xdcecff,mapKey==='cave'?2.2:2.9);
 moon.position.set(-9,15,8);
-moon.castShadow = true;
-moon.shadow.mapSize.set(1024,1024);
+moon.castShadow = !LOW_POWER;
+moon.shadow.mapSize.set(LOW_POWER?512:1024,LOW_POWER?512:1024);
 scene.add(moon);
 const rim = new THREE.PointLight(mapKey==='cave'?0x6ed7ff:0xffbc7d,mapKey==='cave'?16:22,mapKey==='cave'?24:32,2);
 rim.position.set(0,7,-8);
@@ -620,7 +621,7 @@ const mats = {
   black:new THREE.MeshStandardMaterial({color:0x0a0f14,roughness:.72,metalness:.2})
 };
 function mesh(parent,geo,material,x=0,y=0,z=0){
-  const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+  const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=!LOW_POWER;m.receiveShadow=!LOW_POWER;parent.add(m);return m;
 }
 function textPlane(text,color=0x9b8457,w=5,h=1.6){
   const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');
@@ -2488,6 +2489,14 @@ document.body.classList.add('intro-mode');
 player.root.position.set(0,0,8.6);player.root.rotation.y=0;player.facing=0;playerModel.root.visible=true;
 playerModel.root.scale.setScalar(1.18*playerModel.restScale);
 updateRewardNote();
+if(LOW_POWER){
+  let kept=0;const drop=[];
+  scene.traverse(o=>{
+    if(!o.isPointLight||o===playerFill)return;
+    if(kept<3)kept++;else drop.push(o);
+  });
+  drop.forEach(o=>o.parent&&o.parent.remove(o));
+}
 try{
   if(typeof renderer.compileAsync==='function')await renderer.compileAsync(scene,camera);
   else renderer.compile(scene,camera);
@@ -3354,6 +3363,6 @@ requestAnimationFrame(tick);
 </script>
 <script src="assets/music-controller.js?v=2" data-track="assets/audio/xuejian_luorufanchen.mp3" data-music-offset="188"></script>
 <script src="assets/navigation-transition.js?v=1"></script>
-<script src="assets/mobile-landscape.js?v=4"></script>
+<script src="assets/mobile-landscape.js?v=5"></script>
 </body>
 </html>
