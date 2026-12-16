@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>江山时序 · 双途证道终局舆图</title>
 <style>
   :root{
@@ -12,7 +12,8 @@
     --sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--sans)}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--sans);
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   button,a{font:inherit}
   .topbar{height:58px;display:flex;align-items:center;justify-content:space-between;gap:18px;
     padding:0 20px;background:linear-gradient(90deg,#07111d,#101e2b 52%,#171815);border-bottom:1px solid rgba(212,174,106,.28);
@@ -105,6 +106,22 @@
     .reward-actions .btn{padding:7px 11px;font-size:9.5px}
     .footnote{margin-top:6px;font-size:8.5px;line-height:1.5}
   }
+  @media (orientation:portrait) and (max-width:760px){
+    .topbar{
+      height:calc(96px + env(safe-area-inset-top, 0px));
+      align-content:flex-start;
+      flex-wrap:wrap;
+      gap:6px;
+      padding:env(safe-area-inset-top, 0px) max(17px, env(safe-area-inset-right, 0px)) 0 max(17px, env(safe-area-inset-left, 0px));
+    }
+    .brand{flex:0 0 calc(100% - 108px)}
+    .tools{width:100%;gap:6px}
+    .tools .btn{padding:6px 10px;font-size:10px}
+    #atlasFrame,#frameWrap,#locked{height:calc(100vh - 96px - env(safe-area-inset-top, 0px))}
+    #frameWrap,#locked{height:calc(100dvh - 96px - env(safe-area-inset-top, 0px))}
+    #locked{place-items:start center;overflow-y:auto;padding:14px 17px calc(30px + env(safe-area-inset-bottom, 0px))}
+    .reward-card{width:100%;padding:22px 18px}
+  }
 </style>
 </head>
 <body>
@@ -180,6 +197,6 @@
     location.replace('./jiangshan-map/atlas-map.html?lang=zh');
   }
 </script>
-<script src="assets/mobile-landscape.js?v=3"></script>
+<script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

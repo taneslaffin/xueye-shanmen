@@ -265,6 +265,32 @@
     .entry-skills{margin-bottom:12px}.enter-btn{padding:10px 20px;font-size:13px}.intro-side{display:none}
     .final-reward-note{margin:-2px 0 12px;padding:7px 9px}
   }
+  @media (orientation:portrait) and (max-width:780px){
+    .topbar{
+      display:grid;
+      grid-template-columns:minmax(92px,1fr) auto minmax(92px,1fr);
+      align-items:start;
+      gap:6px;
+      padding:calc(8px + env(safe-area-inset-top, 0px)) max(17px, env(safe-area-inset-right, 0px)) 8px max(17px, env(safe-area-inset-left, 0px));
+    }
+    .back{justify-self:start}
+    .level-head{grid-column:2;justify-self:center;min-width:0}
+    .level-head h1{font-size:18px}.level-head p{font-size:9px}
+    .vitals{left:max(17px, env(safe-area-inset-left, 0px));top:calc(80px + env(safe-area-inset-top, 0px));width:210px;padding:8px 10px}
+    .objective{
+      left:max(17px, env(safe-area-inset-left, 0px));
+      top:calc(202px + env(safe-area-inset-top, 0px));
+      width:calc(100vw - max(17px, env(safe-area-inset-left, 0px)) - max(17px, env(safe-area-inset-right, 0px)));
+      min-width:0;transform:none;padding:6px 12px;
+    }
+    #waveInfo{right:calc(96px + env(safe-area-inset-right, 0px));top:calc(272px + env(safe-area-inset-top, 0px))}
+    #globalMusicToggle{top:calc(54px + env(safe-area-inset-top, 0px))!important;right:max(17px, env(safe-area-inset-right, 0px))!important}
+    #caveGuide{left:max(17px, env(safe-area-inset-left, 0px));right:max(17px, env(safe-area-inset-right, 0px));top:calc(272px + env(safe-area-inset-top, 0px));white-space:normal;text-align:center}
+    #pickupPrompt{bottom:calc(202px + env(safe-area-inset-bottom, 0px))}
+    #skills{bottom:calc(8px + env(safe-area-inset-bottom, 0px))}
+    #movePad{left:max(17px, env(safe-area-inset-left, 0px));bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
+    #actionPad{right:max(17px, env(safe-area-inset-right, 0px));bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
+  }
 </style>
 </head>
 <body>
@@ -388,55 +414,55 @@ const CHARS = {
     robe:0x1e2b3a,trim:0xa8d8e9,cloth:0x2d4054,
     story:'外门最快的一柄双刃。她不守山门，只在雪落之前穿过山门。回澜、剑气与剑舞让她能在敌群中连续换位。',
     skills:[
-      {name:'回澜斩',kind:'dash',damage:26,cd:5,icon:'assets/fx/fuxue_huilan.webp'},
-      {name:'霜锋剑气',kind:'projectile',damage:30,cd:4,icon:'assets/fx/swordqi.webp'},
-      {name:'旋身剑舞',kind:'spin',damage:34,cd:7,icon:'assets/fx/tafeng.webp'},
-      {name:'霜华满空',kind:'nova',damage:68,cd:14,icon:'assets/fx/qianshan.webp'}
+      {name:'回澜斩',kind:'dash',damage:26,cd:5,icon:'assets/fx/fuxue_huilan.jpg'},
+      {name:'霜锋剑气',kind:'projectile',damage:30,cd:4,icon:'assets/fx/swordqi.jpg'},
+      {name:'旋身剑舞',kind:'spin',damage:34,cd:7,icon:'assets/fx/tafeng.jpg'},
+      {name:'霜华满空',kind:'nova',damage:68,cd:14,icon:'assets/fx/qianshan.jpg'}
     ]},
   zhenyue:{key:'zhenyue',name:'镇岳',role:'近战 · 坦克 · 霸体',weapon:'覆霜兽首长刀',type:'blade',
     robe:0x2b2621,trim:0xc9a96c,cloth:0x40382e,
     story:'守山武修，刀势如山。他习惯先承受，再把整座山门的重量还给敌人。',
     skills:[
-      {name:'开山破',kind:'dash',damage:34,cd:6,icon:'assets/fx/heavy_slash.webp'},
-      {name:'霸体崩山',kind:'nova',damage:42,cd:8,icon:'assets/fx/zhenyue_bengshan.webp'},
-      {name:'裂地震',kind:'line',damage:48,cd:8,icon:'assets/fx/shuangji.webp'},
-      {name:'岳镇千山',kind:'spin',damage:82,cd:16,icon:'assets/fx/xueyao.webp'}
+      {name:'开山破',kind:'dash',damage:34,cd:6,icon:'assets/fx/heavy_slash.jpg'},
+      {name:'霸体崩山',kind:'nova',damage:42,cd:8,icon:'assets/fx/zhenyue_bengshan.jpg'},
+      {name:'裂地震',kind:'line',damage:48,cd:8,icon:'assets/fx/shuangji.jpg'},
+      {name:'岳镇千山',kind:'spin',damage:82,cd:16,icon:'assets/fx/xueyao.jpg'}
     ]},
   yaoling:{key:'yaoling',name:'摇铃',role:'辅助 · 召唤 · 控场',weapon:'青铜魂铃 · 符纹伞',type:'bell',
     robe:0x2c3440,trim:0xd3b892,cloth:0x3e4652,
     story:'铃音先至，纸符后行。她能让躁动的妖兽停步，也能替同伴撑开一方静土。',
     skills:[
-      {name:'符铃引魂',kind:'pull',damage:15,cd:6,icon:'assets/fx/yaoling_yinhun.webp'},
-      {name:'纸符飞花',kind:'homing',damage:26,cd:5,icon:'assets/fx/suixue.webp'},
-      {name:'伞影护体',kind:'shield',damage:0,cd:9,icon:'assets/weapons/umbrella_cut.webp'},
-      {name:'万铃归寂',kind:'nova',damage:44,cd:15,icon:'assets/fx/master_hulu.webp'}
+      {name:'符铃引魂',kind:'pull',damage:15,cd:6,icon:'assets/fx/yaoling_yinhun.jpg'},
+      {name:'纸符飞花',kind:'homing',damage:26,cd:5,icon:'assets/fx/suixue.jpg'},
+      {name:'伞影护体',kind:'shield',damage:0,cd:9,icon:'assets/weapons/umbrella_cut.png'},
+      {name:'万铃归寂',kind:'nova',damage:44,cd:15,icon:'assets/fx/master_hulu.jpg'}
     ]},
   male:{key:'male',name:'玄青男主',role:'近战 · 平衡 · 突进',weapon:'青灰云纹长剑',type:'sword',
     robe:0x18202e,trim:0xc9a96c,cloth:0x26344a,
     story:'自雪门之外归来的人。剑势不急，步伐却始终向前，适合从正面破开一条路。',
     skills:[
-      {name:'贯日斩',kind:'dash',damage:30,cd:5,icon:'assets/fx/hero_sword.webp'},
-      {name:'云纹剑气',kind:'projectile',damage:28,cd:4,icon:'assets/fx/swordqi.webp'},
-      {name:'踏雪无痕',kind:'backstep',damage:0,cd:6,icon:'assets/fx/tafeng.webp'},
-      {name:'一剑寒霄',kind:'beam',damage:76,cd:14,icon:'assets/fx/qianshan.webp'}
+      {name:'贯日斩',kind:'dash',damage:30,cd:5,icon:'assets/fx/hero_sword.jpg'},
+      {name:'云纹剑气',kind:'projectile',damage:28,cd:4,icon:'assets/fx/swordqi.jpg'},
+      {name:'踏雪无痕',kind:'backstep',damage:0,cd:6,icon:'assets/fx/tafeng.jpg'},
+      {name:'一剑寒霄',kind:'beam',damage:76,cd:14,icon:'assets/fx/qianshan.jpg'}
     ]},
   archer:{key:'archer',name:'雪原弓手',role:'远程 · 输出 · 游走',weapon:'霜脊长弓',type:'bow',
     robe:0x26313f,trim:0x9fc0d6,cloth:0x39495c,
     story:'雪妖一族的少年猎手。她不在近处拼命，而是用冰矢和霜棘把整片战场变成自己的猎场。',
     skills:[
-      {name:'连珠冰矢',kind:'volley',damage:20,cd:5,icon:'assets/fx/lianzhu.webp'},
-      {name:'霜棘囚牢',kind:'root',damage:12,cd:7,icon:'assets/fx/archer_shuangji.webp'},
-      {name:'踏风掠影',kind:'backstep',damage:0,cd:6,icon:'assets/fx/tafeng.webp'},
-      {name:'千山雪落',kind:'rain',damage:46,cd:15,icon:'assets/fx/archer_xuexiao.webp'}
+      {name:'连珠冰矢',kind:'volley',damage:20,cd:5,icon:'assets/fx/lianzhu.jpg'},
+      {name:'霜棘囚牢',kind:'root',damage:12,cd:7,icon:'assets/fx/archer_shuangji.jpg'},
+      {name:'踏风掠影',kind:'backstep',damage:0,cd:6,icon:'assets/fx/tafeng.jpg'},
+      {name:'千山雪落',kind:'rain',damage:46,cd:15,icon:'assets/fx/archer_xuexiao.jpg'}
     ]},
   master:{key:'master',name:'白发师父',role:'辅助 · 掌法 · 防守',weapon:'老竹杖 · 酒葫芦',type:'staff',
     robe:0x3a352c,trim:0xc9a96c,cloth:0x514838,
     story:'山门守藏。杖不离身，酒不离手，出手时却比任何年轻弟子都更稳。',
     skills:[
-      {name:'霜裂掌',kind:'dash',damage:24,cd:5,icon:'assets/fx/shuangliezhang.webp'},
-      {name:'回风腿影',kind:'nova',damage:30,cd:6,icon:'assets/fx/quanfeng.webp'},
-      {name:'护身罡气',kind:'shield',damage:0,cd:9,icon:'assets/fx/master_hulu.webp'},
-      {name:'大雪封山',kind:'storm',damage:54,cd:15,icon:'assets/fx/master_xuexuan.webp'}
+      {name:'霜裂掌',kind:'dash',damage:24,cd:5,icon:'assets/fx/shuangliezhang.jpg'},
+      {name:'回风腿影',kind:'nova',damage:30,cd:6,icon:'assets/fx/quanfeng.jpg'},
+      {name:'护身罡气',kind:'shield',damage:0,cd:9,icon:'assets/fx/master_hulu.jpg'},
+      {name:'大雪封山',kind:'storm',damage:54,cd:15,icon:'assets/fx/master_xuexuan.jpg'}
     ]}
 };
 
@@ -3001,6 +3027,6 @@ window.G={scene,camera,renderer,player,playerModel,environment,enemies,drops,tre
 requestAnimationFrame(tick);
 </script>
 <script src="assets/music-controller.js" data-track="assets/audio/xuejian_luorufanchen.mp3" data-music-offset="188"></script>
-<script src="assets/mobile-landscape.js?v=3"></script>
+<script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

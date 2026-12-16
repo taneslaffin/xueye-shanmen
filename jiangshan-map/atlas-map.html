@@ -51,9 +51,9 @@
         var relief = document.createElement('link');
         relief.rel = 'preload';
         relief.as = 'image';
-        relief.href = 'assets/terrain_relief.webp';
+        relief.href = 'assets/terrain_relief.jpg';
         if (window.innerWidth > 0 && window.innerWidth <= 900) {
-          relief.href = 'assets/terrain_relief_mobile.webp';
+          relief.href = 'assets/terrain_relief_mobile.jpg';
         }
         document.head.appendChild(relief);
         return;
@@ -120,7 +120,7 @@
   <meta property="og:title" id="og-title" content="江山时序 · 双途证道终局舆图" />
   <meta property="og:description" id="og-description" content="从战国三家分晋到现代：18个朝代、200+多阶段历史疆域与州道政区快照、点地溯源古今地名沿革、天下名关与历史人物时空行迹。" />
   <meta property="og:url" id="og-url" content="./" />
-  <meta property="og:image" content="./assets/og_preview.png" />
+  <meta property="og:image" content="./assets/og_preview.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="江山时序 · 中国历史地图时间轴预览" />
@@ -129,9 +129,9 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" id="tw-title" content="江山时序 · 双途证道终局舆图" />
   <meta name="twitter:description" id="tw-description" content="交互式中国历史地图时间轴：历代疆域、州郡政区、古今地名沿革、20座名关雄隘与百余位青史人物行迹。" />
-  <meta name="twitter:image" content="./assets/og_preview.png" />
+  <meta name="twitter:image" content="./assets/og_preview.jpg" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.jpg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -312,7 +312,7 @@
               <g id="grp-terrain">
                 <!-- Opacity lives on the wrapper so opaque detail tiles cover the base relief instead of double-blending with it. -->
                 <g id="terrain-relief-layer">
-                  <image id="terrain-relief-img" data-href="assets/terrain_relief.webp" data-href-mobile="assets/terrain_relief_mobile.webp" decoding="async" x="-80" y="-40" width="1160" height="780" preserveAspectRatio="none" />
+                  <image id="terrain-relief-img" data-href="assets/terrain_relief.jpg" data-href-mobile="assets/terrain_relief_mobile.jpg" decoding="async" x="-80" y="-40" width="1160" height="780" preserveAspectRatio="none" />
                   <g id="grp-terrain-tiles"></g>
                   <g id="grp-paleo-sea"></g>
                 </g>
@@ -564,6 +564,6 @@
       </div>
     </footer>
   </div>
-  <script src="../assets/mobile-landscape.js?v=3"></script>
+  <script src="../assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>

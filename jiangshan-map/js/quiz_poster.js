@@ -9,7 +9,7 @@
   const POSTER_W = 750;
   const POSTER_H = 1000;
   const SHARE_URL_DISPLAY = '雪夜山门 · 双途证道终局舆图';
-  const TERRAIN_ASSET_PATH = 'assets/terrain_relief_mobile.webp';
+  const TERRAIN_ASSET_PATH = 'assets/terrain_relief_mobile.jpg';
   const POSTER_RIVER_NAMES = new Set([
     'Jinsha',
     'Chang Jiang',

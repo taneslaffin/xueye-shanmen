@@ -213,7 +213,7 @@
     background:
       linear-gradient(90deg,rgba(4,10,18,.62),rgba(4,10,18,.2) 62%,rgba(4,10,18,.44)),
       linear-gradient(180deg,rgba(5,12,22,.42),rgba(5,10,18,.8)),
-      url("assets/scenes/night_gate.webp") 48% 46%/cover no-repeat;
+      url("assets/scenes/night_gate.jpg") 48% 46%/cover no-repeat;
     transform:scale(1.025);
   }
   .launch-snow::after{content:"";position:absolute;inset:-20%;pointer-events:none;opacity:.34;
@@ -384,7 +384,7 @@
     padding:120px clamp(20px,5vw,60px) 60px;
     background:
       linear-gradient(180deg,rgba(6,11,20,.72),rgba(6,11,20,.86)),
-      url("assets/scenes/night_gate.webp") center 40%/cover no-repeat;
+      url("assets/scenes/night_gate.jpg") center 40%/cover no-repeat;
   }
   .subview.active{display:grid;place-items:center}
   .subshell{
@@ -970,6 +970,21 @@
     .launch-grid{gap:9px;margin-top:8px}.route-card{padding:13px 14px;min-height:0}
     .route-desc{font-size:10px;line-height:1.55;min-height:0}.reward-core{padding:14px 16px}.flow-strip{display:none}
   }
+  @media (orientation:portrait) and (max-width:760px){
+    header.nav{
+      height:calc(100px + env(safe-area-inset-top, 0px));
+      align-items:flex-start;
+      flex-wrap:wrap;
+      gap:3px;
+      padding:calc(8px + env(safe-area-inset-top, 0px)) max(17px, env(safe-area-inset-right, 0px)) 6px max(17px, env(safe-area-inset-left, 0px));
+    }
+    .brand{min-height:38px;max-width:calc(100% - 108px)}
+    .menu{flex:0 0 calc(100% - 92px);width:calc(100% - 92px);justify-content:flex-start;gap:2px;padding-top:3px}
+    .nav-item{font-size:11px;padding:7px 9px}
+    .page{padding-top:calc(128px + env(safe-area-inset-top, 0px));padding-bottom:calc(56px + env(safe-area-inset-bottom, 0px))}
+    .launch{padding:calc(122px + env(safe-area-inset-top, 0px)) max(17px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(17px, env(safe-area-inset-left, 0px))}
+    .launch-heading::before{width:100%;top:-10px}
+  }
   @media (prefers-reduced-motion:reduce){
     .view.active{animation:none}
     .hero-plate img{animation:heroIn .01s forwards}
@@ -1106,7 +1121,7 @@
 
         <div class="launch-lower">
           <div class="char-dock">
-            <img id="entryCharAvatar" src="assets/chars/male_portrait.webp" alt="">
+            <img id="entryCharAvatar" src="assets/chars/male_portrait.jpg" alt="">
             <div><b id="entryCharName">玄青男主</b><span id="entryCharRole">青灰云纹长剑 · 近战平衡</span></div>
             <button class="dock-btn" id="entryCharCycle" type="button">切换角色</button>
             <button class="dock-btn" data-view="characters" type="button">查看角色库</button>
@@ -1412,11 +1427,11 @@
       id:"archer", no:"01", name:"雪原弓手", title:"远程 · 输出 · 游走", weapon:"霜脊长弓",
       desc:"以霜脊长弓守在山门之外。擅长拉开距离、减速消耗，被近身时靠踏风掠影脱身；千山雪落落下时，整片战场都在她的射程里。",
       skills:[["J","碎雪箭"],["1","连珠冰矢"],["2","霜棘囚牢"],["3","踏风掠影"],["4","千山雪落"]],
-      portrait:"assets/chars/archer_main.webp",
+      portrait:"assets/chars/archer_main.jpg",
       tabs:[
-        { k:"main", n:"立绘", src:"assets/chars/archer_main.webp" },
-        { k:"views", n:"三视图", src:"assets/chars/archer_views.webp" },
-        { k:"action", n:"动作差分", src:"assets/chars/archer_action.webp" }
+        { k:"main", n:"立绘", src:"assets/chars/archer_main.jpg" },
+        { k:"views", n:"三视图", src:"assets/chars/archer_views.jpg" },
+        { k:"action", n:"动作差分", src:"assets/chars/archer_action.jpg" }
       ],
       videos:[
         { name:"雪原弓手 · 碎雪箭", src:"assets/videos/archer_suixue.mp4" },
@@ -1428,10 +1443,10 @@
       id:"master", no:"02", name:"白发师父", title:"辅助 · 掌法 · 防守", weapon:"老竹杖 · 酒葫芦",
       desc:"山门里最年长的人。杖法与掌法都不求快，只求稳；护身罡气撑开时，他能替身后的人挡下整轮风雪。",
       skills:[["J","扶杖重击"],["1","霜裂掌"],["2","回风腿影"],["3","护身罡气"],["4","大雪封山"]],
-      portrait:"assets/chars/master_main.webp",
+      portrait:"assets/chars/master_main.jpg",
       tabs:[
-        { k:"main", n:"立绘", src:"assets/chars/master_main.webp" },
-        { k:"views", n:"三视图", src:"assets/chars/master_views.webp" }
+        { k:"main", n:"立绘", src:"assets/chars/master_main.jpg" },
+        { k:"views", n:"三视图", src:"assets/chars/master_views.jpg" }
       ],
       videos:[]
     },
@@ -1439,12 +1454,12 @@
       id:"fuxue", no:"03", name:"拂雪", title:"近战 · 刺客 · 爆发", weapon:"霜纹双剑",
       desc:"霜锋双剑的剑修。突进与爆发见长，回澜一斩能在被压制时瞬间反打；剑舞起时，雪线会替她记住每一道轨迹。",
       skills:[["J","双剑连斩"],["1","回澜斩"],["2","霜锋剑气"],["3","旋身剑舞"],["4","霜华满空"]],
-      portrait:"assets/chars/fuxue_main.webp",
+      portrait:"assets/chars/fuxue_main.jpg",
       tabs:[
-        { k:"main", n:"立绘", src:"assets/chars/fuxue_main.webp" },
-        { k:"views", n:"三视图", src:"assets/chars/fuxue_views.webp" },
-        { k:"action", n:"动作差分", src:"assets/chars/fuxue_action.webp" },
-        { k:"faces", n:"表情差分", src:"assets/chars/fuxue_faces.webp" }
+        { k:"main", n:"立绘", src:"assets/chars/fuxue_main.jpg" },
+        { k:"views", n:"三视图", src:"assets/chars/fuxue_views.jpg" },
+        { k:"action", n:"动作差分", src:"assets/chars/fuxue_action.jpg" },
+        { k:"faces", n:"表情差分", src:"assets/chars/fuxue_faces.jpg" }
       ],
       videos:[
         { name:"拂雪 · 双剑回澜", src:"assets/videos/fuxue_huilan.mp4" }
@@ -1454,12 +1469,12 @@
       id:"zhenyue", no:"04", name:"镇岳", title:"近战 · 坦克 · 霸体", weapon:"覆霜兽首长刀",
       desc:"负刀的武修。覆霜长刀沉重，出刀不快，却从不退让；霸体撑起时，他一个人就是山门前的那道墙。",
       skills:[["J","重刀劈砍"],["1","开山破"],["2","霸体崩山"],["3","裂地震"],["4","岳镇千山"]],
-      portrait:"assets/chars/zhenyue_portrait.webp",
+      portrait:"assets/chars/zhenyue_portrait.jpg",
       tabs:[
-        { k:"main", n:"立绘", src:"assets/chars/zhenyue_portrait.webp" },
-        { k:"views", n:"三视图", src:"assets/chars/zhenyue_views.webp" },
-        { k:"action", n:"动作差分", src:"assets/chars/zhenyue_action.webp" },
-        { k:"faces", n:"表情差分", src:"assets/chars/zhenyue_faces.webp" }
+        { k:"main", n:"立绘", src:"assets/chars/zhenyue_portrait.jpg" },
+        { k:"views", n:"三视图", src:"assets/chars/zhenyue_views.jpg" },
+        { k:"action", n:"动作差分", src:"assets/chars/zhenyue_action.jpg" },
+        { k:"faces", n:"表情差分", src:"assets/chars/zhenyue_faces.jpg" }
       ],
       videos:[
         { name:"镇岳 · 霸体崩山", src:"assets/videos/zhenyue_bengshan.mp4" }
@@ -1469,12 +1484,12 @@
       id:"yaoling", no:"05", name:"摇铃", title:"辅助 · 召唤 · 控场", weapon:"青铜魂铃 · 符纹油纸伞",
       desc:"执铜铃与油纸伞的符医。引魂、飞花、护体三线并行，铃声落处既能困住敌人，也能把同伴从雪里拉回来。",
       skills:[["J","符伞击打"],["1","符铃引魂"],["2","纸符飞花"],["3","伞影护体"],["4","万铃归寂"]],
-      portrait:"assets/chars/yaoling_side.webp",
+      portrait:"assets/chars/yaoling_side.jpg",
       tabs:[
-        { k:"main", n:"立绘", src:"assets/chars/yaoling_side.webp" },
-        { k:"views", n:"三视图", src:"assets/chars/yaoling_views.webp" },
-        { k:"action", n:"动作差分", src:"assets/chars/yaoling_action.webp" },
-        { k:"faces", n:"表情差分", src:"assets/chars/yaoling_faces.webp" }
+        { k:"main", n:"立绘", src:"assets/chars/yaoling_side.jpg" },
+        { k:"views", n:"三视图", src:"assets/chars/yaoling_views.jpg" },
+        { k:"action", n:"动作差分", src:"assets/chars/yaoling_action.jpg" },
+        { k:"faces", n:"表情差分", src:"assets/chars/yaoling_faces.jpg" }
       ],
       videos:[]
     },
@@ -1482,12 +1497,12 @@
       id:"male", no:"06", name:"玄青男主", title:"近战 · 平衡 · 突进", weapon:"青灰云纹长剑",
       desc:"玄青门服的年轻剑客，攻守均衡。御剑突进后可连续压制，踏雪无痕调整身位，一剑寒霄收束战局。",
       skills:[["J","御剑连斩"],["1","贯日斩"],["2","云纹剑气"],["3","踏雪无痕"],["4","一剑寒霄"]],
-      portrait:"assets/chars/male_portrait.webp",
+      portrait:"assets/chars/male_portrait.jpg",
       tabs:[
-        { k:"main", n:"立绘", src:"assets/chars/male_portrait.webp" },
-        { k:"views", n:"三视图", src:"assets/chars/hero_male_views.webp" },
-        { k:"action", n:"动作差分", src:"assets/chars/male_action.webp" },
-        { k:"faces", n:"表情差分", src:"assets/chars/male_faces.webp" }
+        { k:"main", n:"立绘", src:"assets/chars/male_portrait.jpg" },
+        { k:"views", n:"三视图", src:"assets/chars/hero_male_views.jpg" },
+        { k:"action", n:"动作差分", src:"assets/chars/male_action.jpg" },
+        { k:"faces", n:"表情差分", src:"assets/chars/male_faces.jpg" }
       ],
       videos:[]
     }
@@ -1669,23 +1684,23 @@
 
   /* ---------- 角色背包 ---------- */
   var WEAPONS = [
-    { id:"twin", name:"霜纹双剑", type:"双剑 · 拂雪", owner:"拂雪", img:"assets/weapons/twin_swords_cut.webp",
+    { id:"twin", name:"霜纹双剑", type:"双剑 · 拂雪", owner:"拂雪", img:"assets/weapons/twin_swords_cut.png",
       desc:"寒铁双锋，剑脊压着霜纹。出鞘时剑身泛出淡青，适合贴身连斩与快速收招。" },
-    { id:"zhenyue", name:"覆霜兽首长刀", type:"长刀 · 镇岳", owner:"镇岳", img:"assets/weapons/zhenyue_blade_cut.webp",
+    { id:"zhenyue", name:"覆霜兽首长刀", type:"长刀 · 镇岳", owner:"镇岳", img:"assets/weapons/zhenyue_blade_cut.png",
       desc:"兽首吞口，刀身覆霜。刀背厚重，一刀落下时带着破阵的闷响。" },
-    { id:"bell", name:"青铜魂铃", type:"铜铃 · 摇铃", owner:"摇铃", img:"assets/weapons/bell_cut.webp",
+    { id:"bell", name:"青铜魂铃", type:"铜铃 · 摇铃", owner:"摇铃", img:"assets/weapons/bell_cut.png",
       desc:"铃身铸魂纹，铃舌以寒铜点成。声起时能引魂，也能定魄。" },
-    { id:"male_sword", name:"青灰云纹长剑", type:"长剑 · 玄青男主", owner:"玄青男主", img:"assets/weapons/male_sword_cut.webp",
+    { id:"male_sword", name:"青灰云纹长剑", type:"长剑 · 玄青男主", owner:"玄青男主", img:"assets/weapons/male_sword_cut.png",
       desc:"剑鞘青灰，剑身云纹暗走。轻而不飘，适合连续突进与快速变招。" },
-    { id:"bow", name:"霜脊长弓", type:"长弓 · 雪原弓手", owner:"雪原弓手", img:"assets/weapons/bow_cut.webp",
+    { id:"bow", name:"霜脊长弓", type:"长弓 · 雪原弓手", owner:"雪原弓手", img:"assets/weapons/bow_cut.png",
       desc:"弓臂以霜晶凝成，缀白羽与骨饰。开弓时弦上结霜，箭出如碎雪。" },
-    { id:"staff", name:"老竹杖·酒葫芦", type:"竹杖 · 白发师父", owner:"白发师父", img:"assets/weapons/staff_cut.webp",
+    { id:"staff", name:"老竹杖·酒葫芦", type:"竹杖 · 白发师父", owner:"白发师父", img:"assets/weapons/staff_cut.png",
       desc:"老竹为杖，缠布系绳，杖头挂一只旧酒葫芦。杖势沉缓，葫芦里另有乾坤。" },
-    { id:"umbrella", name:"符纹油纸伞", type:"油纸伞 · 摇铃", owner:"摇铃", img:"assets/weapons/umbrella_cut.webp",
+    { id:"umbrella", name:"符纹油纸伞", type:"油纸伞 · 摇铃", owner:"摇铃", img:"assets/weapons/umbrella_cut.png",
       desc:"竹骨纸面，伞面写满镇魂符。撑开是护体，合拢便是短兵。" },
-    { id:"longsword", name:"山门制式长剑", type:"直剑 · 通用", owner:"山门弟子", img:"assets/weapons/longsword_cut.webp",
+    { id:"longsword", name:"山门制式长剑", type:"直剑 · 通用", owner:"山门弟子", img:"assets/weapons/longsword_cut.png",
       desc:"山门弟子所配长剑，朴素无饰，胜在顺手，是练剑最初的重量。" },
-    { id:"heavy", name:"厚背长刀", type:"长刀 · 通用", owner:"守山武修", img:"assets/weapons/heavy_blade_cut.webp",
+    { id:"heavy", name:"厚背长刀", type:"长刀 · 通用", owner:"守山武修", img:"assets/weapons/heavy_blade_cut.png",
       desc:"厚背重刃，刀势沉猛。多用于守山与破阵，寻常人单手难以抡圆。" }
   ];
   var byWeapon = {};
@@ -1697,62 +1712,62 @@
     fuxue: {
       basic:"双剑连斩",
       skills:[
-        { k:"1", name:"回澜斩", type:"起手", cd:"8s", icon:"assets/fx/fuxue_huilan.webp", desc:"向前突进并横斩，命中后短暂减速。" },
-        { k:"2", name:"霜锋剑气", type:"输出", cd:"6s", icon:"assets/fx/swordqi.webp", desc:"挥出月牙剑气，穿透直线上的敌人。" },
-        { k:"3", name:"旋身剑舞", type:"位移", cd:"10s", icon:"assets/fx/tafeng.webp", desc:"旋身格挡并位移，可取消后半段后摇。" },
-        { k:"4", name:"霜华满空", type:"爆发", cd:"32s", icon:"assets/fx/qianshan.webp", desc:"腾空落下双剑霜华，范围内多段伤害。" }
+        { k:"1", name:"回澜斩", type:"起手", cd:"8s", icon:"assets/fx/fuxue_huilan.jpg", desc:"向前突进并横斩，命中后短暂减速。" },
+        { k:"2", name:"霜锋剑气", type:"输出", cd:"6s", icon:"assets/fx/swordqi.jpg", desc:"挥出月牙剑气，穿透直线上的敌人。" },
+        { k:"3", name:"旋身剑舞", type:"位移", cd:"10s", icon:"assets/fx/tafeng.jpg", desc:"旋身格挡并位移，可取消后半段后摇。" },
+        { k:"4", name:"霜华满空", type:"爆发", cd:"32s", icon:"assets/fx/qianshan.jpg", desc:"腾空落下双剑霜华，范围内多段伤害。" }
       ],
-      passive:{ name:"霜刃余寒", icon:"assets/weapons/twin_swords_cut.webp", desc:"暴击后留下霜痕，4 秒内攻速提升。" }
+      passive:{ name:"霜刃余寒", icon:"assets/weapons/twin_swords_cut.png", desc:"暴击后留下霜痕，4 秒内攻速提升。" }
     },
     zhenyue: {
       basic:"重刀劈砍",
       skills:[
-        { k:"1", name:"开山破", type:"起手", cd:"9s", icon:"assets/fx/heavy_slash.webp", desc:"踏步撞开正面，附带短暂硬直。" },
-        { k:"2", name:"霸体崩山", type:"控制", cd:"14s", icon:"assets/fx/zhenyue_bengshan.webp", desc:"进入霸体并砸地，击倒周围敌人。" },
-        { k:"3", name:"裂地震", type:"输出", cd:"11s", icon:"assets/fx/shuangji.webp", desc:"刀刃插入地面，裂开一道霜缝并升起冰刺。" },
-        { k:"4", name:"岳镇千山", type:"大招", cd:"36s", icon:"assets/fx/xueyao.webp", desc:"长刀横扫三周，末段重击定身。" }
+        { k:"1", name:"开山破", type:"起手", cd:"9s", icon:"assets/fx/heavy_slash.jpg", desc:"踏步撞开正面，附带短暂硬直。" },
+        { k:"2", name:"霸体崩山", type:"控制", cd:"14s", icon:"assets/fx/zhenyue_bengshan.jpg", desc:"进入霸体并砸地，击倒周围敌人。" },
+        { k:"3", name:"裂地震", type:"输出", cd:"11s", icon:"assets/fx/shuangji.jpg", desc:"刀刃插入地面，裂开一道霜缝并升起冰刺。" },
+        { k:"4", name:"岳镇千山", type:"大招", cd:"36s", icon:"assets/fx/xueyao.jpg", desc:"长刀横扫三周，末段重击定身。" }
       ],
-      passive:{ name:"山岳不动", icon:"assets/weapons/zhenyue_blade_cut.webp", desc:"生命低于四成时减伤提升，霸体时间延长。" }
+      passive:{ name:"山岳不动", icon:"assets/weapons/zhenyue_blade_cut.png", desc:"生命低于四成时减伤提升，霸体时间延长。" }
     },
     yaoling: {
       basic:"符伞击打",
       skills:[
-        { k:"1", name:"符铃引魂", type:"控制", cd:"8s", icon:"assets/fx/yaoling_yinhun.webp", desc:"铃声牵引前方敌人，短暂定身。" },
-        { k:"2", name:"纸符飞花", type:"输出", cd:"7s", icon:"assets/fx/suixue.webp", desc:"撒出符纸，追索最近目标并爆散。" },
-        { k:"3", name:"伞影护体", type:"护体", cd:"13s", icon:"assets/weapons/umbrella_cut.webp", desc:"撑伞挡下正面伤害，并为同伴附盾。" },
-        { k:"4", name:"万铃归寂", type:"大招", cd:"34s", icon:"assets/fx/master_hulu.webp", desc:"万铃齐响，环状音域持续镇压并回复同伴。" }
+        { k:"1", name:"符铃引魂", type:"控制", cd:"8s", icon:"assets/fx/yaoling_yinhun.jpg", desc:"铃声牵引前方敌人，短暂定身。" },
+        { k:"2", name:"纸符飞花", type:"输出", cd:"7s", icon:"assets/fx/suixue.jpg", desc:"撒出符纸，追索最近目标并爆散。" },
+        { k:"3", name:"伞影护体", type:"护体", cd:"13s", icon:"assets/weapons/umbrella_cut.png", desc:"撑伞挡下正面伤害，并为同伴附盾。" },
+        { k:"4", name:"万铃归寂", type:"大招", cd:"34s", icon:"assets/fx/master_hulu.jpg", desc:"万铃齐响，环状音域持续镇压并回复同伴。" }
       ],
-      passive:{ name:"铃息回响", icon:"assets/weapons/bell_cut.webp", desc:"护盾结束时留下回响，延迟回复少量气血。" }
+      passive:{ name:"铃息回响", icon:"assets/weapons/bell_cut.png", desc:"护盾结束时留下回响，延迟回复少量气血。" }
     },
     male: {
       basic:"御剑连斩",
       skills:[
-        { k:"1", name:"贯日斩", type:"起手", cd:"8s", icon:"assets/fx/hero_sword.webp", desc:"御剑前刺，命中后拉近身位。" },
-        { k:"2", name:"云纹剑气", type:"输出", cd:"6s", icon:"assets/fx/swordqi.webp", desc:"斩出云纹剑气，连续两段。" },
-        { k:"3", name:"踏雪无痕", type:"位移", cd:"9s", icon:"assets/fx/tafeng.webp", desc:"轻身横移，在原地留下短暂残影。" },
-        { k:"4", name:"一剑寒霄", type:"大招", cd:"30s", icon:"assets/fx/qianshan.webp", desc:"蓄势一斩，直线贯穿并冻结。" }
+        { k:"1", name:"贯日斩", type:"起手", cd:"8s", icon:"assets/fx/hero_sword.jpg", desc:"御剑前刺，命中后拉近身位。" },
+        { k:"2", name:"云纹剑气", type:"输出", cd:"6s", icon:"assets/fx/swordqi.jpg", desc:"斩出云纹剑气，连续两段。" },
+        { k:"3", name:"踏雪无痕", type:"位移", cd:"9s", icon:"assets/fx/tafeng.jpg", desc:"轻身横移，在原地留下短暂残影。" },
+        { k:"4", name:"一剑寒霄", type:"大招", cd:"30s", icon:"assets/fx/qianshan.jpg", desc:"蓄势一斩，直线贯穿并冻结。" }
       ],
-      passive:{ name:"踏雪余痕", icon:"assets/weapons/male_sword_cut.webp", desc:"闪避后下一次普攻附带霜伤。" }
+      passive:{ name:"踏雪余痕", icon:"assets/weapons/male_sword_cut.png", desc:"闪避后下一次普攻附带霜伤。" }
     },
     archer: {
       basic:"碎雪箭",
       skills:[
-        { k:"1", name:"连珠冰矢", type:"输出", cd:"6s", icon:"assets/fx/lianzhu.webp", desc:"扇形五连发，命中叠加霜寒。" },
-        { k:"2", name:"霜棘囚牢", type:"控制", cd:"12s", icon:"assets/fx/archer_shuangji.webp", desc:"在目标脚下升起冰棘环，短暂定身。" },
-        { k:"3", name:"踏风掠影", type:"位移", cd:"9s", icon:"assets/fx/tafeng.webp", desc:"向侧后急退，留下风雪残影。" },
-        { k:"4", name:"千山雪落", type:"大招", cd:"34s", icon:"assets/fx/archer_xuexiao.webp", desc:"霜鸮俯冲，覆盖大范围并减速。" }
+        { k:"1", name:"连珠冰矢", type:"输出", cd:"6s", icon:"assets/fx/lianzhu.jpg", desc:"扇形五连发，命中叠加霜寒。" },
+        { k:"2", name:"霜棘囚牢", type:"控制", cd:"12s", icon:"assets/fx/archer_shuangji.jpg", desc:"在目标脚下升起冰棘环，短暂定身。" },
+        { k:"3", name:"踏风掠影", type:"位移", cd:"9s", icon:"assets/fx/tafeng.jpg", desc:"向侧后急退，留下风雪残影。" },
+        { k:"4", name:"千山雪落", type:"大招", cd:"34s", icon:"assets/fx/archer_xuexiao.jpg", desc:"霜鸮俯冲，覆盖大范围并减速。" }
       ],
-      passive:{ name:"雪妖之躯", icon:"assets/fx/xueyao.webp", desc:"受击后周围敌人减速，自身移速短暂提升。" }
+      passive:{ name:"雪妖之躯", icon:"assets/fx/xueyao.jpg", desc:"受击后周围敌人减速，自身移速短暂提升。" }
     },
     master: {
       basic:"扶杖重击",
       skills:[
-        { k:"1", name:"霜裂掌", type:"起手", cd:"7s", icon:"assets/fx/shuangliezhang.webp", desc:"推掌拍出冰裂纹，近身破防。" },
-        { k:"2", name:"回风腿影", type:"输出", cd:"8s", icon:"assets/fx/quanfeng.webp", desc:"回身扫腿，连续两段击退。" },
-        { k:"3", name:"护身罡气", type:"护体", cd:"14s", icon:"assets/fx/master_hulu.webp", desc:"葫芦腾起罡气，吸收伤害并抗打断。" },
-        { k:"4", name:"大雪封山", type:"大招", cd:"32s", icon:"assets/fx/master_xuexuan.webp", desc:"杖击地面卷起风雪旋，封住整片区域。" }
+        { k:"1", name:"霜裂掌", type:"起手", cd:"7s", icon:"assets/fx/shuangliezhang.jpg", desc:"推掌拍出冰裂纹，近身破防。" },
+        { k:"2", name:"回风腿影", type:"输出", cd:"8s", icon:"assets/fx/quanfeng.jpg", desc:"回身扫腿，连续两段击退。" },
+        { k:"3", name:"护身罡气", type:"护体", cd:"14s", icon:"assets/fx/master_hulu.jpg", desc:"葫芦腾起罡气，吸收伤害并抗打断。" },
+        { k:"4", name:"大雪封山", type:"大招", cd:"32s", icon:"assets/fx/master_xuexuan.jpg", desc:"杖击地面卷起风雪旋，封住整片区域。" }
       ],
-      passive:{ name:"松鹤长春", icon:"assets/weapons/staff_cut.webp", desc:"施放护体技能后，缓慢回复自身气血。" }
+      passive:{ name:"松鹤长春", icon:"assets/weapons/staff_cut.png", desc:"施放护体技能后，缓慢回复自身气血。" }
     }
   };
 
@@ -2126,12 +2141,12 @@
   var COMBAT_KEYS = ['gate','town','arena','sword','cave','demon'];
   var PAPER_KEYS = ['山','城','水','卷'];
   var CHARS = [
-    { id:'fuxue', name:'拂雪', role:'霜纹双剑 · 近战刺客', portrait:'assets/chars/fuxue_main.webp' },
-    { id:'zhenyue', name:'镇岳', role:'覆霜长刀 · 重甲坦克', portrait:'assets/chars/zhenyue_portrait.webp' },
-    { id:'yaoling', name:'摇铃', role:'魂铃纸伞 · 召唤控场', portrait:'assets/chars/yaoling_side.webp' },
-    { id:'male', name:'玄青男主', role:'青灰云纹长剑 · 近战平衡', portrait:'assets/chars/male_portrait.webp' },
-    { id:'archer', name:'雪原弓手', role:'霜脊长弓 · 远程游走', portrait:'assets/chars/archer_main.webp' },
-    { id:'master', name:'白发师父', role:'老竹杖葫芦 · 掌法防守', portrait:'assets/chars/master_main.webp' }
+    { id:'fuxue', name:'拂雪', role:'霜纹双剑 · 近战刺客', portrait:'assets/chars/fuxue_main.jpg' },
+    { id:'zhenyue', name:'镇岳', role:'覆霜长刀 · 重甲坦克', portrait:'assets/chars/zhenyue_portrait.jpg' },
+    { id:'yaoling', name:'摇铃', role:'魂铃纸伞 · 召唤控场', portrait:'assets/chars/yaoling_side.jpg' },
+    { id:'male', name:'玄青男主', role:'青灰云纹长剑 · 近战平衡', portrait:'assets/chars/male_portrait.jpg' },
+    { id:'archer', name:'雪原弓手', role:'霜脊长弓 · 远程游走', portrait:'assets/chars/archer_main.jpg' },
+    { id:'master', name:'白发师父', role:'老竹杖葫芦 · 掌法防守', portrait:'assets/chars/master_main.jpg' }
   ];
   function ls(key){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
   function readSeals(){
@@ -2215,6 +2230,6 @@
 })();
 </script>
 <script src="assets/music-controller.js" data-track="assets/audio/wangyue_zhishi.mp3" data-music-offset="72"></script>
-<script src="assets/mobile-landscape.js?v=3"></script>
+<script src="assets/mobile-landscape.js?v=4"></script>
 </body>
 </html>
