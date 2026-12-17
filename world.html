@@ -14,8 +14,23 @@
   html,body{height:100%;overflow:hidden;background:#0a1220;color:var(--ink);
     font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  canvas{display:block;position:fixed;inset:0;cursor:grab}
+  canvas{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:1;cursor:grab}
   canvas.dragging{cursor:grabbing}
+  #compatWorld{display:none;position:fixed;inset:0;z-index:0;background:
+    radial-gradient(60% 70% at 50% 42%,rgba(128,170,215,.42),rgba(7,13,23,.08) 58%,rgba(4,8,15,.72)),
+    url('renders/snowgate_final_v2.jpg') center/cover no-repeat}
+  body.compat-mode #compatWorld{display:block}
+  body.compat-mode canvas{cursor:default}
+  #runtimeNotice{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(3,7,12,.78);backdrop-filter:blur(8px)}
+  #runtimeNotice.show{display:flex}
+  #runtimeNotice .rn-card{width:min(380px,90vw);padding:24px 26px;text-align:center;border:1px solid var(--line);
+    border-top-color:rgba(255,207,138,.55);background:linear-gradient(150deg,rgba(16,27,40,.97),rgba(5,10,17,.97));
+    box-shadow:0 24px 80px rgba(0,0,0,.5)}
+  #runtimeNotice b{display:block;font:600 18px/1.4 "Songti SC",STSong,serif;letter-spacing:.12em;color:#f2ead9}
+  #runtimeNotice span{display:block;margin:8px 0 18px;color:#9db1c6;font-size:11px;line-height:1.7}
+  #runtimeNotice button{border:1px solid rgba(255,207,138,.5);border-radius:6px;padding:9px 18px;cursor:pointer;
+    background:rgba(103,53,30,.72);color:#f8ead2;font:600 12px/1 "Songti SC",STSong,serif;letter-spacing:.12em}
 
   #boot{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:18px;background:radial-gradient(60% 60% at 50% 45%,#16304f,#070d17);
@@ -193,6 +208,14 @@
 </style>
 </head>
 <body>
+<div id="compatWorld" aria-hidden="true"></div>
+<div id="runtimeNotice" role="alert" aria-live="assertive">
+  <div class="rn-card">
+    <b id="runtimeNoticeTitle">云海画面正在恢复</b>
+    <span id="runtimeNoticeText">设备暂时收回了图形上下文，恢复后会自动继续。</span>
+    <button id="runtimeRetryBtn" type="button">重新载入画面</button>
+  </div>
+</div>
 
 <div id="boot">
   <div class="bt">雪 夜 山 门</div>
@@ -347,19 +370,63 @@ const ISLANDS = [
 ];
 
 /* ------------------------------------------------ 基础三件套 ------------------------------------------------ */
-const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
+const TOUCH_DEVICE=(()=>{try{return window.matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints||0)>0}catch(e){return false}})();
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent||'')||((navigator.platform==='MacIntel')&&(navigator.maxTouchPoints||0)>1);
+const LOW_POWER=TOUCH_DEVICE||IS_IOS||innerWidth<=1024;
+const LOW_END_MOBILE=LOW_POWER&&(Number(navigator.hardwareConcurrency||8)<=4||Number(navigator.deviceMemory||8)<=4);
+function worldPixelRatio(){
+  const cap=LOW_POWER?(IS_IOS?1:(LOW_END_MOBILE?.82:.92)):1.6;
+  return Math.max(.72,Math.min(Number(devicePixelRatio||1),cap));
+}
+function createWorldRenderer(){
+  const attempts=LOW_POWER
+    ?[{antialias:false,powerPreference:'default'},{antialias:false,powerPreference:'low-power'}]
+    :[{antialias:true,powerPreference:'high-performance'},{antialias:false,powerPreference:'default'}];
+  for(const opts of attempts){
+    try{
+      return new THREE.WebGLRenderer(Object.assign({
+        canvas:document.createElement('canvas'),alpha:false,depth:true,stencil:false,preserveDrawingBuffer:false,failIfMajorPerformanceCaveat:false
+      },opts));
+    }catch(_){}
+  }
+  return null;
+}
+const renderer=createWorldRenderer();
+const renderMode=renderer?'webgl':'compat2d';
+let compatCanvas=null;
+if(renderer){
+  renderer.setPixelRatio(worldPixelRatio());
+  renderer.setSize(innerWidth,innerHeight,false);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.domElement.id='worldCanvas';
+  document.body.appendChild(renderer.domElement);
+}else{
+  compatCanvas=document.createElement('canvas');
+  compatCanvas.id='worldCompatInput';
+  compatCanvas.setAttribute('aria-label','兼容模式云海世界');
+  document.body.appendChild(compatCanvas);
+  document.body.classList.add('compat-mode');
+}
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0xc6d9ee, 0.000105);
 
 const camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 2, 20000);
 camera.position.set(0, 420, 1320);
+let worldResizeRaf=0;
+function syncWorldSize(){
+  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+  if(renderer){renderer.setPixelRatio(worldPixelRatio());renderer.setSize(w,h,false);}
+  else if(compatCanvas){compatCanvas.width=w;compatCanvas.height=h;}
+}
+function requestWorldResize(){
+  if(worldResizeRaf)return;
+  worldResizeRaf=requestAnimationFrame(()=>{worldResizeRaf=0;syncWorldSize();});
+}
+syncWorldSize();
 
 /* ------------------------------------------------ 天空 ------------------------------------------------ */
 const skyMat = new THREE.ShaderMaterial({
@@ -421,10 +488,13 @@ scene.add(rim);
   const tex = new THREE.CanvasTexture(c);
   tex.mapping = THREE.EquirectangularReflectionMapping;
   tex.colorSpace = THREE.SRGBColorSpace;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromEquirectangular(tex).texture;
-  scene.environmentIntensity = 0.7;
-  pmrem.dispose(); tex.dispose();
+  if(renderer){
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromEquirectangular(tex).texture;
+    scene.environmentIntensity = 0.7;
+    pmrem.dispose();
+  }
+  tex.dispose();
 })();
 
 /* ------------------------------------------------ 云海（分层噪声面） ------------------------------------------------ */
@@ -943,7 +1013,7 @@ function updateCamera(dt){
 }
 
 /* 拖拽环视 */
-const cv = renderer.domElement;
+const cv = renderer ? renderer.domElement : compatCanvas;
 let lastX = 0, lastY = 0;
 cv.addEventListener('pointerdown', e => {
   state.dragging = true; state.tour = false;
@@ -1185,7 +1255,7 @@ function applyNight(k){
   sun.intensity = 2.5*(1-k) + 0.22*k;
   hemi.intensity = 1.15*(1-k) + 0.32*k;
   rim.intensity = 0.65*(1-k) + 1.5*k;
-  renderer.toneMappingExposure = 1.06 - 0.24*k;
+  if(renderer)renderer.toneMappingExposure = 1.06 - 0.24*k;
   scene.fog.color.setRGB(
     0.776 + (0.05 - 0.776)*k,
     0.851 + (0.09 - 0.851)*k,
@@ -1309,9 +1379,42 @@ hotspots.forEach(h => {
 /* ------------------------------------------------ 渲染循环 ------------------------------------------------ */
 const clock = new THREE.Clock();
 const tmp = new THREE.Vector3();
+const projected = new THREE.Vector3();
+const runtimeNotice=document.getElementById('runtimeNotice');
+function showWorldRuntimeNotice(title,text){
+  document.getElementById('runtimeNoticeTitle').textContent=title;
+  document.getElementById('runtimeNoticeText').textContent=text;
+  runtimeNotice.classList.add('show');
+}
+function hideWorldRuntimeNotice(){runtimeNotice.classList.remove('show');}
+document.getElementById('runtimeRetryBtn').addEventListener('click',()=>location.reload());
+let worldRaf=0,worldRunning=true,worldContextLost=false,worldFrame=0,snowDt=0;
+function pauseWorldLoop(){if(worldRaf){cancelAnimationFrame(worldRaf);worldRaf=0;}}
+function resumeWorldLoop(){
+  if(!worldRunning||document.hidden||worldContextLost||worldRaf)return;
+  clock.getDelta();worldRaf=requestAnimationFrame(tick);
+}
+if(renderer){
+  renderer.domElement.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();worldContextLost=true;pauseWorldLoop();
+    showWorldRuntimeNotice('云海画面正在恢复','设备暂时收回了图形上下文，恢复后会自动继续。');
+  },false);
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    worldContextLost=false;hideWorldRuntimeNotice();syncWorldSize();
+    try{renderer.compile(scene,camera);renderer.render(scene,camera);}catch(_){}
+    resumeWorldLoop();
+  },false);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseWorldLoop();else resumeWorldLoop();});
+addEventListener('pagehide',()=>{worldRunning=false;pauseWorldLoop();});
+addEventListener('pageshow',()=>{worldRunning=true;resumeWorldLoop();});
 
 function tick(){
+  worldRaf=0;
+  if(!worldRunning||document.hidden||worldContextLost)return;
+  worldRaf=requestAnimationFrame(tick);
   const dt = Math.min(clock.getDelta(), 0.05);
+  worldFrame++;snowDt+=dt;
   updateCamera(dt);
 
   if(window.__motes){
@@ -1320,16 +1423,17 @@ function tick(){
   }
 
   // 山门落雪
-  if(cine.snow && cine.snow.obj.visible){
+  if(cine.snow && cine.snow.obj.visible && (!LOW_POWER||worldFrame%2===0)){
     const arr = cine.snow.obj.geometry.attributes.position;
     const a = arr.array, spd = cine.snow.spd;
     for(let i=0;i<spd.length;i++){
       const j = i*3;
-      a[j+1] -= spd[i]*dt;
-      a[j]   += Math.sin(clock.elapsedTime*0.8 + i)*6*dt;
+      a[j+1] -= spd[i]*snowDt;
+      a[j]   += Math.sin(clock.elapsedTime*0.8 + i)*6*snowDt;
       if(a[j+1] < 32){ a[j+1] = 300; }
     }
     arr.needsUpdate = true;
+    snowDt=0;
   }
 
   // 热点投影
@@ -1337,14 +1441,20 @@ function tick(){
   hotspots.forEach(({def, el}) => {
     tmp.set(def.pos[0], def.pos[1] + def.r*0.22, def.pos[2]);
     const dist = camera.position.distanceTo(tmp);
-    const p = tmp.clone().project(camera);
-    const visible = p.z < 1 && p.x > -1.15 && p.x < 1.15 && p.y > -1.15 && p.y < 1.15 && dist < 4200;
-    if(!visible){ el.style.opacity = 0; el.style.pointerEvents = 'none'; return; }
+    projected.copy(tmp).project(camera);
+    const visible = projected.z < 1 && projected.x > -1.15 && projected.x < 1.15 && projected.y > -1.15 && projected.y < 1.15 && dist < 4200;
+    if(el._wv!==visible){
+      el.style.opacity = visible ? '' : '0';
+      el.style.pointerEvents = visible ? 'auto' : 'none';
+      el._wv=visible;
+    }
+    if(!visible)return;
     const fadeNear = THREE.MathUtils.clamp((dist - 260) / 420, 0, 1);
-    el.style.opacity = (0.25 + fadeNear*0.75).toFixed(2);
-    el.style.pointerEvents = 'auto';
-    el.style.left = ((p.x*0.5 + 0.5)*w).toFixed(1) + 'px';
-    el.style.top  = ((-p.y*0.5 + 0.5)*h).toFixed(1) + 'px';
+    const opacity=(0.25 + fadeNear*0.75).toFixed(2);
+    const left=((projected.x*0.5 + 0.5)*w).toFixed(1),top=((-projected.y*0.5 + 0.5)*h).toFixed(1);
+    if(el._wo!==opacity){el.style.opacity=opacity;el._wo=opacity;}
+    if(Math.abs((el._wx??-9999)-Number(left))>.5){el.style.left=left+'px';el._wx=Number(left);}
+    if(Math.abs((el._wy??-9999)-Number(top))>.5){el.style.top=top+'px';el._wy=Number(top);}
   });
 
   // 灯火 / 焰光 / 符阵呼吸
@@ -1353,27 +1463,32 @@ function tick(){
   MAT_B.flame.emissiveIntensity   = 1.95 + Math.sin(gt*5.7)*0.45;
   MAT_B.jade.emissiveIntensity    = 1.35 + Math.sin(gt*1.7)*0.28;
 
-  renderer.render(scene, camera);
-  requestAnimationFrame(tick);
+  if(renderer){
+    try{renderer.render(scene, camera);}
+    catch(_){worldContextLost=true;pauseWorldLoop();showWorldRuntimeNotice('云海画面中断','可点击下方按钮重新载入画面。');}
+  }
 }
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+addEventListener('resize',requestWorldResize,{passive:true});
+addEventListener('orientationchange',()=>requestAnimationFrame(()=>requestAnimationFrame(requestWorldResize)),{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',requestWorldResize,{passive:true});
 
 /* ------------------------------------------------ 启动 ------------------------------------------------ */
-try{
-  if(typeof renderer.compileAsync==='function')await renderer.compileAsync(scene, camera);
-  else renderer.compile(scene, camera);
-}catch(e){renderer.compile(scene, camera);}
+if(renderer){
+  try{
+    if(!LOW_POWER&&typeof renderer.compileAsync==='function')await renderer.compileAsync(scene, camera);
+    else renderer.compile(scene, camera);
+  }catch(e){try{renderer.compile(scene, camera);}catch(_){}}
+  try{renderer.render(scene,camera);}catch(_){}
+}
 await __yieldFrame();
 requestAnimationFrame(() => {
-  tick();
+  if(renderer){try{renderer.render(scene,camera);}catch(_){}}
+  resumeWorldLoop();
   setTimeout(() => document.getElementById('boot').classList.add('gone'), 300);
   setTimeout(startPanorama, 650);
 });
+window.__world={scene,camera,renderer,renderMode,get compat(){return renderMode==='compat2d';}};
 </script>
 <script src="assets/music-controller.js?v=2" data-track="assets/audio/xuejian_luorufanchen.mp3" data-music-offset="94"></script>
 <script src="assets/navigation-transition.js?v=1"></script>
